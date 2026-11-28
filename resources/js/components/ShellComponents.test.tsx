@@ -232,12 +232,16 @@ describe('FilterBar', () => {
         expect(routerGet).toHaveBeenCalledWith('/dashboard/lga', { year: '2026', quarter: '2', lga: 'ZAR', level: 'primary' }, expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }));
     });
 
-    it('says when a cadence has no round at all, rather than offering a period', () => {
+    it('still lists January to December when Monthly has no round yet, greyed out, with the years that have rounds', () => {
         renderUi(<FilterBar filters={{ ...q2, cadence: 'monthly', year: null, quarter: null }} options={{ ...options, rounds: [{ year: 2026, quarter: 2, month: null }] }} path="/dashboard/home" />, translations);
 
-        expect((screen.getByLabelText('Year') as HTMLSelectElement).disabled).toBe(true);
-        expect((screen.getByLabelText('Month') as HTMLSelectElement).disabled).toBe(true);
-        expect(within(screen.getByLabelText('Year')).getByRole('option').textContent).toBe('No results yet');
+        const month = screen.getByLabelText('Month') as HTMLSelectElement;
+        expect(month.disabled).toBe(false);
+        const months = within(month).getAllByRole('option') as HTMLOptionElement[];
+        expect(months.map((o) => o.textContent)).toEqual(['No results yet', ...['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((m) => `${m} (no results yet)`)]);
+        expect(months.every((o) => o.disabled)).toBe(true);
+        expect((screen.getByLabelText('Year') as HTMLSelectElement).disabled).toBe(false);
+        expect(within(screen.getByLabelText('Year')).getAllByRole('option').map((o) => o.textContent)).toEqual(['2026']);
     });
 
     it('has no Clear filters link when the URL holds no filter', () => {
