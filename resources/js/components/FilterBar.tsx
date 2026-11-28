@@ -1,60 +1,53 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useAnnounce } from '@/components/Announcer';
+import { filterQuery } from '@/lib/filterQuery';
 import { formatCount } from '@/lib/format';
 import { useTranslate, useTranslationList } from '@/lib/i18n';
-import type { FilterKey, FilterOptions, Filters, Summary } from '@/types/shell';
+import type { Cadence, FilterOptions, Filters, Summary } from '@/types/shell';
 
 export type FilterBarProps = {
     filters: Filters;
     options: FilterOptions;
     /** The page's path, without the query string. */
     path: string;
+    /** Whether the URL holds any filter, so Clear filters has something to clear. */
+    clearable?: boolean;
 };
 
-type Values = Record<FilterKey, string>;
-
-const KEYS: FilterKey[] = ['year', 'quarter', 'month', 'lga', 'level', 'owner'];
+const CADENCES: Cadence[] = ['quarterly', 'monthly'];
+const QUARTERS = [1, 2, 3, 4];
+const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const DEBOUNCE_MS = 300;
 
-const toValues = (filters: Filters): Values => ({
-    year: filters.year === null ? '' : String(filters.year),
-    // A month stands for its quarter (D-75): one Duration in the URL, never both.
-    quarter: filters.quarter === null || filters.month !== null ? '' : String(filters.quarter),
-    month: filters.month === null ? '' : String(filters.month),
-    lga: filters.lga ?? '',
-    level: filters.level ?? '',
-    owner: filters.owner ?? '',
-});
-
-/** The Duration select's value: "q2" for a quarter, "m5" for a month, "" for every quarter. */
-const durationOf = (values: Values): string => (values.month !== '' ? `m${values.month}` : values.quarter !== '' ? `q${values.quarter}` : '');
-
-/** The quarter the Duration falls in, "" when none is chosen. */
-const QUARTER_OF_MONTH: Record<string, string> = { 1: '1', 2: '1', 3: '1', 4: '2', 5: '2', 6: '2', 7: '3', 8: '3', 9: '3', 10: '4', 11: '4', 12: '4' };
-const quarterOf = (values: Values): string => (values.month !== '' ? (QUARTER_OF_MONTH[values.month] ?? '') : values.quarter);
-
-const toQuery = (values: Values): Record<string, string> => Object.fromEntries(KEYS.filter((key) => values[key] !== '').map((key) => [key, values[key]]));
+type Round = FilterOptions['rounds'][number];
 
 function isSummary(value: unknown): value is Summary {
     return typeof value === 'object' && value !== null && 'facilities' in value && 'overall' in value;
 }
 
+const isMonthly = (round: Round): boolean => round.month !== null;
+
 /**
- * The global filters (ARCHITECTURE.md §9.1): native selects with visible labels. Duration (D-75) is
- * one select over a quarter or one month of a quarter with a round, so the view is never both. A change waits
- * 300 ms (arrow keys change a select once per press), then reloads the page's props in place:
- * the URL is replaced, scroll and focus stay where they are, and the announcer reads out how
- * many facilities and the average now in view. The options come from the server.
+ * The global filters (ARCHITECTURE.md §9.1): native selects with visible labels.
+ *
+ * The Duration (D-102) is Quarterly or Monthly: the two eDQA exercises are independent and are
+ * never shown together. The next select is the period, Q1–Q4 or January–December of the chosen
+ * year; periods with no round are listed but cannot be chosen. There is no "all" period: changing
+ * the Duration or the year opens on that cadence's latest round in it.
+ *
+ * A change waits 300 ms (arrow keys change a select once per press), then reloads the page's props
+ * in place: the URL is replaced, scroll and focus stay where they are, and the announcer reads out
+ * how many facilities and the average now in view. The options come from the server.
  */
-export default function FilterBar({ filters, options, path }: FilterBarProps) {
+export default function FilterBar({ filters, options, path, clearable = false }: FilterBarProps) {
     const t = useTranslate();
     const announce = useAnnounce();
     const monthNames = useTranslationList('common.months');
     const id = useId();
-    const [values, setValues] = useState<Values>(() => toValues(filters));
+    const [values, setValues] = useState<Filters>(filters);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const yearSelect = useRef<HTMLSelectElement>(null);
+    const durationSelect = useRef<HTMLSelectElement>(null);
 
     // The server's resolved filters win after every visit (a cleaned URL, Clear filters): when
     // they change, the selects follow (React's "adjust state when a prop changes").
@@ -62,7 +55,7 @@ export default function FilterBar({ filters, options, path }: FilterBarProps) {
     const [seenKey, setSeenKey] = useState(filtersKey);
     if (seenKey !== filtersKey) {
         setSeenKey(filtersKey);
-        setValues(toValues(filters));
+        setValues(filters);
     }
 
     useEffect(
@@ -74,15 +67,14 @@ export default function FilterBar({ filters, options, path }: FilterBarProps) {
         [],
     );
 
-    const years = [...new Set(options.rounds.map((round) => round.year))];
-    // Duration is usable before a year is chosen: it then offers the latest year's quarters and
-    // months, and choosing one sets that year too (a quarter or a month needs a year).
-    const latestYear = [...years].sort((a, b) => b - a)[0];
-    const durationYear = values.year !== '' ? values.year : latestYear === undefined ? '' : String(latestYear);
-    const quarters = options.rounds.filter((round) => String(round.year) === durationYear).map((round) => round.quarter).sort();
+    const monthly = values.cadence === 'monthly';
+    const ofCadence = options.rounds.filter((round) => isMonthly(round) === monthly);
+    const years = [...new Set(ofCadence.map((round) => round.year))];
+    const periodOf = (round: Round): number => (monthly ? (round.month ?? 0) : round.quarter);
+    const available = new Set(ofCadence.filter((round) => round.year === values.year).map(periodOf));
 
-    const visit = (next: Values) => {
-        router.get(path, toQuery(next), {
+    const visit = (query: Record<string, string>) => {
+        router.get(path, query, {
             preserveState: true,
             preserveScroll: true,
             replace: true,
@@ -100,43 +92,62 @@ export default function FilterBar({ filters, options, path }: FilterBarProps) {
         });
     };
 
-    const change = (key: FilterKey, value: string) => {
-        const next = { ...values, [key]: value };
-        if (key === 'year' && !options.rounds.some((round) => String(round.year) === value && String(round.quarter) === quarterOf(next))) {
-            next.quarter = '';
-            next.month = '';
-        }
+    const apply = (next: Filters, query: Record<string, string> = filterQuery(next)) => {
         setValues(next);
         if (timer.current !== null) {
             clearTimeout(timer.current);
         }
-        timer.current = setTimeout(() => visit(next), DEBOUNCE_MS);
+        timer.current = setTimeout(() => visit(query), DEBOUNCE_MS);
     };
 
-    const anySet = KEYS.some((key) => values[key] !== '');
-    const changeDuration = (value: string) => {
-        // "q2", "m5" or "": set the one and clear the other, then the usual debounced visit.
-        const kind = value.charAt(0);
-        const number = value.slice(1);
-        const next = { ...values, year: value === '' ? values.year : durationYear, quarter: kind === 'q' ? number : '', month: kind === 'm' ? number : '' };
-        setValues(next);
-        if (timer.current !== null) {
-            clearTimeout(timer.current);
-        }
-        timer.current = setTimeout(() => visit(next), DEBOUNCE_MS);
+    const changeCadence = (cadence: Cadence) => {
+        // The new cadence opens on its latest round: the period is left to the server.
+        const latest = options.rounds.find((round) => isMonthly(round) === (cadence === 'monthly'));
+        const next: Filters = {
+            ...values,
+            cadence,
+            year: latest?.year ?? null,
+            quarter: latest === undefined ? null : latest.quarter,
+            month: latest?.month ?? null,
+        };
+        apply(next, filterQuery({ ...next, year: null, quarter: null, month: null }));
     };
+
+    const changeYear = (year: number) => {
+        // The cadence's latest round in that year (rounds come newest first).
+        const latest = ofCadence.find((round) => round.year === year);
+        apply({ ...values, year, quarter: latest?.quarter ?? null, month: latest?.month ?? null });
+    };
+
+    const changePeriod = (period: number) => {
+        // A month's quarter comes from its round, never worked out here (no client-side maths).
+        const round = ofCadence.find((r) => r.year === values.year && periodOf(r) === period);
+        apply(monthly ? { ...values, month: period, quarter: round?.quarter ?? null } : { ...values, quarter: period, month: null });
+    };
+
+    const change = (key: 'lga' | 'level' | 'owner', value: string) => apply({ ...values, [key]: value === '' ? null : value });
+
+    const period = monthly ? values.month : values.quarter;
+    const periodLabel = (value: number): string => (monthly ? (monthNames[value - 1] ?? String(value)) : t('dashboard.filters.quarter_option', { quarter: value }));
     // D-89: each filter is a compact field, its visible label inside the border; a set one is tinted.
-    const field = (key: FilterKey | 'duration', extra = '') =>
-        `field w-full sm:w-auto ${(key === 'duration' ? durationOf(values) : values[key]) !== '' ? 'field-set' : ''} ${extra}`;
+    const field = (set: boolean, extra = '') => `field w-full sm:w-auto ${set ? 'field-set' : ''} ${extra}`;
 
     return (
         <form role="search" aria-label={t('dashboard.filters.label')} className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end" onSubmit={(event) => event.preventDefault()}>
-            <div className={field('year')}>
-                <label htmlFor={`${id}-year`}>
-                    {t('dashboard.filters.year')}
-                </label>
-                <select id={`${id}-year`} ref={yearSelect} value={values.year} onChange={(event) => change('year', event.target.value)}>
-                    <option value="">{t('dashboard.filters.all_years')}</option>
+            <div className={field(monthly)}>
+                <label htmlFor={`${id}-duration`}>{t('dashboard.filters.duration')}</label>
+                <select id={`${id}-duration`} ref={durationSelect} value={values.cadence} onChange={(event) => changeCadence(event.target.value as Cadence)}>
+                    {CADENCES.map((cadence) => (
+                        <option key={cadence} value={cadence}>
+                            {t(`enums.round_cadence.${cadence}`)}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            <div className={field(false)}>
+                <label htmlFor={`${id}-year`}>{t('dashboard.filters.year')}</label>
+                <select id={`${id}-year`} value={values.year === null ? '' : String(values.year)} disabled={years.length === 0} onChange={(event) => changeYear(Number(event.target.value))}>
+                    {years.length === 0 && <option value="">{t('dashboard.filters.no_rounds')}</option>}
                     {years.map((year) => (
                         <option key={year} value={String(year)}>
                             {year}
@@ -144,48 +155,20 @@ export default function FilterBar({ filters, options, path }: FilterBarProps) {
                     ))}
                 </select>
             </div>
-            <div className={field('duration')}>
-                <label htmlFor={`${id}-duration`}>
-                    {t('dashboard.filters.duration')}
-                </label>
-                <select
-                    id={`${id}-duration`}
-                   
-                    value={durationOf(values)}
-                    onChange={(event) => changeDuration(event.target.value)}
-                >
-                    <option value="">{t('dashboard.filters.all_quarters')}</option>
-                    {quarters.length > 0 && (
-                        <optgroup label={t('dashboard.filters.duration_quarters')}>
-                            {quarters.map((quarter) => (
-                                <option key={quarter} value={`q${quarter}`}>
-                                    {t('dashboard.filters.quarter_option', { quarter })}
-                                </option>
-                            ))}
-                        </optgroup>
-                    )}
-                    {quarters.length > 0 && (
-                        <optgroup label={t('dashboard.filters.duration_months')}>
-                            {quarters.flatMap((quarter) =>
-                                [1, 2, 3].map((slot) => {
-                                    const month = (quarter - 1) * 3 + slot;
-
-                                    return (
-                                        <option key={month} value={`m${month}`}>
-                                            {t('dashboard.filters.month_option', { month: monthNames[month - 1] ?? String(month), quarter })}
-                                        </option>
-                                    );
-                                }),
-                            )}
-                        </optgroup>
-                    )}
+            <div className={field(false)}>
+                <label htmlFor={`${id}-period`}>{monthly ? t('dashboard.filters.month') : t('dashboard.filters.quarter')}</label>
+                <select id={`${id}-period`} value={period === null ? '' : String(period)} disabled={available.size === 0} onChange={(event) => changePeriod(Number(event.target.value))}>
+                    {period === null && <option value="">{t('dashboard.filters.no_rounds')}</option>}
+                    {(monthly ? MONTHS : QUARTERS).map((value) => (
+                        <option key={value} value={String(value)} disabled={!available.has(value)}>
+                            {available.has(value) ? periodLabel(value) : t('dashboard.filters.no_results', { period: periodLabel(value) })}
+                        </option>
+                    ))}
                 </select>
             </div>
-            <div className={field('lga')}>
-                <label htmlFor={`${id}-lga`}>
-                    {t('dashboard.filters.lga')}
-                </label>
-                <select id={`${id}-lga`} value={values.lga} onChange={(event) => change('lga', event.target.value)}>
+            <div className={field(values.lga !== null)}>
+                <label htmlFor={`${id}-lga`}>{t('dashboard.filters.lga')}</label>
+                <select id={`${id}-lga`} value={values.lga ?? ''} onChange={(event) => change('lga', event.target.value)}>
                     <option value="">{t('dashboard.filters.all_lgas')}</option>
                     {options.lgas.map((lga) => (
                         <option key={lga.code} value={lga.code}>
@@ -194,11 +177,9 @@ export default function FilterBar({ filters, options, path }: FilterBarProps) {
                     ))}
                 </select>
             </div>
-            <div className={field('level')}>
-                <label htmlFor={`${id}-level`}>
-                    {t('dashboard.filters.level')}
-                </label>
-                <select id={`${id}-level`} value={values.level} onChange={(event) => change('level', event.target.value)}>
+            <div className={field(values.level !== null)}>
+                <label htmlFor={`${id}-level`}>{t('dashboard.filters.level')}</label>
+                <select id={`${id}-level`} value={values.level ?? ''} onChange={(event) => change('level', event.target.value)}>
                     <option value="">{t('dashboard.filters.all_levels')}</option>
                     {options.levels.map((level) => (
                         <option key={level.value} value={level.value}>
@@ -207,11 +188,9 @@ export default function FilterBar({ filters, options, path }: FilterBarProps) {
                     ))}
                 </select>
             </div>
-            <div className={field('owner', 'col-span-2 sm:col-span-1')}>
-                <label htmlFor={`${id}-owner`}>
-                    {t('dashboard.filters.owner')}
-                </label>
-                <select id={`${id}-owner`} value={values.owner} onChange={(event) => change('owner', event.target.value)}>
+            <div className={field(values.owner !== null, 'col-span-2 sm:col-span-1')}>
+                <label htmlFor={`${id}-owner`}>{t('dashboard.filters.owner')}</label>
+                <select id={`${id}-owner`} value={values.owner ?? ''} onChange={(event) => change('owner', event.target.value)}>
                     <option value="">{t('dashboard.filters.all_owners')}</option>
                     {options.owners.map((owner) => (
                         <option key={owner.value} value={owner.value}>
@@ -220,7 +199,7 @@ export default function FilterBar({ filters, options, path }: FilterBarProps) {
                     ))}
                 </select>
             </div>
-            {anySet && (
+            {clearable && (
                 <Link
                     href={path}
                     preserveScroll
@@ -229,7 +208,7 @@ export default function FilterBar({ filters, options, path }: FilterBarProps) {
                     className="btn btn-quiet btn-sm self-center"
                     onSuccess={() => {
                         // The link goes away with the filters: put focus somewhere useful.
-                        yearSelect.current?.focus();
+                        durationSelect.current?.focus();
                         announce(t('dashboard.filters.cleared'));
                     }}
                 >

@@ -54,11 +54,7 @@ final class RoundReportBuilder
     /** The filter the report reads its round with: public for a closed round, admin for a draft. */
     public static function filterFor(Round $round): ReportFilter
     {
-        return new ReportFilter(
-            year: $round->year,
-            quarter: $round->quarter,
-            audience: $round->status === RoundStatus::Open ? ReportAudience::Admin : ReportAudience::Public,
-        );
+        return ReportFilter::forRound($round, $round->status === RoundStatus::Open ? ReportAudience::Admin : ReportAudience::Public);
     }
 
     public function build(Round $round): RoundReport

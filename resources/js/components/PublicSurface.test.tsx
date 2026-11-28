@@ -20,13 +20,14 @@ const translations: Translations = {
         skip_to_content: 'Skip to content',
         shell: { seal: 'KD', brand: 'eDQA e-tool', brand_place: 'Kaduna State', assessments_label: 'assessments', support: 'Support: LAFIYA' },
     },
+    enums: { round_cadence: { quarterly: 'Quarterly', monthly: 'Monthly' } },
     dashboard: {
         pages: { home: { title: 'Home', subtitle: ':count facilities' }, facility: { title: 'Facility view' }, lga: { title: 'LGA view' }, monitor: { title: 'Monitor' }, visuals: { title: 'Visuals' }, plan: { title: 'Implementation plan' } },
         tabs: { label: 'Dashboard pages', lga_badge: ':count LGAs' },
         filters: {
-            label: 'Filters', year: 'Year', lga: 'LGA', level: 'Level', owner: 'Owner',
-            all_years: 'All years', all_lgas: 'All LGAs', all_levels: 'All levels', all_owners: 'Public and private', clear: 'Clear filters',
-            duration: 'Duration', all_quarters: 'All quarters', duration_quarters: 'Quarters', duration_months: 'Months', quarter_option: 'Q:quarter', month_option: ':month (Q:quarter)',
+            label: 'Filters', year: 'Year', quarter: 'Quarter', month: 'Month', lga: 'LGA', level: 'Level', owner: 'Owner',
+            all_lgas: 'All LGAs', all_levels: 'All levels', all_owners: 'Public and private', clear: 'Clear filters',
+            duration: 'Duration', quarter_option: 'Q:quarter', no_rounds: 'No results yet', no_results: ':period (no results yet)',
             cleared: 'Filters cleared.', announce: 'Showing :count facilities. Average :average.', announce_none: 'No facilities match these filters.',
         },
         footer: { updated: 'Figures last updated' },
@@ -48,8 +49,8 @@ const page = vi.hoisted(() => ({
     props: {
         auth: { user: null as User | null },
         translations: {} as Record<string, unknown>,
-        filters: { year: null, quarter: null, month: null, lga: null, level: null, owner: null },
-        filterOptions: { rounds: [{ year: 2026, quarter: 1 }], lgas: [{ code: 'ZAR', name: 'Zaria' }], levels: [], owners: [] },
+        filters: { cadence: 'quarterly', year: 2026, quarter: 1, month: null, lga: null, level: null, owner: null },
+        filterOptions: { rounds: [{ year: 2026, quarter: 1, month: null }], lgas: [{ code: 'ZAR', name: 'Zaria' }], levels: [], owners: [] },
         summary: { facilities: 7, lgas: 3, overall: { value: 78.7, display: '78.7', headline: '79', band: 'review', bandLabel: 'Review' } },
         unpublished: false,
         figuresUpdatedAt: '2026-04-03T10:00:00+01:00' as string | null,

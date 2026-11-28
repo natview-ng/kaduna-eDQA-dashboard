@@ -52,12 +52,13 @@ it('gives coverage by level in tier order, each with its overall as a ScoreValue
 });
 
 it('gives each round in view its window, first and last visit and assessments recorded', function (): void {
-    $windows = monitorFor($this, '?year=2026')['windows'];
+    // D-102: one period is always in view, so one round.
+    $windows = monitorFor($this, '?year=2026&quarter=1')['windows'];
 
     expect(array_map(fn (array $w): array => [$w['label'], $w['windowStart'], $w['windowEnd'], $w['firstVisit'], $w['lastVisit'], $w['assessments']], $windows))->toBe([
         ['Q1 2026', '2026-01-01', '2026-03-31', '2026-02-10', '2026-02-10', 1],
-        ['Q2 2026', '2026-04-01', '2026-06-30', '2026-04-10', '2026-06-28', 7],
     ]);
+    expect(array_column(monitorFor($this, '?year=2026&quarter=2')['windows'], 'label'))->toBe(['Q2 2026']);
 });
 
 it('follows the filters: an owner narrows every block', function (): void {

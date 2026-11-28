@@ -98,7 +98,3 @@ it('gives the range and last page for a middle page', function (): void {
     expect([$page->from, $page->to, $page->lastPage])->toBe([51, 100, 44])
         ->and([(new FacilityPage([], 2184, 44, 50))->to, (new FacilityPage([], 0, 1, 50))->from])->toBe([2184, 0]);
 });
-
-it('lists the quarters in view, for the month headings', function (): void {
-    expect(facilitiesFor($this, '?year=2026&quarter=2')['quarters'])->toBe([2]);
-});

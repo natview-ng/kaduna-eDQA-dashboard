@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * What the filter bar offers (ARCHITECTURE.md §9.1): the year and quarter of every round the
- * audience can see, newest first (the public: closed rounds only, D-77); the 23 LGAs by name; the levels and owner types with their labels. Lists, no
+ * audience can see, with its month for a monthly round (null for a quarterly one, D-102), newest first (the public: closed rounds only, D-77); the 23 LGAs by name; the levels and owner types with their labels. Lists, no
  * aggregates; the rounds and LGAs are cached until a round or LGA changes.
  */
 final class FilterOptionsQuery
@@ -24,7 +24,7 @@ final class FilterOptionsQuery
 
     /**
      * @return array{
-     *     rounds: list<array{year: int, quarter: int}>,
+     *     rounds: list<array{year: int, quarter: int, month: ?int}>,
      *     lgas: list<array{code: string, name: string}>,
      *     levels: list<array{value: string, label: string}>,
      *     owners: list<array{value: string, label: string}>,
@@ -34,10 +34,10 @@ final class FilterOptionsQuery
     {
         $scope = PublicScope::key($audience);
 
-        /** @var array{rounds: list<array{year: int, quarter: int}>, lgas: list<array{code: string, name: string}>} $lists */
+        /** @var array{rounds: list<array{year: int, quarter: int, month: ?int}>, lgas: list<array{code: string, name: string}>} $lists */
         $lists = $this->cache->rememberGlobal("filter-options:{$scope}", fn (): array => [
-            'rounds' => array_values(PublicScope::apply(DB::table('rounds'), $audience)->orderByDesc('year')->orderByDesc('quarter')->get(['year', 'quarter'])
-                ->map(fn (object $r): array => ['year' => (int) $r->year, 'quarter' => (int) $r->quarter])->all()),
+            'rounds' => array_values(PublicScope::apply(DB::table('rounds'), $audience)->orderByDesc('year')->orderByDesc('quarter')->orderByDesc('month')->get(['year', 'quarter', 'month'])
+                ->map(fn (object $r): array => ['year' => (int) $r->year, 'quarter' => (int) $r->quarter, 'month' => $r->month === null ? null : (int) $r->month])->all()),
             'lgas' => array_values(DB::table('lgas')->orderBy('name')->get(['code', 'name'])
                 ->map(fn (object $l): array => ['code' => (string) $l->code, 'name' => (string) $l->name])->all()),
         ]);

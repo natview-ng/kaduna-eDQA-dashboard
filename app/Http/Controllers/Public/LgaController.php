@@ -16,7 +16,7 @@ use Inertia\Response;
 /**
  * LGA view (ARCHITECTURE.md §9.2.3). `tiles`: every LGA for the grid, the LGA filter left out so
  * another can always be chosen (the chosen one is pressed). `lgas`: the table, in the filter's
- * scope. `rounds`: the rounds in view, for the month headings (real names for one quarter).
+ * scope. `rounds`: the label of the round in view ("Q2 2026" or "May 2026", D-102), for the caption.
  * Both lists come from LgaTableAggregator, which reads the lgas table: never more than 23.
  */
 final class LgaController extends Controller
@@ -26,7 +26,7 @@ final class LgaController extends Controller
         $everyLga = $filter->withoutLga();
 
         return Inertia::render('dashboard/lga', [
-            'rounds' => array_map(fn (Round $round): array => ['year' => $round->year, 'quarter' => $round->quarter], $rounds->current($filter)),
+            'rounds' => array_map(fn (Round $round): array => ['label' => $round->label()], $rounds->current($filter)),
             // Not deferred: a deferred prop is dropped on every filter reload, which would unmount
             // the grid and lose the focused tile. 23 rows, read from round_aggregates.
             'tiles' => LgaRowResource::many($lgas->rows($everyLga)),

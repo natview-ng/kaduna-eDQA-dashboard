@@ -1,11 +1,9 @@
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable, type SortingState } from '@tanstack/react-table';
 import DataTable, { type DataTableColumn } from '@/components/DataTable';
 import EmptyState from '@/components/EmptyState';
-import HeatCell from '@/components/HeatCell';
 import ScoreTag from '@/components/ScoreTag';
 import { formatDate } from '@/lib/format';
 import { useTranslate, useTranslationList } from '@/lib/i18n';
-import { slotLabel } from '@/lib/months';
 import type { FacilityRow, FacilitySortColumn, FacilityTableState } from '@/types/dashboard';
 
 export type FacilityTableProps = {
@@ -19,7 +17,7 @@ export type FacilityTableProps = {
 
 const helper = createColumnHelper<FacilityRow>();
 
-const SORTABLE: readonly string[] = ['facility', 'lga', 'ward', 'owner', 'assessed', 'm1', 'm2', 'm3', 'score'];
+const SORTABLE: readonly string[] = ['facility', 'lga', 'ward', 'owner', 'assessed', 'score'];
 
 function isSortColumn(value: string): value is FacilitySortColumn {
     return SORTABLE.includes(value);
@@ -35,9 +33,7 @@ export default function FacilityTable({ state, caption, onSort, onOpen }: Facili
     'use no memo'; // TanStack keeps one mutable table instance: the React Compiler must not memoise around it
 
     const t = useTranslate();
-    const months = useTranslationList('common.months');
     const monthsShort = useTranslationList('common.months_short');
-    const named = new Set(state.quarters).size === 1;
     const scoreHeader = state.metric === 'overall' ? t('dashboard.facility.overall') : t(`enums.dimension.${state.metric}`);
 
     const columns = [
@@ -46,9 +42,6 @@ export default function FacilityTable({ state, caption, onSort, onOpen }: Facili
         helper.accessor('ward', { id: 'ward', header: t('dashboard.facility.ward') }),
         helper.accessor('ownership', { id: 'owner', header: t('dashboard.facility.owner') }),
         helper.accessor('assessedOn', { id: 'assessed', header: t('dashboard.facility.assessed') }),
-        helper.accessor('m1', { id: 'm1', header: slotLabel(t, months, state.quarters, 1) }),
-        helper.accessor('m2', { id: 'm2', header: slotLabel(t, months, state.quarters, 2) }),
-        helper.accessor('m3', { id: 'm3', header: slotLabel(t, months, state.quarters, 3) }),
         helper.accessor('score', { id: 'score', header: scoreHeader }),
     ];
 
@@ -69,8 +62,7 @@ export default function FacilityTable({ state, caption, onSort, onOpen }: Facili
         key: header.column.id,
         header: String(header.column.columnDef.header),
         sortable: isSortColumn(header.column.id),
-        ...(['m1', 'm2', 'm3', 'score'].includes(header.column.id) ? { align: 'end' as const } : {}),
-        ...(!named && ['m1', 'm2', 'm3'].includes(header.column.id) ? { srSuffix: t('dashboard.facility.of_quarter') } : {}),
+        ...(header.column.id === 'score' ? { align: 'end' as const } : {}),
     }));
 
     return (
@@ -116,10 +108,6 @@ export default function FacilityTable({ state, caption, onSort, onOpen }: Facili
                                             <span className="block text-2xs text-ink-2">{monthsShort.length === 12 ? formatDate(facility.assessedOn, monthsShort) : facility.assessedOn}</span>
                                         </td>
                                     );
-                                case 'm1':
-                                case 'm2':
-                                case 'm3':
-                                    return <HeatCell key={cell.id} score={facility[cell.column.id]} />;
                                 case 'score':
                                     return (
                                         <td key={cell.id} className="px-3 py-2 text-right">

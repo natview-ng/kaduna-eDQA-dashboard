@@ -8,7 +8,6 @@ use App\Domain\Plan\Models\PlanAction;
 use App\Domain\Reporting\Aggregators\ImplementationPlanAggregator;
 use App\Domain\Reporting\DTOs\PlanRow;
 use App\Domain\Reporting\DTOs\ReportFilter;
-use App\Domain\Reporting\Enums\ReportAudience;
 use App\Domain\Round\Models\Round;
 use App\Models\User;
 use App\Support\Audit\AuditLog;
@@ -32,7 +31,7 @@ final class GeneratePlan
     /** @return int how many rows were created */
     public function execute(Round $round, User $actor): int
     {
-        $plan = $this->plan->plan(new ReportFilter(year: $round->year, quarter: $round->quarter, audience: ReportAudience::Admin));
+        $plan = $this->plan->plan(ReportFilter::forRound($round));
         $review = CarbonImmutable::today()->addDays((int) config('edqa.plan.review_days'));
         $roles = (array) config('edqa.plan.default_owners');
 

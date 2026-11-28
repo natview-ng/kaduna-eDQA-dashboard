@@ -43,10 +43,18 @@ export type AdminShell = {
     };
 };
 
+/** D-102: monthly and quarterly eDQA are independent exercises with their own rounds. */
+export type Cadence = 'quarterly' | 'monthly';
+
+/**
+ * The filters in view. The Duration is a cadence and one period of it: year and quarter, or year
+ * and month (1–12). The period in view is always given, chosen or defaulted to the latest round;
+ * it is null only when no round of the cadence can be seen.
+ */
 export type Filters = {
+    cadence: Cadence;
     year: number | null;
     quarter: number | null;
-    /** One month, 1–12 (D-75); its quarter is set too. */
     month: number | null;
     lga: string | null;
     level: string | null;
@@ -56,7 +64,8 @@ export type Filters = {
 export type FilterKey = keyof Filters;
 
 export type FilterOptions = {
-    rounds: { year: number; quarter: number }[];
+    /** Every round the visitor can see, newest first; month is null for a quarterly round. */
+    rounds: { year: number; quarter: number; month: number | null }[];
     lgas: { code: string; name: string }[];
     levels: { value: string; label: string }[];
     owners: { value: string; label: string }[];
