@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import CloseRoundPanel from '@/components/CloseRoundPanel';
 import CreateRoundForm from '@/components/CreateRoundForm';
 import RoundsTable from '@/components/RoundsTable';
-import { nextQuarter, quarterDates, windowErrorField } from '@/lib/rounds';
+import { monthDates, nextMonth, nextQuarter, quarterDates, windowErrorField } from '@/lib/rounds';
 import AdminRounds from '@/pages/admin/rounds';
 import { axeCheck, renderUi, testTranslations } from '@/test/render';
 import type { RoundRow } from '@/types/admin';
@@ -19,6 +19,7 @@ vi.mock('@inertiajs/react', async (importOriginal) => {
 // The keys these components read, as lang/en/admin.php has them (step 4).
 const translations = {
     ...testTranslations,
+    enums: { round_cadence: { quarterly: 'Quarterly', monthly: 'Monthly' } },
     common: {
         ...(testTranslations.common as Record<string, unknown>),
         months_short: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -42,8 +43,8 @@ const translations = {
             status: { open: 'Open — not public', closed: 'Closed — public' },
             actions: { close: 'Close…', reopen: 'Reopen…', edit_window: 'Edit window', rescore: 'Rescore…', for: ':round' },
             create: {
-                title: 'Create a round', description: 'A round takes the visits in its window.', year: 'Year', quarter: 'Quarter', quarter_option: 'Q:quarter',
-                window_start: 'Window starts', window_end: 'Window ends', grace_hint: 'Up to :days days after the quarter.', submit: 'Create round', submitting: 'Creating…', created: ':round created.',
+                title: 'Create a round', description: 'A round takes the visits in its window.', cadence: 'Type', year: 'Year', quarter: 'Quarter', month: 'Month', quarter_option: 'Q:quarter',
+                window_start: 'Window starts', window_end: 'Window ends', grace_hint: 'Up to :days days after the quarter.', grace_hint_monthly: 'Up to :days days after the month.', submit: 'Create round', submitting: 'Creating…', created: ':round created.',
             },
             close: {
                 title: 'Close :round', intro: 'Check what is open first.', issues_title: 'Still open in :round', issues_none: 'Nothing is open in this round.',
@@ -63,6 +64,8 @@ const round = (overrides: Partial<RoundRow> = {}): RoundRow => ({
     id: 2,
     year: 2026,
     quarter: 3,
+    cadence: 'quarterly',
+    month: null,
     label: 'Q3 2026',
     window_start: '2026-07-01',
     window_end: '2026-09-30',
@@ -103,11 +106,22 @@ describe('lib/rounds', () => {
         expect(quarterDates(2026, 4)).toEqual({ start: '2026-10-01', end: '2026-12-31' });
         expect(nextQuarter([{ year: 2026, quarter: 4 }], new Date('2026-11-14'))).toEqual({ year: 2027, quarter: 1 });
         expect(nextQuarter([], new Date('2026-11-14T12:00:00'))).toEqual({ year: 2026, quarter: 4 });
+        // A monthly round says nothing about the next quarter (D-102).
+        expect(nextQuarter([{ year: 2026, quarter: 4, month: 11 }, { year: 2026, quarter: 3, month: null }], new Date('2026-11-14'))).toEqual({ year: 2026, quarter: 4 });
+    });
+
+    it("starts a monthly window on the month's own dates, leap years included, and offers the month after the newest monthly round", () => {
+        expect(monthDates(2026, 7)).toEqual({ start: '2026-07-01', end: '2026-07-31' });
+        expect(monthDates(2028, 2)).toEqual({ start: '2028-02-01', end: '2028-02-29' });
+        expect(monthDates(2026, 2)).toEqual({ start: '2026-02-01', end: '2026-02-28' });
+        expect(nextMonth([{ year: 2026, month: null }, { year: 2026, month: 12 }], new Date('2026-11-14'))).toEqual({ year: 2027, month: 1 });
+        expect(nextMonth([{ year: 2026, month: null }], new Date('2026-11-14T12:00:00'))).toEqual({ year: 2026, month: 11 });
     });
 
     it('puts each refusal on the field it concerns', () => {
         const q3 = quarterDates(2026, 3);
-        expect(windowErrorField('round_exists', '2026-07-01', q3)).toBe('quarter');
+        expect(windowErrorField('round_exists', '2026-07-01', q3)).toBe('period');
+        expect(windowErrorField('window_outside_month', '2026-06-20', monthDates(2026, 7))).toBe('window_start');
         expect(windowErrorField('window_overlap', '2026-07-01', q3)).toBe('window_start');
         expect(windowErrorField('window_outside_quarter', '2026-06-20', q3)).toBe('window_start');
         expect(windowErrorField('window_outside_quarter', '2026-07-01', q3)).toBe('window_end');
@@ -141,10 +155,11 @@ describe('CreateRoundForm', () => {
     it("starts the window on the quarter's dates, follows the quarter, and is usable from the keyboard alone", async () => {
         const fetch = stubFetch(() => ({ status: 201, body: { data: { label: 'Q4 2026' }, warnings: [] } }));
         const onCreated = vi.fn();
-        const { container } = renderUi(<CreateRoundForm graceDays={45} initial={{ year: 2026, quarter: 3 }} onCreated={onCreated} />, translations);
+        const { container } = renderUi(<CreateRoundForm graceDays={45} initial={{ year: 2026, quarter: 3 }} initialMonth={{ year: 2026, month: 11 }} onCreated={onCreated} />, translations);
         const user = userEvent.setup();
 
         expect((screen.getByLabelText('Window starts') as HTMLInputElement).value).toBe('2026-07-01');
+        await user.tab(); // type
         await user.tab(); // year
         await user.tab(); // quarter
         expect(document.activeElement).toBe(screen.getByLabelText('Quarter'));
@@ -159,13 +174,46 @@ describe('CreateRoundForm', () => {
         await user.keyboard('{Enter}');
 
         await waitFor(() => expect(onCreated).toHaveBeenCalledWith({ label: 'Q4 2026' }, []));
-        expect(JSON.parse(String((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ year: 2026, quarter: 4, window_start: '2026-10-01', window_end: '2026-12-31' });
+        expect(JSON.parse(String((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ cadence: 'quarterly', year: 2026, quarter: 4, window_start: '2026-10-01', window_end: '2026-12-31' });
         expect(await axeCheck(container)).toHaveNoViolations();
+    });
+
+    it('creates a monthly round: a Month field, the month\'s own window, and the cadence sent (D-102)', async () => {
+        const fetch = stubFetch(() => ({ status: 201, body: { data: { label: 'February 2028' }, warnings: [] } }));
+        const onCreated = vi.fn();
+        const { container } = renderUi(<CreateRoundForm graceDays={45} initial={{ year: 2026, quarter: 3 }} initialMonth={{ year: 2026, month: 11 }} onCreated={onCreated} />, translations);
+        const user = userEvent.setup();
+
+        await user.selectOptions(screen.getByLabelText('Type'), 'monthly');
+        expect(screen.queryByLabelText('Quarter')).toBeNull();
+        expect((screen.getByLabelText('Month') as HTMLSelectElement).value).toBe('11');
+        expect((screen.getByLabelText('Window starts') as HTMLInputElement).value).toBe('2026-11-01');
+        expect(screen.getByText('Up to 45 days after the month.')).toBeTruthy();
+
+        await user.clear(screen.getByLabelText('Year'));
+        await user.type(screen.getByLabelText('Year'), '2028');
+        await user.selectOptions(screen.getByLabelText('Month'), '2');
+        expect((screen.getByLabelText('Window ends') as HTMLInputElement).value).toBe('2028-02-29');
+
+        await user.click(screen.getByRole('button', { name: 'Create round' }));
+        await waitFor(() => expect(onCreated).toHaveBeenCalledWith({ label: 'February 2028' }, []));
+        expect(JSON.parse(String((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ cadence: 'monthly', month: 2, year: 2028, window_start: '2028-02-01', window_end: '2028-02-29' });
+        expect(await axeCheck(container)).toHaveNoViolations();
+    });
+
+    it('puts "already exists" on the period field, for a monthly round too', async () => {
+        stubFetch(() => ({ status: 409, body: { code: 'round_exists', message: 'November 2026 already exists.' } }));
+        renderUi(<CreateRoundForm graceDays={45} initial={{ year: 2026, quarter: 3 }} initialMonth={{ year: 2026, month: 11 }} onCreated={() => undefined} />, translations);
+
+        await userEvent.selectOptions(screen.getByLabelText('Type'), 'monthly');
+        await userEvent.click(screen.getByRole('button', { name: 'Create round' }));
+
+        await waitFor(() => expect(screen.getByLabelText('Month').getAttribute('aria-invalid')).toBe('true'));
     });
 
     it('shows an overlap as an error on the start date, summarised and linked', async () => {
         stubFetch(() => ({ status: 409, body: { code: 'window_overlap', message: 'The window overlaps Q2 2026.' } }));
-        const { container } = renderUi(<CreateRoundForm graceDays={45} initial={{ year: 2026, quarter: 3 }} onCreated={() => undefined} />, translations);
+        const { container } = renderUi(<CreateRoundForm graceDays={45} initial={{ year: 2026, quarter: 3 }} initialMonth={{ year: 2026, month: 11 }} onCreated={() => undefined} />, translations);
 
         await userEvent.click(screen.getByRole('button', { name: 'Create round' }));
 
@@ -179,7 +227,7 @@ describe('CreateRoundForm', () => {
 
     it('shows the late-visit grace refusal on the end date', async () => {
         stubFetch(() => ({ status: 409, body: { code: 'window_outside_quarter', message: 'End by 2026-11-14.' } }));
-        renderUi(<CreateRoundForm graceDays={45} initial={{ year: 2026, quarter: 3 }} onCreated={() => undefined} />, translations);
+        renderUi(<CreateRoundForm graceDays={45} initial={{ year: 2026, quarter: 3 }} initialMonth={{ year: 2026, month: 11 }} onCreated={() => undefined} />, translations);
 
         await userEvent.click(screen.getByRole('button', { name: 'Create round' }));
 

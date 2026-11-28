@@ -31,18 +31,26 @@ final class RoundController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return RoundResource::collection(Round::query()->orderByDesc('year')->orderByDesc('quarter')->get());
+        return RoundResource::collection(Round::query()->newestFirst()->get());
     }
 
     public function store(StoreRoundRequest $request, CreateRound $create): JsonResponse
     {
-        $result = $create->execute(
-            $request->integer('year'),
-            $request->integer('quarter'),
-            self::day($request, 'window_start'),
-            self::day($request, 'window_end'),
-            self::actor($request),
-        );
+        $result = $request->isMonthly()
+            ? $create->executeMonthly(
+                $request->integer('year'),
+                $request->integer('month'),
+                self::day($request, 'window_start'),
+                self::day($request, 'window_end'),
+                self::actor($request),
+            )
+            : $create->execute(
+                $request->integer('year'),
+                $request->integer('quarter'),
+                self::day($request, 'window_start'),
+                self::day($request, 'window_end'),
+                self::actor($request),
+            );
 
         return (new RoundResource($result->round))->additional(['warnings' => $result->warnings])
             ->response()->setStatusCode(201);

@@ -60,12 +60,13 @@ final class RoundReportBuilder
     public function build(Round $round): RoundReport
     {
         $filter = self::filterFor($round);
-        // Quality by quarter: the round's year up to the round itself, never a later round.
-        $trend = array_values(array_filter(
-            $this->trend->trend($filter),
-            fn (TrendPoint $point): bool => $point->year === $round->year && $point->quarter <= $round->quarter,
-        ));
-        $months = array_values(array_filter(
+        // Quality by quarter (or by month for a monthly round, D-102): the rounds of its cadence in
+        // its year, in time order, up to the round itself, never a later one.
+        $year = array_values(array_filter($this->trend->trend($filter), fn (TrendPoint $point): bool => $point->year === $round->year));
+        $at = array_search($round->id, array_map(fn (TrendPoint $point): int => $point->roundId, $year), true);
+        $trend = $at === false ? $year : array_slice($year, 0, $at + 1);
+        // A quarterly round's three months; a monthly round is one month, with no breakdown.
+        $months = $round->isMonthly() ? [] : array_values(array_filter(
             $this->months->series($filter),
             fn (MonthSlotPoint $point): bool => $point->roundId === $round->id,
         ));
@@ -87,6 +88,7 @@ final class RoundReportBuilder
             plan: $this->plan->plan($filter),
             quality: $this->quality($round, $filter, $summary->facilitiesVisited),
             method: $this->method($round, $filter),
+            monthly: $round->isMonthly(),
         );
     }
 

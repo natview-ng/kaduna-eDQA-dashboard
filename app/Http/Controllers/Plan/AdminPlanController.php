@@ -21,7 +21,7 @@ final class AdminPlanController extends Controller
 {
     public function __invoke(Request $request, AdminPlanPayload $payload): Response
     {
-        $rounds = Round::query()->orderByDesc('year')->orderByDesc('quarter')->get();
+        $rounds = Round::query()->newestFirst()->get();
         $asked = $request->integer('round');
         $round = $rounds->firstWhere('id', $asked) ?? $rounds->first();
 

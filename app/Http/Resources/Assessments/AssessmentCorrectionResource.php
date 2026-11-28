@@ -28,7 +28,7 @@ final class AssessmentCorrectionResource extends JsonResource
             'flags' => $result->assessment->flags,
             'changes' => $result->changes,
             'times' => $result->times,
-            'rescore_round' => ['id' => $result->round->id, 'year' => $result->round->year, 'quarter' => $result->round->quarter],
+            'rescore_round' => ['id' => $result->round->id, 'year' => $result->round->year, 'quarter' => $result->round->quarter, 'label' => $result->round->label()],
         ];
     }
 }

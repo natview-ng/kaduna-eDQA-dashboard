@@ -11,6 +11,7 @@ return [
 
     'title' => 'Kaduna State eDQA round report, :round',
     'file' => 'round-report-:year-Q:quarter',
+    'file_monthly' => 'round-report-:year-:month',
 
     'cover' => [
         'state' => 'Kaduna State eDQA',
@@ -32,6 +33,7 @@ return [
         'headline' => 'State headline',
         'owners' => 'Public and private facilities',
         'trend' => 'Quality by quarter',
+        'trend_monthly' => 'Quality by month',
         'months' => 'Month by month',
         'lgas' => 'Local government areas',
         'weakest' => 'Weakest local governments',
@@ -91,6 +93,7 @@ return [
 
     'trend' => [
         'chart' => 'Overall quality score by quarter, :year',
+        'chart_monthly' => 'Overall quality score by month, :year',
         'note' => 'Each round is read under its own scoring rule version.',
     ],
 

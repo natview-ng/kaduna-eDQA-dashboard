@@ -69,7 +69,7 @@ const row: DataIssueRow = {
     facility_ref: 'CHK-0001',
     facility_name: 'Kujama PHC',
     lga_ref: null,
-    round: { id: 1, year: 2026, quarter: 2 },
+    round: { id: 1, year: 2026, quarter: 2, label: 'Q2 2026' },
     received_at: '2026-04-14T10:00:00+01:00',
     status: 'open',
     resolution: null,

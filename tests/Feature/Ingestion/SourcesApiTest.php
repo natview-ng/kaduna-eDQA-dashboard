@@ -244,13 +244,13 @@ it('reports every source: configured, enabled, reachable, its state, cursor, run
         ->and($odk['reachable'])->toMatchArray(['ok' => true, 'status' => 'ok'])
         ->and($odk['status'])->toMatchArray(['key' => 'odk', 'state' => 'healthy', 'minutesSinceSuccess' => 4])
         ->and($odk['last_run'])->toMatchArray(['fetched' => 0, 'outcome' => 'succeeded'])
-        ->and($odk['open_rounds'])->toBe([['id' => $q4, 'year' => 2026, 'quarter' => 4, 'accepted' => 1, 'flagged' => 0, 'quarantined' => 0]])
+        ->and($odk['open_rounds'])->toBe([['id' => $q4, 'year' => 2026, 'quarter' => 4, 'label' => 'Q4 2026', 'accepted' => 1, 'flagged' => 0, 'quarantined' => 0]])
         ->and($kobo)->toMatchArray(['name' => 'KoboToolbox', 'type' => 'kobo', 'running_run_id' => $running->id, 'last_run' => null])
         ->and($kobo['status']['state'])->toBe('not_connected')
         ->and($kobo['cursor'])->toMatchArray(['backfill_skip' => 30, 'submission_count' => 31])
         ->and($kobo['last_reconciled_at'])->toStartWith('2026-10-29T')
-        ->and($kobo['open_rounds'])->toBe([['id' => $q4, 'year' => 2026, 'quarter' => 4, 'accepted' => 0, 'flagged' => 1, 'quarantined' => 1]])
-        ->and($data['open_rounds'])->toBe([['id' => $q4, 'year' => 2026, 'quarter' => 4, 'accepted' => 1, 'flagged' => 1, 'quarantined' => 1]]);
+        ->and($kobo['open_rounds'])->toBe([['id' => $q4, 'year' => 2026, 'quarter' => 4, 'label' => 'Q4 2026', 'accepted' => 0, 'flagged' => 1, 'quarantined' => 1]])
+        ->and($data['open_rounds'])->toBe([['id' => $q4, 'year' => 2026, 'quarter' => 4, 'label' => 'Q4 2026', 'accepted' => 1, 'flagged' => 1, 'quarantined' => 1]]);
 });
 
 it('asks each source whether it answers at most once a minute, each on its own', function (): void {

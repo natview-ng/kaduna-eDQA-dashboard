@@ -31,11 +31,11 @@ final class RoundsPayload
     ) {}
 
     /**
-     * @return list<array{id: int, year: int, quarter: int, label: string, window_start: string, window_end: string, status: string, closed_at: ?string, closed_by: ?string, rule_version: ?int, reads_rule_version: ?int, reopened_reason: ?string, assessments: array{total: int, by_source: list<array{key: ?string, name: string, count: int}>}, issues: array{quarantine: int, deletions: int, cross_source: int}}>
+     * @return list<array{id: int, year: int, quarter: int, cadence: string, month: ?int, label: string, window_start: string, window_end: string, status: string, closed_at: ?string, closed_by: ?string, rule_version: ?int, reads_rule_version: ?int, reopened_reason: ?string, assessments: array{total: int, by_source: list<array{key: ?string, name: string, count: int}>}, issues: array{quarantine: int, deletions: int, cross_source: int}}>
      */
     public function build(): array
     {
-        $rounds = Round::query()->with('closedBy:id,name')->orderByDesc('year')->orderByDesc('quarter')->get();
+        $rounds = Round::query()->with('closedBy:id,name')->newestFirst()->get();
         $ids = $rounds->modelKeys();
         $counts = $this->assessments->bySource($ids);
         $issues = $this->quarantine->issueCountsByRound($ids);
@@ -51,6 +51,8 @@ final class RoundsPayload
                 'id' => $round->id,
                 'year' => $round->year,
                 'quarter' => $round->quarter,
+                'cadence' => $round->cadence->value,
+                'month' => $round->month,
                 'label' => $round->label(),
                 'window_start' => $round->window_start->toDateString(),
                 'window_end' => $round->window_end->toDateString(),

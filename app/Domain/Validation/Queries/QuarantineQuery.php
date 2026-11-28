@@ -200,7 +200,7 @@ final class QuarantineQuery
     public function adminPage(array $filters): Paginator
     {
         return $this->filtered($filters)
-            ->with(['submission:id,source_id,external_id,instance_id,form_ref,submitted_at,received_at,status', 'round:id,year,quarter'])
+            ->with(['submission:id,source_id,external_id,instance_id,form_ref,submitted_at,received_at,status', 'round:id,year,quarter,month'])
             ->orderByDesc('id')
             ->paginate(self::ADMIN_PER_PAGE)
             ->withQueryString();

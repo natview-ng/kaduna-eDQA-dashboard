@@ -270,3 +270,32 @@ it('names a closed round\'s file without DRAFT', function (): void {
     expect($export->refresh()->path)->toBe("{$export->id}/round-report-2026-Q1.pdf");
     Pdf::assertDontSee('DRAFT');
 });
+
+it('reports a monthly round: found by its month, named by it, trended over months, with no month-by-month section (D-102)', function (): void {
+    $may = Rows::round(['year' => 2026, 'quarter' => 2, 'cadence' => 'monthly', 'month' => 5, 'window_start' => '2026-05-01', 'window_end' => '2026-05-31']);
+    $id = Rows::assessment(['round_id' => $may, 'facility_id' => $this->f->facilities['F1'], 'started_at' => '2026-05-12 09:00:00+01', 'ended_at' => '2026-05-12 10:00:00+01']);
+    DB::table('assessment_scores')->insert(collect(['availability', 'consistency', 'validity'])->map(fn (string $dimension): array => [
+        'assessment_id' => $id, 'dimension' => $dimension, 'month_slot' => 2, 'score' => 60, 'rule_version_id' => $this->f->v2, 'computed_at' => now(),
+    ])->all());
+    $type = app(ExportTypes::class)->get('round_report');
+
+    expect($type->filter(['year' => 2026, 'month' => 5]))->toBe(['round' => $may])
+        ->and($type->filter(['year' => 2026, 'quarter' => 2]))->toBe(['round' => $this->f->q2])
+        ->and($type->fileName(['round' => $may]))->toBe('round-report-2026-05-DRAFT');
+
+    $report = app(RoundReportBuilder::class)->build(Round::query()->findOrFail($may));
+    expect($report->round)->toBe('May 2026')
+        ->and(array_map(fn ($p): string => $p->label, $report->trend))->toBe(['May 2026'])
+        ->and($report->months)->toBe([]);
+
+    $html = reportHtml($may);
+    expect($html)->toContain(__('report.sections.trend_monthly'))
+        ->not->toContain('data-table="months"')
+        ->not->toContain(__('report.sections.months'));
+});
+
+it('opens on the latest closed quarterly round by default, never a monthly one', function (): void {
+    Rows::round(['year' => 2026, 'quarter' => 2, 'cadence' => 'monthly', 'month' => 5, 'window_start' => '2026-05-01', 'window_end' => '2026-05-31', 'status' => 'closed']);
+
+    expect(app(ExportTypes::class)->get('round_report')->filter([]))->toBe(['round' => $this->f->q1]);
+});

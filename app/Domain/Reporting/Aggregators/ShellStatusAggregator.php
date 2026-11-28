@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting\Aggregators;
 
+use App\Domain\Round\Support\RoundLabel;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,20 +24,21 @@ final class ShellStatusAggregator
     /**
      * Each open round, newest first, with its accepted and flagged assessments (GET /api/odk/status).
      *
-     * @return list<array{id: int, year: int, quarter: int, accepted: int, flagged: int}>
+     * @return list<array{id: int, year: int, quarter: int, label: string, accepted: int, flagged: int}>
      */
     public function openRounds(): array
     {
         $rows = DB::table('rounds as r')
             ->leftJoin('assessments as a', 'a.round_id', '=', 'r.id')
             ->where('r.status', 'open')
-            ->groupBy('r.id', 'r.year', 'r.quarter')
-            ->orderByDesc('r.year')->orderByDesc('r.quarter')
-            ->selectRaw("r.id, r.year, r.quarter, COUNT(a.id) FILTER (WHERE a.status = 'accepted') AS accepted, COUNT(a.id) FILTER (WHERE a.status = 'flagged') AS flagged")
+            ->groupBy('r.id', 'r.year', 'r.quarter', 'r.month')
+            ->orderByDesc('r.year')->orderByDesc('r.quarter')->orderByDesc('r.month')
+            ->selectRaw("r.id, r.year, r.quarter, r.month, COUNT(a.id) FILTER (WHERE a.status = 'accepted') AS accepted, COUNT(a.id) FILTER (WHERE a.status = 'flagged') AS flagged")
             ->get();
 
         return array_values($rows->map(fn (object $row): array => [
             'id' => (int) $row->id, 'year' => (int) $row->year, 'quarter' => (int) $row->quarter,
+            'label' => RoundLabel::of((int) $row->year, (int) $row->quarter, $row->month === null ? null : (int) $row->month),
             'accepted' => (int) $row->accepted, 'flagged' => (int) $row->flagged,
         ])->all());
     }

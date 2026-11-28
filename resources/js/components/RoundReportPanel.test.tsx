@@ -31,7 +31,7 @@ const translations = {
 
 function round(id: number, year: number, quarter: number, status: RoundRow['status']): RoundRow {
     return {
-        id, year, quarter, label: `Q${quarter} ${year}`, window_start: `${year}-01-01`, window_end: `${year}-03-31`, status,
+        id, year, quarter, cadence: 'quarterly', month: null, label: `Q${quarter} ${year}`, window_start: `${year}-01-01`, window_end: `${year}-03-31`, status,
         closed_at: status === 'closed' ? `${year}-04-10T09:00:00+01:00` : null, closed_by: null, rule_version: status === 'closed' ? 1 : null, reads_rule_version: 1,
         reopened_reason: null, assessments: { total: 0, by_source: [] }, issues: { quarantine: 0, deletions: 0, cross_source: 0 },
     };

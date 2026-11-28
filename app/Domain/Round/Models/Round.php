@@ -16,6 +16,7 @@ use App\Support\Audit\Audited;
 use Carbon\CarbonImmutable;
 use Database\Factories\RoundFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -75,6 +76,19 @@ final class Round extends Model
     public function label(): string
     {
         return RoundLabel::of($this->year, $this->quarter, $this->month);
+    }
+
+    /**
+     * Newest first, for lists of rounds: by year and quarter, and within a quarter the quarterly
+     * round before its months, latest month first (Postgres puts a NULL month first when
+     * descending).
+     *
+     * @param  Builder<Round>  $query
+     * @return Builder<Round>
+     */
+    public function scopeNewestFirst(Builder $query): Builder
+    {
+        return $query->orderByDesc('year')->orderByDesc('quarter')->orderByDesc('month');
     }
 
     public function isMonthly(): bool

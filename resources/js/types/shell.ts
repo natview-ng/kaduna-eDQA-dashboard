@@ -38,7 +38,7 @@ export type AdminShell = {
     staleIngestion: {
         stale: boolean;
         hours: number;
-        round: { year: number; quarter: number } | null;
+        round: { year: number; quarter: number; label: string } | null;
         sources: { key: string; name: string; lastSuccessAt: string | null }[];
     };
 };
