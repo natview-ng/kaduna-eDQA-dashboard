@@ -6,6 +6,7 @@ namespace App\Domain\Round\Models;
 
 use App\Domain\Assessment\Models\Assessment;
 use App\Domain\Plan\Models\PlanAction;
+use App\Domain\Round\Enums\RoundCadence;
 use App\Domain\Round\Enums\RoundStatus;
 use App\Domain\Round\Support\RoundLabel;
 use App\Domain\Scoring\Models\ScoringRuleVersion;
@@ -21,8 +22,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One quarter's assessment window: open → closed (closed = published, D-07).
+ * One assessment window: open → closed (closed = published, D-07). A quarterly round is one per
+ * year and quarter; a monthly round one per year and month, keeping the quarter its month falls
+ * in (D-102). The two cadences are independent exercises.
  *
+ * @property RoundCadence $cadence
+ * @property int|null $month 1–12 for a monthly round, null for a quarterly one
  * @property CarbonImmutable $window_start
  * @property CarbonImmutable $window_end
  * @property RoundStatus $status
@@ -40,12 +45,12 @@ final class Round extends Model
     use HasFactory;
 
     protected $fillable = [
-        'year', 'quarter', 'window_start', 'window_end', 'status', 'closed_at', 'closed_by', 'reopened_reason',
+        'year', 'quarter', 'cadence', 'month', 'window_start', 'window_end', 'status', 'closed_at', 'closed_by', 'reopened_reason',
         'rule_version_id',
     ];
 
-    /** Mirrors the column default, so a new model matches its stored row. */
-    protected $attributes = ['status' => 'open'];
+    /** Mirrors the column defaults, so a new model matches its stored row. */
+    protected $attributes = ['status' => 'open', 'cadence' => 'quarterly'];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -53,6 +58,8 @@ final class Round extends Model
         return [
             'year' => 'integer',
             'quarter' => 'integer',
+            'cadence' => RoundCadence::class,
+            'month' => 'integer',
             'window_start' => 'immutable_date',
             'window_end' => 'immutable_date',
             'status' => RoundStatus::class,
@@ -64,10 +71,24 @@ final class Round extends Model
         ];
     }
 
-    /** "Q2 2026" (RoundLabel). */
+    /** "Q2 2026", or "July 2026" for a monthly round (RoundLabel). */
     public function label(): string
     {
-        return RoundLabel::of($this->year, $this->quarter);
+        return RoundLabel::of($this->year, $this->quarter, $this->month);
+    }
+
+    public function isMonthly(): bool
+    {
+        return $this->cadence === RoundCadence::Monthly;
+    }
+
+    /**
+     * Orders rounds of one cadence in time (as RoundSnapshot::sequence): 2025 Q4 < 2026 Q1, or
+     * June 2026 < July 2026. Never compare two cadences: they are independent exercises (D-102).
+     */
+    public function sequence(): int
+    {
+        return $this->month === null ? $this->year * 4 + $this->quarter : $this->year * 12 + $this->month;
     }
 
     /**
@@ -112,6 +133,6 @@ final class Round extends Model
 
     protected function auditedAttributes(): array
     {
-        return ['year', 'quarter', 'window_start', 'window_end', 'status', 'closed_at', 'closed_by', 'reopened_reason', 'rule_version_id'];
+        return ['year', 'quarter', 'cadence', 'month', 'window_start', 'window_end', 'status', 'closed_at', 'closed_by', 'reopened_reason', 'rule_version_id'];
     }
 }

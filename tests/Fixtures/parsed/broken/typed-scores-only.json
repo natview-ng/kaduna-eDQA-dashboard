@@ -26,5 +26,6 @@
         "avail_m1_score": 92.5
     },
     "month_slots": null,
-    "out_of_scope": null
+    "out_of_scope": null,
+    "round_month": null
 }

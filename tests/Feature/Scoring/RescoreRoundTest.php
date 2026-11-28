@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Testing\Fakes\BatchFake;
 use Tests\Support\RescoreFixture;
+use Tests\Support\Rows;
 
 beforeEach(function (): void {
     $this->f = RescoreFixture::build();
@@ -176,6 +177,18 @@ it("raises SCORE_JUMP against the facility's previous round, read under that rou
     expect(Assessment::query()->findOrFail($dropped)->flags)->toBe(['SCORE_JUMP'])
         ->and(Assessment::query()->findOrFail($held)->flags)->toBe([])
         ->and(Assessment::query()->findOrFail($first)->flags)->toBe([]);
+});
+
+it('never raises SCORE_JUMP against a round of the other cadence (D-102)', function (): void {
+    $facility = $this->f->facility();
+    $year = (int) DB::table('rounds')->where('id', $this->f->q2)->value('year');
+    $march = Rows::round(['year' => $year, 'quarter' => 1, 'cadence' => 'monthly', 'month' => 3, 'window_start' => "{$year}-03-01", 'window_end' => "{$year}-03-31"]);
+    RescoreFixture::scores($this->f->assessment($march, $facility), $this->f->v1, 100);
+    $quarterly = $this->f->assessment($this->f->q2, $facility, default: 'no/no'); // 0, but its only earlier score is monthly
+
+    rescore($this->f->q2);
+
+    expect(Assessment::query()->findOrFail($quarterly)->flags)->toBe([]);
 });
 
 it('rolls a failed chunk back, then retries it without duplicates', function (): void {

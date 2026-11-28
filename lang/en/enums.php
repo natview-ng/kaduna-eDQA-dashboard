@@ -35,6 +35,10 @@ return [
         'open' => 'Open',
         'closed' => 'Closed',
     ],
+    'round_cadence' => [
+        'quarterly' => 'Quarterly',
+        'monthly' => 'Monthly',
+    ],
     'submission_status' => [
         'received' => 'Received',
         'parsed' => 'Parsed',

@@ -249,5 +249,6 @@
     ],
     "raw_numeric_scores": null,
     "month_slots": null,
-    "out_of_scope": null
+    "out_of_scope": null,
+    "round_month": null
 }
