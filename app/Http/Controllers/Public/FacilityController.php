@@ -8,8 +8,6 @@ use App\Domain\Reporting\Aggregators\FacilityScoresQuery;
 use App\Domain\Reporting\DTOs\FacilitySort;
 use App\Domain\Reporting\DTOs\ReportFilter;
 use App\Domain\Reporting\Enums\Metric;
-use App\Domain\Reporting\Support\RoundSelection;
-use App\Domain\Round\Models\Round;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Public\FacilityPageResource;
 use Illuminate\Http\Request;
@@ -23,12 +21,12 @@ use Inertia\Response;
  * request text never reaches SQL, and the page size is not the caller's to choose.
  *
  * One deferred prop, so a partial reload (only: ['facilities']) brings everything the table
- * needs: the page, the sort and metric actually applied, and the quarters in view. Public output
+ * needs: the page, and the sort and metric actually applied. Public output
  * (D-83): the page goes through FacilityPageResource.
  */
 final class FacilityController extends Controller
 {
-    public function __invoke(Request $request, ReportFilter $filter, RoundSelection $rounds, FacilityScoresQuery $facilities): Response
+    public function __invoke(Request $request, ReportFilter $filter, FacilityScoresQuery $facilities): Response
     {
         [$sort, $page] = self::sortAndPage($request);
 
@@ -37,7 +35,6 @@ final class FacilityController extends Controller
                 'page' => FacilityPageResource::one($facilities->paginate($filter, $sort, $page)),
                 'metric' => $sort->metric->value,
                 'sort' => ['column' => $sort->column, 'direction' => $sort->direction],
-                'quarters' => array_values(array_unique(array_map(fn (Round $round): int => $round->quarter, $rounds->current($filter)))),
             ]),
         ]);
     }

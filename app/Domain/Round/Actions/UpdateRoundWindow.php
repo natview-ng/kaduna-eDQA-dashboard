@@ -42,7 +42,7 @@ final class UpdateRoundWindow
                 throw RoundActionRefused::roundClosed();
             }
 
-            $warnings = $this->windows->check($round->year, $round->quarter, $start, $end, ignoreRoundId: $round->id);
+            $warnings = $this->windows->check($round->year, $round->quarter, $start, $end, ignoreRoundId: $round->id, month: $round->month);
 
             // The session runs in the app's zone (D-30), so started_at::date is the local visit date.
             $outside = Assessment::query()

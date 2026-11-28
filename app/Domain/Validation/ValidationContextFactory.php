@@ -7,6 +7,7 @@ namespace App\Domain\Validation;
 use App\Domain\Ingestion\DTOs\ParsedSubmission;
 use App\Domain\Ingestion\FieldMap;
 use App\Domain\Reporting\Queries\FacilityRoundOverallsQuery;
+use App\Domain\Round\Enums\RoundCadence;
 use App\Domain\Round\Enums\RoundStatus;
 use App\Domain\Scoring\DTOs\RuleConfig;
 use App\Domain\Validation\DTOs\FacilitySnapshot;
@@ -136,6 +137,8 @@ final class ValidationContextFactory
                 CarbonImmutable::parse((string) $row->window_start, (string) config('app.timezone')),
                 CarbonImmutable::parse((string) $row->window_end, (string) config('app.timezone')),
                 $row->rule_version_id === null ? null : (int) $row->rule_version_id,
+                RoundCadence::from((string) $row->cadence),
+                $row->month === null ? null : (int) $row->month,
             );
         }
 
@@ -178,19 +181,20 @@ final class ValidationContextFactory
      *
      * @param  list<int>  $facilityIds
      * @param  list<RoundSnapshot>  $rounds
-     * @return array<int, list<array{sequence: int, overall: float}>>
+     * @return array<int, list<array{sequence: int, cadence: RoundCadence, overall: float}>>
      */
     private function priorScores(array $facilityIds, array $rounds): array
     {
-        $sequence = [];
+        $known = [];
         foreach ($rounds as $round) {
-            $sequence[$round->id] = $round->sequence();
+            $known[$round->id] = $round;
         }
 
         $scores = [];
         foreach ($this->overalls->forFacilities($facilityIds) as $row) {
-            if (isset($sequence[$row['round_id']])) {
-                $scores[$row['facility_id']][] = ['sequence' => $sequence[$row['round_id']], 'overall' => $row['overall']];
+            $round = $known[$row['round_id']] ?? null;
+            if ($round !== null) {
+                $scores[$row['facility_id']][] = ['sequence' => $round->sequence(), 'cadence' => $round->cadence, 'overall' => $row['overall']];
             }
         }
 

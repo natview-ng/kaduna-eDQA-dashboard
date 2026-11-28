@@ -8,6 +8,7 @@ use App\Domain\Round\Actions\CloseRound;
 use App\Domain\Round\Actions\CreateRound;
 use App\Domain\Round\Actions\ReopenRound;
 use App\Domain\Round\Actions\UpdateRoundWindow;
+use App\Domain\Round\Enums\RoundCadence;
 use App\Domain\Round\Enums\RoundStatus;
 use App\Domain\Round\Events\RoundClosed;
 use App\Domain\Round\Exceptions\RoundActionRefused;
@@ -114,6 +115,56 @@ it('allows windows that meet without sharing a day', function (): void {
     Round::factory()->create(['year' => 2027, 'quarter' => 2, 'window_start' => '2027-04-01', 'window_end' => '2027-07-20']);
 
     expect(app(CreateRound::class)->execute(2027, 3, day('2027-07-21'), day('2027-09-30'), $this->admin)->round->id)->toBeInt();
+});
+
+// ---- monthly rounds (D-102): an independent exercise with its own rounds
+
+it('creates an open monthly round for its month, audited with its cadence and month', function (): void {
+    $result = app(CreateRound::class)->executeMonthly(2027, 5, day('2027-05-01'), day('2027-05-31'), $this->admin);
+
+    expect($result->round)
+        ->year->toBe(2027)
+        ->quarter->toBe(2)
+        ->month->toBe(5)
+        ->cadence->toBe(RoundCadence::Monthly)
+        ->status->toBe(RoundStatus::Open)
+        ->and($result->round->label())->toBe('May 2027')
+        ->and(auditEntry($result->round, 'created')['attributes'])->toEqual([
+            'year' => 2027, 'quarter' => 2, 'cadence' => 'monthly', 'month' => 5,
+            'window_start' => '2027-05-01', 'window_end' => '2027-05-31', 'status' => 'open',
+        ]);
+});
+
+it('creates a monthly round beside its quarter, the two windows sharing days', function (): void {
+    Round::factory()->create(['year' => 2027, 'quarter' => 2]);
+
+    expect(app(CreateRound::class)->executeMonthly(2027, 4, day('2027-04-01'), day('2027-04-30'), $this->admin)->round->id)->toBeInt();
+});
+
+it('refuses a second monthly round for the same month', function (): void {
+    Round::factory()->monthly(5)->create(['year' => 2027]);
+
+    expect(fn () => app(CreateRound::class)->executeMonthly(2027, 5, day('2027-05-01'), day('2027-05-31'), $this->admin))
+        ->toThrow(RoundActionRefused::class, __('rounds.errors.round_exists', ['round' => 'May 2027']));
+});
+
+it('refuses a monthly window outside its month, allowing late visits within the grace period', function (): void {
+    $create = fn (string $start, string $end) => app(CreateRound::class)->executeMonthly(2027, 5, day($start), day($end), $this->admin);
+
+    expect(fn () => $create('2027-04-30', '2027-05-31'))->toThrow(RoundActionRefused::class, 'May 2027');
+    expect(fn () => $create('2027-06-01', '2027-06-10'))->toThrow(RoundActionRefused::class, 'May 2027');
+
+    $late = $create('2027-05-01', '2027-06-10');
+    expect(array_column($late->warnings, 'code'))->toBe(['window_past_month_end']);
+});
+
+it('refuses monthly windows that overlap each other, but not a quarterly one', function (): void {
+    Round::factory()->create(['year' => 2027, 'quarter' => 2, 'window_start' => '2027-04-01', 'window_end' => '2027-06-30']);
+    app(CreateRound::class)->executeMonthly(2027, 5, day('2027-05-01'), day('2027-06-05'), $this->admin);
+
+    expect(fn () => app(CreateRound::class)->executeMonthly(2027, 6, day('2027-06-01'), day('2027-06-30'), $this->admin))
+        ->toThrow(RoundActionRefused::class, __('rounds.errors.window_overlap', ['round' => 'May 2027']));
+    expect(app(CreateRound::class)->executeMonthly(2027, 6, day('2027-06-06'), day('2027-06-30'), $this->admin)->round->month)->toBe(6);
 });
 
 // ---- update window

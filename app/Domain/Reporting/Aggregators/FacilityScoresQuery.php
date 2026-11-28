@@ -99,7 +99,7 @@ final class FacilityScoresQuery
         $sql = <<<SQL
             {$cte}
             SELECT fs.facility_id, f.code, f.name, l.name AS lga, w.name AS ward, fs.ownership, fs.level,
-                r.id AS round_id, r.year, r.quarter, (fs.last_visit AT TIME ZONE ?)::date::text AS assessed_on,
+                r.id AS round_id, r.year, r.quarter, r.month, (fs.last_visit AT TIME ZONE ?)::date::text AS assessed_on,
                 fs.{$metric->monthColumn(1)} AS m1, fs.{$metric->monthColumn(2)} AS m2, fs.{$metric->monthColumn(3)} AS m3,
                 fs.{$metric->scoreColumn()} AS score, fs.overall, fs.availability, fs.consistency, fs.validity,
                 count(*) OVER () AS total
@@ -124,7 +124,7 @@ final class FacilityScoresQuery
             ward: (string) $row->ward,
             ownership: Ownership::from((string) $row->ownership),
             level: FacilityLevel::from((string) $row->level),
-            roundLabel: RoundLabel::of((int) $row->year, (int) $row->quarter),
+            roundLabel: RoundLabel::of((int) $row->year, (int) $row->quarter, $row->month === null ? null : (int) $row->month),
             assessedOn: (string) $row->assessed_on,
             m1: Scores::of($row->m1, $rules),
             m2: Scores::of($row->m2, $rules),

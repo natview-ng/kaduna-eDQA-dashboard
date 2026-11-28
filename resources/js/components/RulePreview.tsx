@@ -27,7 +27,7 @@ export default function RulePreview({ rounds, labels, closed }: RulePreviewProps
         <div className="flex flex-col gap-5">
             {rounds !== null && rounds.length === 0 && <p className="text-sm">{t('admin.scoring.preview.no_open')}</p>}
             {rounds?.map((round) => {
-                const label = labels[round.round_id] ?? `Q${round.quarter} ${round.year}`;
+                const label = labels[round.round_id] ?? round.label;
 
                 return (
                     <section key={round.round_id} aria-labelledby={`preview-round-${round.round_id}`} className="rounded-md border border-rule p-4">

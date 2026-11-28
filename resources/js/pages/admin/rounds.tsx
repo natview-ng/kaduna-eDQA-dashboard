@@ -12,7 +12,7 @@ import RoundsTable, { type RoundAction } from '@/components/RoundsTable';
 import RoundWindowPanel from '@/components/RoundWindowPanel';
 import { formatCount, formatDate } from '@/lib/format';
 import { useTranslate, useTranslationList } from '@/lib/i18n';
-import { nextQuarter, quarterDates, windowErrorField } from '@/lib/rounds';
+import { monthDates, nextMonth, nextQuarter, quarterDates, windowErrorField } from '@/lib/rounds';
 import { useApiAction } from '@/lib/useApiAction';
 import type { ReconcilableSource, RescoreRunData, RoundRow } from '@/types/admin';
 
@@ -125,8 +125,8 @@ export default function AdminRounds({ rounds, sources, graceDays }: AdminRoundsP
                         ...(result.fieldErrors.window_end === undefined ? {} : { window_end: result.fieldErrors.window_end }),
                     };
                     if (result.code !== null) {
-                        const field = windowErrorField(result.code, start, quarterDates(round.year, round.quarter));
-                        fields[field === 'quarter' ? 'window_start' : field] = result.message;
+                        const field = windowErrorField(result.code, start, round.month === null ? quarterDates(round.year, round.quarter) : monthDates(round.year, round.month));
+                        fields[field === 'period' ? 'window_start' : field] = result.message;
                     }
                     setWindowErrors(fields);
 
@@ -244,6 +244,7 @@ export default function AdminRounds({ rounds, sources, graceDays }: AdminRoundsP
             <CreateRoundForm
                 graceDays={graceDays}
                 initial={nextQuarter(rounds, new Date())}
+                initialMonth={nextMonth(rounds, new Date())}
                 onCreated={(round, warnings) => done([t('admin.rounds.create.created', { round: round.label }), ...warnings].join(' '))}
             />
 

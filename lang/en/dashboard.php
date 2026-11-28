@@ -11,7 +11,7 @@ return [
     'pages' => [
         'home' => [
             'title' => 'Home',
-            'subtitle' => 'Overall picture of the quarterly data quality assessment across Kaduna State. :count facilities in view.',
+            'subtitle' => 'Overall picture of the data quality assessment across Kaduna State. :count facilities in view.',
         ],
         'facility' => [
             'title' => 'Facility view',
@@ -19,7 +19,7 @@ return [
         ],
         'lga' => [
             'title' => 'LGA view',
-            'subtitle' => 'Results aggregated to local government, across all four reports. :count facilities in view.',
+            'subtitle' => 'Results aggregated to local government. :count facilities in view.',
         ],
         'monitor' => [
             'title' => 'Monitor',
@@ -27,7 +27,7 @@ return [
         ],
         'visuals' => [
             'title' => 'Visuals',
-            'subtitle' => 'Scores by month position within the quarter, and ranked by local government. :count facilities in view.',
+            'subtitle' => 'Scores in every round of the chosen Duration, and ranked by local government. :count facilities in view.',
         ],
         'plan' => [
             'title' => 'Implementation plan',
@@ -47,18 +47,15 @@ return [
         'lga' => 'LGA',
         'level' => 'Level',
         'owner' => 'Owner',
-        'all_years' => 'All years',
-        'all_quarters' => 'All quarters',
         'all_lgas' => 'All LGAs',
         'all_levels' => 'All levels',
         'all_owners' => 'Public and private',
         'quarter_option' => 'Q:quarter',
-        'quarter_needs_year' => 'Choose a year to pick a quarter.',
-        // Duration (D-75): a quarter, or one month of it.
+        // Duration (D-102): Quarterly or Monthly, independent exercises, then one quarter or month.
         'duration' => 'Duration',
-        'duration_quarters' => 'Quarters',
-        'duration_months' => 'Months',
-        'month_option' => ':month (Q:quarter)',
+        'month' => 'Month',
+        'no_rounds' => 'No results yet',
+        'no_results' => ':period (no results yet)',
         'clear' => 'Clear filters',
         'cleared' => 'Filters cleared.',
         'announce' => 'Showing :count facilities. Average :average.',
@@ -68,7 +65,7 @@ return [
     'home' => [
         'average_label' => 'Average quality score',
         'averaged_across' => 'Averaged across :count facilities and the three months of each assessed quarter.',
-        'averaged_across_month' => 'Averaged across :count facilities, for :month only.',
+        'averaged_across_month' => 'Averaged across :count facilities in the :month monthly assessment.',
         'no_assessments' => 'No assessments match these filters.',
         'facilities' => 'Facilities visited',
         'lgas' => 'Local governments',
@@ -83,10 +80,7 @@ return [
         'single_owner_facility' => 'One facility: read this score with care.',
         'dimensions_title' => 'The three dimensions',
         'dimensions_intro' => 'Each facility is scored out of 100 on all three, across the three months of the quarter. Overall is their mean.',
-        'dimensions_intro_month' => 'Each facility is scored out of 100 on all three, for :month only. Overall is their mean.',
-        'months_title' => 'Q:quarter :year, month by month',
-        'months_description' => 'Each month of the quarter: availability, consistency and validity, and the overall quality score, the mean of the three.',
-        'month' => 'Month',
+        'dimensions_intro_month' => 'Each facility is scored out of 100 on all three in the :month monthly assessment. Overall is their mean.',
         'dimension_help' => [
             'availability' => 'Was the source document there to check?',
             'consistency' => 'Does the summary form agree with the register?',
@@ -102,7 +96,9 @@ return [
         'visited' => ':count visited',
         'overall_caption' => 'overall quality score',
         'trend_title' => 'Quality score by quarter',
+        'trend_title_monthly' => 'Quality score by month',
         'trend_intro' => 'Overall score across assessed facilities in each round. Every round is shown; the round in view is marked.',
+        'trend_intro_monthly' => 'Overall score across assessed facilities in each monthly assessment. Every month is shown; the month in view is marked.',
         'trend_chart' => 'Line chart of the overall quality score in each round, against the Strong threshold.',
         'strong_line' => 'Strong :threshold',
         'round' => 'Round',
@@ -217,19 +213,11 @@ return [
             'public' => 'public',
             'private' => 'private',
         ],
-        'months_title' => 'Scores by month of the quarter',
-        'months_description' => 'Each chart is one month position across the quarters in view: the three dimensions and the overall.',
-        'slot_title' => 'Month :slot of the quarter',
         'chart' => ':title: grouped bars of the three dimensions and the overall',
-        'period' => 'View by',
-        'periods' => [
-            'monthly' => 'Month',
-            'quarterly' => 'Quarter',
-        ],
         'quarters_title' => 'Scores by quarter',
-        'quarters_description' => 'Every round: the three dimensions and the overall quality score of the facilities in view.',
-        'quarter_months_title' => 'Q:quarter :year, month by month',
-        'quarter_months_description' => 'The quarter in view broken down by month: each month\'s three dimensions and its overall.',
+        'quarters_description' => 'Every quarter: the three dimensions and the overall quality score of the facilities in view.',
+        'months_series_title' => 'Scores by month',
+        'months_series_description' => 'Every monthly assessment: the three dimensions and the overall quality score of the facilities in view.',
         'month' => 'Month',
         'no_quarters' => 'No round has scores for this selection.',
         'legend' => 'Series',

@@ -14,7 +14,6 @@ use App\Domain\Ingestion\Models\PullRun;
 use App\Domain\Ingestion\Models\SubmissionAttachment;
 use App\Domain\Ingestion\Models\SubmissionSource;
 use App\Domain\Round\Models\Round;
-use App\Domain\Round\Support\RoundLabel;
 use App\Domain\Scoring\Models\ScoringRuleVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -242,8 +241,8 @@ final class AuditLogQuery
                     ->map(fn (mixed $name, int $id): array => ['label' => (string) $name, 'url' => "/admin/facilities/{$id}"])->all(),
                 (new Ward)->getMorphClass() => Ward::query()->whereIn('id', $list)->pluck('name', 'id')
                     ->map(fn (mixed $name): array => ['label' => (string) $name, 'url' => '/admin/facilities'])->all(),
-                (new Round)->getMorphClass() => Round::query()->whereIn('id', $list)->get(['id', 'year', 'quarter'])
-                    ->mapWithKeys(fn (Round $round): array => [$round->id => ['label' => RoundLabel::of($round->year, $round->quarter), 'url' => '/admin/rounds']])->all(),
+                (new Round)->getMorphClass() => Round::query()->whereIn('id', $list)->get(['id', 'year', 'quarter', 'month'])
+                    ->mapWithKeys(fn (Round $round): array => [$round->id => ['label' => $round->label(), 'url' => '/admin/rounds']])->all(),
                 (new ScoringRuleVersion)->getMorphClass() => ScoringRuleVersion::query()->whereIn('id', $list)->pluck('version', 'id')
                     ->map(fn (mixed $version): array => ['label' => "v{$version}", 'url' => '/admin/scoring-rules'])->all(),
                 (new Assessment)->getMorphClass() => DB::table('assessments')->whereIn('assessments.id', $list)->join('facilities', 'facilities.id', '=', 'assessments.facility_id')

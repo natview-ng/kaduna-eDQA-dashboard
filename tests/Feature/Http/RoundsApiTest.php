@@ -99,3 +99,40 @@ it('closes and reopens through the API, with a reason required for both (step 4)
 it('answers 404 for an unknown round', function (): void {
     $this->actingAs($this->admin)->postJson('/admin/api/rounds/999999/close', ['reason' => 'All returns are in for Q2'])->assertNotFound();
 });
+
+// ---- monthly rounds (D-102)
+
+it('creates a monthly round for a month, named by the month', function (): void {
+    $this->actingAs($this->admin)
+        ->postJson('/admin/api/rounds', ['cadence' => 'monthly', 'year' => 2027, 'month' => 7, 'window_start' => '2027-07-01', 'window_end' => '2027-07-31'])
+        ->assertCreated()
+        ->assertJsonPath('data.label', 'July 2027')
+        ->assertJsonPath('data.cadence', 'monthly')
+        ->assertJsonPath('data.month', 7)
+        ->assertJsonPath('data.quarter', 3);
+});
+
+it('needs a month for a monthly round and a quarter for a quarterly one', function (array $body, string $missing): void {
+    $this->actingAs($this->admin)->postJson('/admin/api/rounds', [...$body, 'year' => 2027, 'window_start' => '2027-07-01', 'window_end' => '2027-07-31'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([$missing]);
+})->with([
+    'monthly, no month' => [['cadence' => 'monthly'], 'month'],
+    'monthly, month 13' => [['cadence' => 'monthly', 'month' => 13], 'month'],
+    'quarterly, no quarter' => [['cadence' => 'quarterly'], 'quarter'],
+    'unknown cadence' => [['cadence' => 'weekly', 'quarter' => 3], 'cadence'],
+]);
+
+it('lists a monthly round beside the quarter, newest first, with its cadence and month', function (): void {
+    Round::factory()->create(['year' => 2027, 'quarter' => 3]);
+    Round::factory()->monthly(7)->create(['year' => 2027]);
+    Round::factory()->monthly(8)->create(['year' => 2027]);
+
+    $this->actingAs($this->admin)->getJson('/admin/api/rounds')
+        ->assertOk()
+        ->assertJsonPath('data.0.label', 'Q3 2027')
+        ->assertJsonPath('data.0.cadence', 'quarterly')
+        ->assertJsonPath('data.1.label', 'August 2027')
+        ->assertJsonPath('data.2.label', 'July 2027')
+        ->assertJsonPath('data.2.month', 7);
+});

@@ -47,16 +47,16 @@ it('gives the grid every LGA whatever the LGA filter, and the table only the cho
                 ->where('lgas.0.code', 'AAA')));
 });
 
-it('takes the rows from the LGA table aggregator, and lists the rounds in view for the month headings', function (): void {
+it('takes the rows from the LGA table aggregator, and names the round in view for the caption', function (): void {
     $f = ReportingFixture::build();
     $rows = json_decode((string) json_encode(app(LgaTableAggregator::class)->rows(new ReportFilter(year: 2026, quarter: 2, owner: Ownership::Public, audience: ReportAudience::Admin))), true);
 
     $this->actingAs($this->admin)->get('/lgas?year=2026&quarter=2&owner=public')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('rounds', [['year' => 2026, 'quarter' => 2]])
+            ->where('rounds', [['label' => 'Q2 2026']])
             ->loadDeferredProps(fn (Assert $reload) => $reload->where('lgas', $rows)));
 
-    $this->actingAs($this->admin)->get('/lgas?year=2026')
-        ->assertInertia(fn (Assert $page) => $page->where('rounds', [['year' => 2026, 'quarter' => 1], ['year' => 2026, 'quarter' => 2]]));
+    $this->actingAs($this->admin)->get('/lgas?year=2026&quarter=1')
+        ->assertInertia(fn (Assert $page) => $page->where('rounds', [['label' => 'Q1 2026']]));
     expect($f->q1)->toBeInt();
 });

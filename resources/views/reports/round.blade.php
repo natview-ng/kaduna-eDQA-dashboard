@@ -150,8 +150,10 @@ dl.method dd { margin: 0; }
     <nav aria-label="{{ __('report.contents') }}" style="margin-top: 14mm">
         <h3>{{ __('report.contents') }}</h3>
         <ol>
-            @foreach (__('report.sections') as $title)
-                <li>{{ $title }}</li>
+            {{-- D-102: a monthly round's trend is by month, and it has no month-by-month section. --}}
+            @foreach (__('report.sections') as $key => $title)
+                @continue($key === 'trend_monthly' || ($report->monthly && $key === 'months'))
+                <li>{{ $report->monthly && $key === 'trend' ? __('report.sections.trend_monthly') : $title }}</li>
             @endforeach
         </ol>
     </nav>
@@ -224,7 +226,7 @@ dl.method dd { margin: 0; }
 
 {{-- 3. Quality by quarter --}}
 <section aria-labelledby="s-trend" class="keep">
-    <h2 id="s-trend">{{ __('report.sections.trend') }}</h2>
+    <h2 id="s-trend">{{ $report->monthly ? __('report.sections.trend_monthly') : __('report.sections.trend') }}</h2>
     @if ($report->trendTakeaway !== null)<p>{{ $report->trendTakeaway }}</p>@endif
     <figure>
         <ul class="legend"><li><span class="swatch series-overall"></span>{{ $c('overall') }}</li><li><span class="swatch pub"></span>{{ $c('public') }}</li><li><span class="swatch priv"></span>{{ $c('private') }}</li></ul>
@@ -247,7 +249,8 @@ dl.method dd { margin: 0; }
     </table>
 </section>
 
-{{-- 4. Month-slot charts --}}
+{{-- 4. Month-slot charts: a quarterly round only (D-102) --}}
+@if ($report->months !== [])
 <section aria-labelledby="s-months" class="keep">
     <h2 id="s-months">{{ __('report.sections.months') }}</h2>
     <figure>
@@ -271,6 +274,7 @@ dl.method dd { margin: 0; }
         </tbody>
     </table>
 </section>
+@endif
 
 {{-- 5. LGA table with band labels --}}
 <section aria-labelledby="s-lgas" class="break">

@@ -12,7 +12,6 @@ const translations = {
     common: { ...(testTranslations.common as Record<string, unknown>), sources: { unknown: 'Unknown source' } },
     admin: {
         issues: {
-            filters: { round_option: 'Q:quarter :year' },
             table: { showing: 'Showing :from–:to of :total', showing_none: 'Nothing to show.', pages: 'Pages' },
             actions: { open_in_source: 'Open in :source', new_tab: '(opens in a new tab)' },
             deleted: {
@@ -49,7 +48,7 @@ const row = (overrides: Partial<DeletedAssessmentRow> = {}): DeletedAssessmentRo
     assessment: { id: 77, status: 'accepted' },
     facility: { id: 31, code: 'KD-0031', name: 'Kujama PHC' },
     lga: 'Chikun',
-    round: { id: 2, year: 2026, quarter: 4, open: true },
+    round: { id: 2, year: 2026, quarter: 4, label: 'Q4 2026', open: true },
     reviewed: null,
     ...overrides,
 });
@@ -84,7 +83,7 @@ describe('DeletedAtSourceTable', () => {
             <DeletedAtSourceTable
                 records={page([
                     row({ assessment: { id: 78, status: 'withdrawn' }, reviewed: { at: '2026-10-16T09:00:00Z', by: 'Amina Bello' } }),
-                    row({ submission_id: 10, instance_id: 'uuid:gone-2', facility: { id: 32, code: 'KD-0032', name: 'Zonkwa PHC' }, round: { id: 1, year: 2026, quarter: 3, open: false } }),
+                    row({ submission_id: 10, instance_id: 'uuid:gone-2', facility: { id: 32, code: 'KD-0032', name: 'Zonkwa PHC' }, round: { id: 1, year: 2026, quarter: 3, label: 'Q3 2026', open: false } }),
                 ])}
                 onKeep={vi.fn()}
                 onWithdraw={vi.fn()}

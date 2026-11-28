@@ -20,6 +20,7 @@ use App\Domain\Reporting\DTOs\ReportFilter;
 use App\Domain\Reporting\Enums\ReportAudience;
 use App\Domain\Reporting\Queries\FilterOptionsQuery;
 use App\Domain\Reporting\Support\RoundSelection;
+use App\Domain\Round\Enums\RoundCadence;
 use App\Models\User;
 use Database\Seeders\LgaSeeder;
 use Illuminate\Support\Facades\DB;
@@ -88,9 +89,10 @@ it('treats a filter built without an audience as public', function (): void {
 });
 
 it('keeps the audience through every derived filter', function (): void {
-    $admin = new ReportFilter(year: 2026, quarter: 2, month: 5, audience: ReportAudience::Admin);
+    $admin = new ReportFilter(year: 2026, quarter: 2, month: 5, audience: ReportAudience::Admin, cadence: RoundCadence::Monthly);
 
-    expect($admin->withoutMonth()->audience)->toBe(ReportAudience::Admin)
+    expect($admin->withoutRound()->audience)->toBe(ReportAudience::Admin)
+        ->and($admin->withoutRound()->cadence)->toBe(RoundCadence::Monthly)
         ->and($admin->withoutRound()->audience)->toBe(ReportAudience::Admin)
         ->and($admin->withOwner(null)->audience)->toBe(ReportAudience::Admin)
         ->and($admin->withoutLga()->audience)->toBe(ReportAudience::Admin);
@@ -125,20 +127,33 @@ it('keys the cache by audience, so the admin preview is never served to a visito
 // ---- Filter options and the URL
 
 it('offers a visitor the closed rounds only in the filter bar', function (): void {
-    expect(app(FilterOptionsQuery::class)->get(ReportAudience::Public)['rounds'])->toBe([['year' => 2026, 'quarter' => 1]])
-        ->and(app(FilterOptionsQuery::class)->get(ReportAudience::Admin)['rounds'])->toBe([['year' => 2026, 'quarter' => 2], ['year' => 2026, 'quarter' => 1]]);
+    expect(app(FilterOptionsQuery::class)->get(ReportAudience::Public)['rounds'])->toBe([['year' => 2026, 'quarter' => 1, 'month' => null]])
+        ->and(app(FilterOptionsQuery::class)->get(ReportAudience::Admin)['rounds'])->toBe([['year' => 2026, 'quarter' => 2, 'month' => null], ['year' => 2026, 'quarter' => 1, 'month' => null]]);
 });
 
-it('falls back to the latest closed round when a public URL names an open round', function (string $query): void {
+it('falls back to the latest closed round when a public URL names an open or unknown quarter (D-102: never to "all")', function (string $query): void {
     $this->seed(LgaSeeder::class);
 
     $this->get("/?{$query}")->assertRedirect('/');
     $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('filters.year', null)
-        ->where('filterOptions.rounds', [['year' => 2026, 'quarter' => 1]])
+        ->where('filters.cadence', 'quarterly')
+        ->where('filters.year', 2026)
+        ->where('filters.quarter', 1)
+        ->where('filterOptions.rounds', [['year' => 2026, 'quarter' => 1, 'month' => null]])
         ->where('summary.facilities', 1)
         ->where('unpublished', false));
-})->with(['year=2026&quarter=2', 'year=2026&month=5', 'year=2027', 'year=2026&quarter=9']);
+})->with(['year=2026&quarter=2', 'year=2027', 'year=2026&quarter=9']);
+
+it('shows Monthly with nothing in it when a public URL names a month and no monthly round is closed', function (): void {
+    $this->seed(LgaSeeder::class);
+
+    $this->get('/?year=2026&month=5')->assertRedirect('/?cadence=monthly');
+    $this->get('/?cadence=monthly')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('filters.cadence', 'monthly')
+        ->where('filters.year', null)
+        ->where('filters.month', null)
+        ->where('summary.facilities', 0));
+});
 
 it('keeps a closed-round filter from a public URL', function (): void {
     $this->get('/lgas?year=2026&quarter=1')->assertOk()->assertInertia(fn (Assert $page) => $page

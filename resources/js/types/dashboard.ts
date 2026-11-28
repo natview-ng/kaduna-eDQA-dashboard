@@ -94,11 +94,9 @@ export type LgaRow = {
     overall: ScoreValue;
 };
 
-export type RoundRef = { year: number; quarter: number };
-
 export type LgaProps = {
-    /** The rounds the table covers: real month names when they share one quarter. */
-    rounds: RoundRef[];
+    /** The round the table covers, by its label ("Q2 2026", "May 2026"): for the caption. */
+    rounds: { label: string }[];
     /** Every LGA (the LGA filter left out), for the grid; not deferred, so it stays mounted. */
     tiles: LgaRow[];
     /** The table, in the filter's scope. */
@@ -154,7 +152,6 @@ export type FacilityTableState = {
     /** What the server applied (an unknown value in the URL falls back to the default). */
     metric: Metric;
     sort: { column: FacilitySortColumn; direction: "asc" | "desc" };
-    quarters: number[];
 };
 
 export type FacilityProps = {
@@ -167,8 +164,6 @@ export type HomeProps = {
     owners?: OwnerSplit;
     trend?: Trend;
     weakest?: Weakest;
-    /** The quarter in view month by month (D-75); empty when the view spans more than one quarter. */
-    months?: MonthSlotPoint[];
 };
 
 /** GET /api/facilities/{id} (FacilityDetailAggregator), snake_case as the JSON API serves it. */
@@ -314,37 +309,13 @@ export type MonitorProps = {
     overall?: { summary: StateSummary; dimensions: DimensionScores };
 };
 
-/** Visuals (§9.2.5): MonthSlotAggregator's points and takeaways, the owner view. */
-export type MonthSlotPoint = {
-    roundId: number;
-    year: number;
-    quarter: number;
-    slot: 1 | 2 | 3;
-    month: number;
-    /** "April 2026" */
-    label: string;
-    /** The x axis: "April (Q2 2026)" */
-    chartLabel: string;
-    availability: ScoreValue;
-    consistency: ScoreValue;
-    validity: ScoreValue;
-    overall: ScoreValue;
-};
-
-export type MonthSlots = {
-    points: MonthSlotPoint[];
-    /** One sentence per slot, from the server; null when the slot has no score in view. */
-    takeaways: Record<"1" | "2" | "3", string | null>;
-};
-
 export type OwnerView = "all" | "public" | "private";
 
 export type VisualsProps = {
     /** locked: the global owner filter, which the view follows while it is set. */
     ownerView: { value: OwnerView; locked: "public" | "private" | null };
-    monthSlots?: MonthSlots;
-    /** Every round's three dimensions and overall: the quarterly view (D-75). */
-    quarters?: TrendPoint[];
+    /** Every round of the Duration's cadence (D-102): its three dimensions and overall. */
+    series?: TrendPoint[];
     lgas?: LgaRow[];
 };
 

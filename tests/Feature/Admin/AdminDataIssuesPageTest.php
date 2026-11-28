@@ -266,7 +266,7 @@ it('names the round whose rescore is queued, and queues it', function (): void {
 
     $this->actingAs($this->admin)->postJson("/admin/api/quarantine/{$record->id}/resolve", [
         'action' => 'correct', 'corrections' => ['lga_ref' => 'CHK'], 'reason' => 'Assessor confirmed the LGA by phone',
-    ])->assertOk()->assertJsonPath('data.rescore_round', ['id' => $this->round->id, 'year' => 2026, 'quarter' => 2]);
+    ])->assertOk()->assertJsonPath('data.rescore_round', ['id' => $this->round->id, 'year' => 2026, 'quarter' => 2, 'label' => 'Q2 2026']);
 
     Queue::assertPushed(RequestRescoreJob::class, fn (RequestRescoreJob $job): bool => $job->roundId === $this->round->id);
 });
@@ -348,7 +348,7 @@ it('lists each assessment deleted at source on its own tab, open while unreviewe
         ->where('records.data.0.source', ['key' => 'kobo', 'name' => 'KoboToolbox'])
         ->where('records.data.0.assessment', ['id' => $assessment->id, 'status' => 'accepted'])
         ->where('records.data.0.facility.id', $this->facility->id)
-        ->where('records.data.0.round', ['id' => $this->round->id, 'year' => $this->round->year, 'quarter' => $this->round->quarter, 'open' => true])
+        ->where('records.data.0.round', ['id' => $this->round->id, 'year' => $this->round->year, 'quarter' => $this->round->quarter, 'label' => $this->round->label(), 'open' => true])
         ->where('records.data.0.reviewed', null));
 
     // Reviewed ones, withdrawn or kept, are under the other statuses.

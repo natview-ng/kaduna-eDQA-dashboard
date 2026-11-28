@@ -297,7 +297,7 @@ const shellTranslations = {
         },
         stale: {
             title: 'No successful pull for over :hours hours',
-            lead: 'Round Q:quarter :year is open, and new submissions from these sources are not reaching the dashboard:',
+            lead: 'Round :round is open, and new submissions from these sources are not reaching the dashboard:',
             source: ':source: last successful pull at :time.',
             source_never: ':source: no pull has succeeded yet.',
             link: 'Go to the Data sources page',
@@ -420,7 +420,7 @@ describe('StaleIngestionBanner', () => {
                 stale={{
                     stale: true,
                     hours: 24,
-                    round: { year: 2026, quarter: 4 },
+                    round: { year: 2026, quarter: 4, label: 'Q4 2026' },
                     sources: [
                         { key: 'odk', name: 'ODK Central', lastSuccessAt: null },
                         { key: 'kobo', name: 'KoboToolbox', lastSuccessAt: '2026-10-29T08:05:00+01:00' },
@@ -441,7 +441,7 @@ describe('StaleIngestionBanner', () => {
     });
 
     it('renders nothing while ingestion is current', () => {
-        const { container } = renderUi(<StaleIngestionBanner stale={{ stale: false, hours: 24, round: { year: 2026, quarter: 4 }, sources: [] }} />, shellTranslations);
+        const { container } = renderUi(<StaleIngestionBanner stale={{ stale: false, hours: 24, round: { year: 2026, quarter: 4, label: 'Q4 2026' }, sources: [] }} />, shellTranslations);
 
         expect(container.textContent).toBe('');
     });

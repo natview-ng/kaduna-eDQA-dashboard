@@ -2,56 +2,85 @@ import { useState, type FormEvent } from 'react';
 import ErrorSummary from '@/components/ErrorSummary';
 import Panel from '@/components/Panel';
 import PanelHeader from '@/components/PanelHeader';
-import { useTranslate } from '@/lib/i18n';
-import { quarterDates, windowErrorField } from '@/lib/rounds';
+import { useTranslate, useTranslationList } from '@/lib/i18n';
+import { monthDates, quarterDates, windowErrorField } from '@/lib/rounds';
 import { useApiAction } from '@/lib/useApiAction';
 import type { RoundRow } from '@/types/admin';
 
 export type CreateRoundFormProps = {
     /** The late-visit grace (edqa.rounds.window_grace_days), for the hint. */
     graceDays: number;
-    /** The first year and quarter offered: the quarter after the newest round, or the current one. */
+    /** The first year and quarter offered: the quarter after the newest quarterly round, or the current one. */
     initial: { year: number; quarter: number };
+    /** The first year and month offered for a monthly round (D-102): the month after the newest one, or the current one. */
+    initialMonth: { year: number; month: number };
     onCreated: (round: RoundRow | { label: string }, warnings: string[]) => void;
 };
 
-type Field = 'year' | 'quarter' | 'window_start' | 'window_end';
-const ID: Record<Field, string> = { year: 'create-round-year', quarter: 'create-round-quarter', window_start: 'create-round-start', window_end: 'create-round-end' };
+type Cadence = 'quarterly' | 'monthly';
+type Field = 'year' | 'period' | 'window_start' | 'window_end';
+const ID: Record<Field, string> = { year: 'create-round-year', period: 'create-round-period', window_start: 'create-round-start', window_end: 'create-round-end' };
+const CADENCE_ID = 'create-round-cadence';
+const QUARTERS = [1, 2, 3, 4];
+const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const YEAR = /^\d{4}$/;
+
+/** The period's own dates: the quarter's, or the month's for a monthly round. */
+const periodDates = (cadence: Cadence, year: string, quarter: string, month: string) =>
+    cadence === 'monthly' ? monthDates(Number(year), Number(month)) : quarterDates(Number(year), Number(quarter));
 
 /**
- * "Create a round": year, quarter and a window that starts as the quarter's own
- * dates and follows the quarter until the administrator edits it. The server checks the window;
- * its refusals (the round exists, the window overlaps another round or passes the late-visit
- * grace) come back as field errors, summarised at the top and repeated beside each field.
+ * "Create a round": quarterly or monthly (D-102: independent exercises, each with its own rounds),
+ * the year and the quarter or month, and a window that starts as that period's own dates and
+ * follows it until the administrator edits it. The server checks the window; its refusals (the
+ * round exists, the window overlaps another round of the same kind or passes the late-visit grace)
+ * come back as field errors, summarised at the top and repeated beside each field.
  */
-export default function CreateRoundForm({ graceDays, initial, onCreated }: CreateRoundFormProps) {
+export default function CreateRoundForm({ graceDays, initial, initialMonth, onCreated }: CreateRoundFormProps) {
     const t = useTranslate();
+    const monthNames = useTranslationList('common.months');
     const action = useApiAction<{ data: { label: string }; warnings: { code: string; message: string }[] }>();
+    const [cadence, setCadence] = useState<Cadence>('quarterly');
     const [year, setYear] = useState(String(initial.year));
     const [quarter, setQuarter] = useState(String(initial.quarter));
+    const [month, setMonth] = useState(String(initialMonth.month));
     const [dates, setDates] = useState(() => quarterDates(initial.year, initial.quarter));
     const [edited, setEdited] = useState(false);
     const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+    const monthly = cadence === 'monthly';
 
-    const followQuarter = (nextYear: string, nextQuarter: string) => {
-        if (!edited && /^\d{4}$/.test(nextYear)) {
-            setDates(quarterDates(Number(nextYear), Number(nextQuarter)));
+    const follow = (nextCadence: Cadence, nextYear: string, nextQuarter: string, nextMonth: string) => {
+        if (!edited && YEAR.test(nextYear)) {
+            setDates(periodDates(nextCadence, nextYear, nextQuarter, nextMonth));
         }
+    };
+
+    const changeCadence = (next: Cadence) => {
+        // Each kind of round opens on its own next period.
+        const nextYear = String(next === 'monthly' ? initialMonth.year : initial.year);
+        setCadence(next);
+        setYear(nextYear);
+        setErrors({});
+        follow(next, nextYear, quarter, month);
     };
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
         setErrors({});
-        const result = await action.run('POST', '/admin/api/rounds', { year: Number(year), quarter: Number(quarter), window_start: dates.start, window_end: dates.end });
+        const period = monthly ? { cadence, month: Number(month) } : { cadence, quarter: Number(quarter) };
+        const result = await action.run('POST', '/admin/api/rounds', { ...period, year: Number(year), window_start: dates.start, window_end: dates.end });
         if (result.ok) {
             onCreated(result.data.data, result.data.warnings.map((warning) => warning.message));
             setEdited(false);
 
             return;
         }
-        const fields = result.fieldErrors as Partial<Record<Field, string>>;
+        // The API names the period field quarter or month; the form has one period field.
+        const { quarter: quarterError, month: monthError, ...rest } = result.fieldErrors as Partial<Record<Field | 'quarter' | 'month', string>>;
+        const periodError = quarterError ?? monthError;
+        const fields: Partial<Record<Field, string>> = { ...rest, ...(periodError === undefined ? {} : { period: periodError }) };
         if (result.code !== null) {
-            const field = windowErrorField(result.code, dates.start, quarterDates(Number(year), Number(quarter)));
+            const field = windowErrorField(result.code, dates.start, periodDates(cadence, year, quarter, month));
             setErrors({ ...fields, [field]: result.message });
         } else {
             setErrors(fields);
@@ -75,6 +104,18 @@ export default function CreateRoundForm({ graceDays, initial, onCreated }: Creat
                 <ErrorSummary errors={summary} />
                 <div className="flex flex-wrap items-start gap-4">
                     <div>
+                        <label htmlFor={CADENCE_ID} className={label}>
+                            {t('admin.rounds.create.cadence')}
+                        </label>
+                        <select id={CADENCE_ID} className="control w-32" value={cadence} onChange={(event) => changeCadence(event.target.value as Cadence)}>
+                            {(['quarterly', 'monthly'] as const).map((value) => (
+                                <option key={value} value={value}>
+                                    {t(`enums.round_cadence.${value}`)}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div>
                         <label htmlFor={ID.year} className={label}>
                             {t('admin.rounds.create.year')}
                         </label>
@@ -91,33 +132,38 @@ export default function CreateRoundForm({ graceDays, initial, onCreated }: Creat
                             aria-describedby={described('year')}
                             onChange={(event) => {
                                 setYear(event.target.value);
-                                followQuarter(event.target.value, quarter);
+                                follow(cadence, event.target.value, quarter, month);
                             }}
                         />
                         {fieldError('year')}
                     </div>
                     <div>
-                        <label htmlFor={ID.quarter} className={label}>
-                            {t('admin.rounds.create.quarter')}
+                        <label htmlFor={ID.period} className={label}>
+                            {monthly ? t('admin.rounds.create.month') : t('admin.rounds.create.quarter')}
                         </label>
                         <select
-                            id={ID.quarter}
-                            className="control w-28"
-                            value={quarter}
-                            aria-invalid={errors.quarter !== undefined || undefined}
-                            aria-describedby={described('quarter')}
+                            id={ID.period}
+                            className={monthly ? 'control w-36' : 'control w-28'}
+                            value={monthly ? month : quarter}
+                            aria-invalid={errors.period !== undefined || undefined}
+                            aria-describedby={described('period')}
                             onChange={(event) => {
-                                setQuarter(event.target.value);
-                                followQuarter(year, event.target.value);
+                                if (monthly) {
+                                    setMonth(event.target.value);
+                                    follow(cadence, year, quarter, event.target.value);
+                                } else {
+                                    setQuarter(event.target.value);
+                                    follow(cadence, year, event.target.value, month);
+                                }
                             }}
                         >
-                            {[1, 2, 3, 4].map((q) => (
-                                <option key={q} value={String(q)}>
-                                    {t('admin.rounds.create.quarter_option', { quarter: q })}
+                            {(monthly ? MONTHS : QUARTERS).map((value) => (
+                                <option key={value} value={String(value)}>
+                                    {monthly ? (monthNames[value - 1] ?? String(value)) : t('admin.rounds.create.quarter_option', { quarter: value })}
                                 </option>
                             ))}
                         </select>
-                        {fieldError('quarter')}
+                        {fieldError('period')}
                     </div>
                     <div>
                         <label htmlFor={ID.window_start} className={label}>
@@ -162,7 +208,7 @@ export default function CreateRoundForm({ graceDays, initial, onCreated }: Creat
                     </button>
                 </div>
                 <p id="create-round-hint" className="mt-3 text-xs text-ink-2">
-                    {t('admin.rounds.create.grace_hint', { days: graceDays })}
+                    {t(monthly ? 'admin.rounds.create.grace_hint_monthly' : 'admin.rounds.create.grace_hint', { days: graceDays })}
                 </p>
                 {action.error !== null && Object.keys(errors).length === 0 && (
                     <p role="alert" className="notice notice-bad mt-3 text-bad">

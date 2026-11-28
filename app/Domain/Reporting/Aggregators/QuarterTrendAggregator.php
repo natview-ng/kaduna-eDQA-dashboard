@@ -37,7 +37,6 @@ final class QuarterTrendAggregator
     public function trend(ReportFilter $filter): array
     {
         Weighting::assertSupported();
-        $filter = $filter->withoutMonth(); // quality by quarter, whatever month is chosen (D-75)
         $rounds = $this->rounds->series($filter, withoutQuarter: true);
 
         return $this->cache->remember(RoundSelection::ids($rounds), self::class.':'.$filter->cacheKey(), function () use ($rounds, $filter): array {

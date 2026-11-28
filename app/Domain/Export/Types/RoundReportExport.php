@@ -10,6 +10,7 @@ use App\Domain\Export\Report\PdfText;
 use App\Domain\Export\Report\RoundReportBuilder;
 use App\Domain\Export\Report\RoundReportView;
 use App\Domain\Export\Support\RoundsInView;
+use App\Domain\Round\Enums\RoundCadence;
 use App\Domain\Round\Enums\RoundStatus;
 use App\Domain\Round\Models\Round;
 use Closure;
@@ -58,13 +59,18 @@ final class RoundReportExport implements DocumentExport
             'round' => ['nullable', 'integer', Rule::exists('rounds', 'id')],
             'year' => ['nullable', 'integer'],
             'quarter' => ['nullable', 'integer', 'between:1,4'],
+            'month' => ['nullable', 'integer', 'between:1,12'],
         ])->validate();
         if (isset($data['round'])) {
             return ['round' => (int) $data['round']];
         }
-        $round = isset($data['year'], $data['quarter'])
-            ? Round::query()->where('year', $data['year'])->where('quarter', $data['quarter'])->first()
-            : Round::query()->where('status', RoundStatus::Closed)->orderByDesc('year')->orderByDesc('quarter')->first();
+        // A month names a monthly round, a quarter a quarterly one (D-102); by default the latest
+        // closed quarterly round.
+        $round = match (true) {
+            isset($data['year'], $data['month']) => Round::query()->where(['cadence' => RoundCadence::Monthly->value, 'year' => $data['year'], 'month' => $data['month']])->first(),
+            isset($data['year'], $data['quarter']) => Round::query()->where(['cadence' => RoundCadence::Quarterly->value, 'year' => $data['year'], 'quarter' => $data['quarter']])->first(),
+            default => Round::query()->where('cadence', RoundCadence::Quarterly->value)->where('status', RoundStatus::Closed)->newestFirst()->first(),
+        };
         if ($round === null) {
             throw ValidationException::withMessages(['round' => (string) __('exports.types.round_report.no_round')]);
         }
@@ -75,7 +81,9 @@ final class RoundReportExport implements DocumentExport
     public function fileName(array $filter): string
     {
         $round = $this->round($filter);
-        $name = (string) __('report.file', ['year' => $round->year, 'quarter' => $round->quarter]);
+        $name = $round->month === null
+            ? (string) __('report.file', ['year' => $round->year, 'quarter' => $round->quarter])
+            : (string) __('report.file_monthly', ['year' => $round->year, 'month' => str_pad((string) $round->month, 2, '0', STR_PAD_LEFT)]);
 
         return $round->status === RoundStatus::Open ? $name.'-DRAFT' : $name;
     }

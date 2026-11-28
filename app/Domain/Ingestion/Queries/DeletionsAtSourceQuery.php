@@ -7,6 +7,7 @@ namespace App\Domain\Ingestion\Queries;
 use App\Domain\Ingestion\Models\Submission;
 use App\Domain\Ingestion\SourceLinks;
 use App\Domain\Ingestion\SourceRegistry;
+use App\Domain\Round\Support\RoundLabel;
 use App\Domain\Validation\Models\QuarantinedRecord;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -41,8 +42,8 @@ final class DeletionsAtSourceQuery
             ->with([
                 'assessment:id,submission_id,round_id,facility_id,status',
                 'assessment.facility:id,code,name',
-                'assessment.round:id,year,quarter',
-                'quarantinedRecords' => fn ($q) => $q->select(['id', 'submission_id', 'round_id', 'status'])->with('round:id,year,quarter')->orderByDesc('id'),
+                'assessment.round:id,year,quarter,month',
+                'quarantinedRecords' => fn ($q) => $q->select(['id', 'submission_id', 'round_id', 'status'])->with('round:id,year,quarter,month')->orderByDesc('id'),
             ])
             ->orderByDesc('deleted_at_source')->orderByDesc('id')
             ->limit(self::LIMIT)
@@ -63,7 +64,7 @@ final class DeletionsAtSourceQuery
                 'instance_id' => $submission->instance_id,
                 'deleted_at' => $submission->deleted_at_source?->toIso8601String() ?? '',
                 'facility' => $assessment === null ? null : ['id' => $assessment->facility->id, 'code' => $assessment->facility->code, 'name' => $assessment->facility->name],
-                'round' => $round === null ? null : ['id' => $round->id, 'year' => $round->year, 'quarter' => $round->quarter],
+                'round' => $round === null ? null : ['id' => $round->id, 'year' => $round->year, 'quarter' => $round->quarter, 'label' => $round->label()],
                 'assessment' => $assessment === null ? null : ['id' => $assessment->id, 'status' => $assessment->status],
                 'quarantined_record_id' => $record?->id,
                 'source_url' => $key === null ? null : $this->links->submission($key, is_string($submission->external_id) ? $submission->external_id : null),
@@ -102,7 +103,7 @@ final class DeletionsAtSourceQuery
             ->select([
                 's.id as submission_id', 's.source_id', 's.instance_id', 's.external_id', 's.deleted_at_source', 's.deletion_reviewed_at', 'u.name as reviewer',
                 'a.id as assessment_id', 'a.status as assessment_status', 'f.id as facility_id', 'f.code as facility_code', 'f.name as facility_name',
-                'l.name as lga', 'r.id as round_id', 'r.year', 'r.quarter', 'r.status as round_status',
+                'l.name as lga', 'r.id as round_id', 'r.year', 'r.quarter', 'r.month', 'r.status as round_status',
             ])
             ->paginate(self::LIMIT);
 
@@ -126,7 +127,7 @@ final class DeletionsAtSourceQuery
             'assessment' => ['id' => (int) $row->assessment_id, 'status' => (string) $row->assessment_status],
             'facility' => ['id' => (int) $row->facility_id, 'code' => (string) $row->facility_code, 'name' => (string) $row->facility_name],
             'lga' => (string) $row->lga,
-            'round' => ['id' => (int) $row->round_id, 'year' => (int) $row->year, 'quarter' => (int) $row->quarter, 'open' => $row->round_status === 'open'],
+            'round' => ['id' => (int) $row->round_id, 'year' => (int) $row->year, 'quarter' => (int) $row->quarter, 'label' => RoundLabel::of((int) $row->year, (int) $row->quarter, $row->month === null ? null : (int) $row->month), 'open' => $row->round_status === 'open'],
             'reviewed' => $row->deletion_reviewed_at === null ? null : [
                 'at' => CarbonImmutable::parse((string) $row->deletion_reviewed_at)->toIso8601String(),
                 'by' => is_string($row->reviewer) ? $row->reviewer : null,

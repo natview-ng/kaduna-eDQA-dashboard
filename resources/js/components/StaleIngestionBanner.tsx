@@ -28,7 +28,7 @@ export default function StaleIngestionBanner({ stale }: StaleIngestionBannerProp
                 <StateMark mark="▲" className="text-warn-fill" />
                 {t('admin.stale.title', { hours: stale.hours })}
             </h2>
-            <p className="mt-1 text-sm text-ink">{t('admin.stale.lead', { quarter: stale.round.quarter, year: stale.round.year })}</p>
+            <p className="mt-1 text-sm text-ink">{t('admin.stale.lead', { round: stale.round.label })}</p>
             <ul className="mt-1.5 flex flex-col gap-0.5 text-sm text-ink">
                 {stale.sources.map((source) => (
                     <li key={source.key}>

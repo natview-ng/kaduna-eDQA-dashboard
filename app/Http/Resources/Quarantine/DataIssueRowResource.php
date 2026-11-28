@@ -103,7 +103,7 @@ final class DataIssueRowResource extends JsonResource
             'facility_ref' => $facilityRef,
             'facility_name' => $facilityRef === null ? null : ($this->facilityNames[mb_strtolower(trim($facilityRef))] ?? null),
             'lga_ref' => $this->lga_ref,
-            'round' => $this->round === null ? null : ['id' => $this->round->id, 'year' => $this->round->year, 'quarter' => $this->round->quarter],
+            'round' => $this->round === null ? null : ['id' => $this->round->id, 'year' => $this->round->year, 'quarter' => $this->round->quarter, 'label' => $this->round->label()],
             'received_at' => $this->submission?->received_at?->toIso8601String(),
             'status' => $this->status->value,
             'resolution' => $this->resolution?->value,

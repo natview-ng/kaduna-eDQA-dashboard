@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Validation;
 
 use App\Domain\Ingestion\DTOs\ParsedSubmission;
+use App\Domain\Round\Enums\RoundCadence;
 use App\Domain\Scoring\DTOs\RuleConfig;
 use App\Domain\Validation\DTOs\FacilitySnapshot;
 use App\Domain\Validation\DTOs\LgaSnapshot;
@@ -29,7 +30,7 @@ final class ValidationContext
      * @param  list<RoundSnapshot>  $rounds
      * @param  array<string, list<string>>  $acceptedInstances  "round:facility" => instance IDs
      * @param  array<string, string>  $acceptedSources  instance ID => the key of its source
-     * @param  array<int, list<array{sequence: int, overall: float}>>  $priorScores  per facility, latest first
+     * @param  array<int, list<array{sequence: int, cadence: RoundCadence, overall: float}>>  $priorScores  per facility, latest first
      * @param  array<string, array<int, true>>  $assessorDays  "assessor|Y-m-d" => facility IDs
      * @param  array<string, true>  $knownFormVersions  "source|version" => true
      */
@@ -80,10 +81,11 @@ final class ValidationContext
         return $facility?->isActive === true ? $facility : null;
     }
 
+    /** The quarterly round for a year and quarter. */
     public function round(int $year, int $quarter): ?RoundSnapshot
     {
         foreach ($this->rounds as $round) {
-            if ($round->year === $year && $round->quarter === $quarter) {
+            if ($round->cadence === RoundCadence::Quarterly && $round->year === $year && $round->quarter === $quarter) {
                 return $round;
             }
         }
@@ -92,24 +94,29 @@ final class ValidationContext
     }
 
     /**
-     * Every round, open or closed, whose window holds the local day, in time order. Windows
-     * should never overlap (§3), so more than one means bad round setup.
+     * Every round, open or closed, whose window holds the local day, in time order; only rounds
+     * of one cadence when given (D-102). Windows of one cadence should never overlap (§3), so
+     * more than one of a cadence means bad round setup.
      *
      * @return list<RoundSnapshot>
      */
-    public function roundsContaining(CarbonImmutable $day): array
+    public function roundsContaining(CarbonImmutable $day, ?RoundCadence $cadence = null): array
     {
-        return array_values(array_filter($this->rounds, fn (RoundSnapshot $r): bool => $r->contains($day)));
+        return array_values(array_filter(
+            $this->rounds,
+            fn (RoundSnapshot $r): bool => ($cadence === null || $r->cadence === $cadence) && $r->contains($day),
+        ));
     }
 
     /**
-     * The round, open or closed, whose window holds the visit date (D-28). Null when no window
-     * holds it, or when more than one does: an ambiguous round is never guessed (hard
-     * rule 12).
+     * The round of the visit's own cadence, open or closed, whose window holds the visit date
+     * (D-28, D-102): a monthly visit only ever binds to a monthly round, a quarterly visit to a
+     * quarterly one. Null when no window holds it, or when more than one does: an ambiguous
+     * round is never guessed (hard rule 12).
      */
     public function roundFor(ParsedSubmission $submission): ?RoundSnapshot
     {
-        $matches = $this->roundsContaining($submission->visitDate());
+        $matches = $this->roundsContaining($submission->visitDate(), $submission->cadence());
 
         return count($matches) === 1 ? $matches[0] : null;
     }
@@ -145,13 +152,13 @@ final class ValidationContext
     }
 
     /**
-     * The facility's overall score in its latest round before this one, under the current
-     * published rule version; null if it has none.
+     * The facility's overall score in its latest earlier round of the same cadence (D-102), under
+     * the current published rule version; null if it has none.
      */
     public function priorOverallScore(int $facilityId, RoundSnapshot $round): ?float
     {
         foreach ($this->priorScores[$facilityId] ?? [] as $score) {
-            if ($score['sequence'] < $round->sequence()) {
+            if ($score['cadence'] === $round->cadence && $score['sequence'] < $round->sequence()) {
                 return $score['overall'];
             }
         }

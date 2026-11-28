@@ -28,7 +28,7 @@ final class QuarantineResolutionResource extends JsonResource
             'assessment_id' => $this->submission->assessment?->id,
             // A resolution in a round queues that round's rescore (RescoreAfterQuarantineResolved, debounced).
             'rescore_round' => $this->status->value === 'resolved' && $this->round !== null
-                ? ['id' => $this->round->id, 'year' => $this->round->year, 'quarter' => $this->round->quarter]
+                ? ['id' => $this->round->id, 'year' => $this->round->year, 'quarter' => $this->round->quarter, 'label' => $this->round->label()]
                 : null,
         ];
     }

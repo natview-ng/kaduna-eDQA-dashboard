@@ -23,7 +23,7 @@ final readonly class RoundReport
 {
     /**
      * @param  list<TrendPoint>  $trend  the round's year, up to and including the round
-     * @param  list<MonthSlotPoint>  $months  the round's three month slots
+     * @param  list<MonthSlotPoint>  $months  a quarterly round's three month slots; none for a monthly round (D-102)
      * @param  list<LgaRow>  $lgas  all 23, by name
      * @param  list<LgaScore>  $weakest
      * @param  list<array{label: string, value: string}>  $method
@@ -44,6 +44,7 @@ final readonly class RoundReport
         public Plan $plan,
         public DataQuality $quality,
         public array $method,
+        public bool $monthly = false,
     ) {}
 
     /** "Kaduna State eDQA round report, Q2 2026", the PDF's title metadata and <title>. */

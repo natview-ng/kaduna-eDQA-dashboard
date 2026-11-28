@@ -10,7 +10,6 @@ use App\Domain\Ingestion\Exceptions\AssessmentStatusRefused;
 use App\Domain\Ingestion\Models\Submission;
 use App\Domain\Round\Enums\RoundStatus;
 use App\Domain\Round\Models\Round;
-use App\Domain\Round\Support\RoundLabel;
 use App\Domain\Validation\Enums\Severity;
 use App\Domain\Validation\RuleCatalogue;
 use App\Domain\Validation\Support\Reason;
@@ -58,7 +57,7 @@ final class WithdrawAssessment
                 old: ['status' => $old],
                 new: ['status' => 'withdrawn'],
                 reason: $reason,
-                extra: ['submission_id' => $submission->id, 'instance_id' => $submission->instance_id, 'round' => RoundLabel::of($round->year, $round->quarter)],
+                extra: ['submission_id' => $submission->id, 'instance_id' => $submission->instance_id, 'round' => $round->label()],
             );
 
             return 'withdrawn';
@@ -77,7 +76,7 @@ final class WithdrawAssessment
             $taken = Assessment::query()->where('round_id', $assessment->round_id)->where('facility_id', $assessment->facility_id)
                 ->where('id', '!=', $assessment->id)->where('status', '!=', 'withdrawn')->exists();
             if ($taken) {
-                throw AssessmentStatusRefused::roundTaken(RoundLabel::of($round->year, $round->quarter));
+                throw AssessmentStatusRefused::roundTaken($round->label());
             }
 
             /** @var list<string> $flags */
@@ -88,7 +87,7 @@ final class WithdrawAssessment
                 old: ['status' => 'withdrawn'],
                 new: ['status' => $status],
                 reason: $reason,
-                extra: ['round' => RoundLabel::of($round->year, $round->quarter)],
+                extra: ['round' => $round->label()],
             );
 
             return $status;
@@ -105,7 +104,7 @@ final class WithdrawAssessment
             $assessment = Assessment::query()->lockForUpdate()->findOrFail($assessmentId);
             $round = Round::query()->findOrFail($assessment->round_id);
             if ($round->status === RoundStatus::Closed) {
-                throw AssessmentStatusRefused::roundClosed(RoundLabel::of($round->year, $round->quarter));
+                throw AssessmentStatusRefused::roundClosed($round->label());
             }
 
             return ['assessment_id' => $assessment->id, 'status' => $apply($assessment, $round), 'round_id' => $round->id];

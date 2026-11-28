@@ -165,7 +165,7 @@ it('says which round is open and when the last success was', function (): void {
     Rows::pullRun(['outcome' => 'succeeded', 'started_at' => now()->subDays(2), 'finished_at' => now()->subDays(2)]);
 
     $this->actingAs($this->admin)->get('/admin/sources')->assertInertia(fn (Assert $page) => $page
-        ->where('admin.staleIngestion.round', ['year' => 2026, 'quarter' => 4])
+        ->where('admin.staleIngestion.round', ['year' => 2026, 'quarter' => 4, 'label' => 'Q4 2026'])
         ->where('admin.staleIngestion.hours', 24)
         ->where('admin.staleIngestion.sources', [['key' => 'odk', 'name' => config('edqa.sources.odk.name'), 'lastSuccessAt' => now()->subDays(2)->startOfSecond()->toIso8601String()]]));
 });
