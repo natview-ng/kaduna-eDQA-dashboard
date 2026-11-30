@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ingestion\Aggregators;
 
 use App\Domain\Ingestion\SourceRegistry;
+use App\Domain\Round\Support\RoundLabel;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +50,7 @@ final class SourceStatusAggregator
     public function staleIngestion(?array $statuses = null): array
     {
         $hours = (int) config('edqa.status.banner_after_hours', 24);
-        $round = DB::table('rounds')->where('status', 'open')->orderByDesc('year')->orderByDesc('quarter')->first(['year', 'quarter']);
+        $round = DB::table('rounds')->where('status', 'open')->orderByDesc('year')->orderByDesc('quarter')->orderByDesc('month')->first(['year', 'quarter', 'month']);
         $behind = [];
         if ($round !== null) {
             $byKey = array_column($statuses ?? $this->all(), null, 'key');
@@ -68,7 +69,7 @@ final class SourceStatusAggregator
         return [
             'stale' => $behind !== [],
             'hours' => $hours,
-            'round' => $round === null ? null : ['year' => (int) $round->year, 'quarter' => (int) $round->quarter],
+            'round' => $round === null ? null : ['year' => (int) $round->year, 'quarter' => (int) $round->quarter, 'label' => RoundLabel::of((int) $round->year, (int) $round->quarter, $round->month === null ? null : (int) $round->month)],
             'sources' => $behind,
         ];
     }
@@ -146,7 +147,7 @@ final class SourceStatusAggregator
     public function openRounds(string $key): array
     {
         $sourceId = $this->sources->idOrNull($key);
-        $rounds = DB::table('rounds')->where('status', 'open')->orderByDesc('year')->orderByDesc('quarter')->get(['id', 'year', 'quarter']);
+        $rounds = DB::table('rounds')->where('status', 'open')->orderByDesc('year')->orderByDesc('quarter')->orderByDesc('month')->get(['id', 'year', 'quarter', 'month']);
         $assessments = fn (int $roundId, string $status): int => $sourceId === null ? 0 : DB::table('assessments as a')
             ->join('submissions as s', 's.id', '=', 'a.submission_id')
             ->where('s.source_id', $sourceId)->where('a.round_id', $roundId)->where('a.status', $status)
@@ -154,6 +155,7 @@ final class SourceStatusAggregator
 
         return array_values($rounds->map(fn (object $round): array => [
             'id' => (int) $round->id, 'year' => (int) $round->year, 'quarter' => (int) $round->quarter,
+            'label' => RoundLabel::of((int) $round->year, (int) $round->quarter, $round->month === null ? null : (int) $round->month),
             'accepted' => $assessments((int) $round->id, 'accepted'),
             'flagged' => $assessments((int) $round->id, 'flagged'),
             'quarantined' => $sourceId === null ? 0 : DB::table('quarantined_records as q')

@@ -37,6 +37,11 @@ final class RoundActionRefused extends RuntimeException
         return new self('window_outside_quarter', ['round' => $round, 'start' => $start, 'end' => $end, 'latest' => $latest, 'grace' => $grace]);
     }
 
+    public static function windowOutsideMonth(string $round, string $start, string $end, string $latest, int $grace): self
+    {
+        return new self('window_outside_month', ['round' => $round, 'start' => $start, 'end' => $end, 'latest' => $latest, 'grace' => $grace]);
+    }
+
     public static function windowOverlap(string $round): self
     {
         return new self('window_overlap', ['round' => $round]);

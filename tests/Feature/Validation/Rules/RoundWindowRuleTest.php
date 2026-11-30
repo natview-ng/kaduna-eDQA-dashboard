@@ -88,3 +88,53 @@ it('uses the submission time when the start did not parse', function (): void {
 
     expect(checkRule(RoundWindowRule::class, $submission))->toBe([]);
 });
+
+// ---- cadence (D-102): monthly and quarterly eDQA are independent exercises with their own rounds
+
+it('binds a monthly visit to its monthly round, even where a quarterly window covers the same day', function (): void {
+    Round::factory()->create(['year' => 2026, 'quarter' => 3]);
+    $july = Round::factory()->monthly(7)->create(['year' => 2026]);
+
+    expect(checkRule(RoundWindowRule::class, ParsedSubmissionBuilder::new()->inRound($july)->build()))->toBe([]);
+});
+
+it('binds a quarterly visit to its quarterly round, never to a monthly one', function (): void {
+    $q3 = Round::factory()->create(['year' => 2026, 'quarter' => 3]);
+    Round::factory()->monthly(7)->create(['year' => 2026]);
+
+    expect(checkRule(RoundWindowRule::class, ParsedSubmissionBuilder::new()->inRound($q3)->build()))->toBe([]);
+});
+
+it('fails a monthly visit when only a quarterly round covers its day', function (): void {
+    $q3 = Round::factory()->create(['year' => 2026, 'quarter' => 3]);
+    $submission = ParsedSubmissionBuilder::new()->inRound($q3)->asMonthlyVisit(7)->build();
+
+    expect(checkRule(RoundWindowRule::class, $submission)[0]->detail ?? null)
+        ->toBe('visit date 2026-07-14 is not inside any monthly round\'s window');
+});
+
+it('fails a quarterly visit when only a monthly round covers its day', function (): void {
+    $july = Round::factory()->monthly(7)->create(['year' => 2026]);
+    $submission = ParsedSubmissionBuilder::new()->inRound($july)->asQuarterlyVisit()->build();
+
+    expect(checkRule(RoundWindowRule::class, $submission)[0]->detail ?? null)
+        ->toBe('visit date 2026-07-14 is not inside any round\'s window');
+});
+
+it('fails a monthly visit whose form names another month', function (): void {
+    $july = Round::factory()->monthly(7)->create(['year' => 2026]);
+    Round::factory()->monthly(8)->create(['year' => 2026]);
+    $submission = ParsedSubmissionBuilder::new()->inRound($july)->asMonthlyVisit(8)->build();
+
+    $failures = checkRule(RoundWindowRule::class, $submission);
+
+    expect($failures[0]->detail ?? null)->toBe('the form says August 2026, but visit date 2026-07-14 falls in July 2026')
+        ->and($failures[0]->field ?? null)->toBe('round');
+});
+
+it('fails a monthly visit in a closed monthly round, naming the month', function (): void {
+    $july = Round::factory()->monthly(7)->closed()->create(['year' => 2026]);
+
+    expect(checkRule(RoundWindowRule::class, ParsedSubmissionBuilder::new()->inRound($july)->build())[0]->detail ?? null)
+        ->toBe('visit date 2026-07-14 falls in July 2026, which is closed');
+});

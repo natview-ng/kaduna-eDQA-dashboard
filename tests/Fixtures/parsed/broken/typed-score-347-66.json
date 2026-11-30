@@ -279,5 +279,6 @@
         "avail_m1_score": 347.66
     },
     "month_slots": null,
-    "out_of_scope": null
+    "out_of_scope": null,
+    "round_month": null
 }

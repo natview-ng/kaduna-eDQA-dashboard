@@ -139,11 +139,11 @@ export default function AdminDataIssues({ issueFilters: filters, rules, records,
     const override = (row: FlaggedRow, code: string, name: string) => ask('override', { rule: name }, false, `/admin/api/assessments/${row.id}/flags/${code}/override`, {}, fixed('overridden'));
 
     // The Deleted at source tab (D-62).
-    const deletedRound = (row: DeletedAssessmentRow): RoundRef => ({ id: row.round.id, year: row.round.year, quarter: row.round.quarter });
+    const deletedRound = (row: DeletedAssessmentRow): RoundRef => ({ id: row.round.id, year: row.round.year, quarter: row.round.quarter, label: row.round.label });
     const keepDeleted = (row: DeletedAssessmentRow) =>
         ask('keep_deletion', { source: row.source?.name ?? t('admin.issues.table.source_unknown'), facility: row.facility.name }, false, `/admin/api/submissions/${row.submission_id}/deletion-review`, {}, fixed('kept'));
     const withdraw = (row: DeletedAssessmentRow) =>
-        ask('withdraw', { facility: row.facility.name, quarter: row.round.quarter, year: row.round.year }, true, `/admin/api/assessments/${row.assessment.id}/withdraw`, {}, fixed('withdrawn', deletedRound(row)));
+        ask('withdraw', { facility: row.facility.name, round: row.round.label }, true, `/admin/api/assessments/${row.assessment.id}/withdraw`, {}, fixed('withdrawn', deletedRound(row)));
     const restore = (row: DeletedAssessmentRow) => ask('restore', { facility: row.facility.name }, false, `/admin/api/assessments/${row.assessment.id}/restore`, {}, fixed('restored', deletedRound(row)));
 
     return (
@@ -178,7 +178,7 @@ export default function AdminDataIssues({ issueFilters: filters, rules, records,
                         <p>{outcome.text}</p>
                         {outcome.rescore !== null && (
                             <p>
-                                {t('admin.issues.outcomes.rescore', { quarter: outcome.rescore.quarter, year: outcome.rescore.year })}{' '}
+                                {t('admin.issues.outcomes.rescore', { round: outcome.rescore.label })}{' '}
                                 <Link href={`/admin/rounds?round=${outcome.rescore.id}`} className="font-medium text-deep underline">
                                     {t('admin.issues.outcomes.rescore_link')}
                                 </Link>

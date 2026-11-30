@@ -86,8 +86,8 @@ final class DataIssuesExport implements ExportType
     public function chunks(array $filter, bool $private, int $size): iterable
     {
         $labels = [];
-        foreach (DB::table('rounds')->get(['id', 'year', 'quarter']) as $round) {
-            $labels[(int) $round->id] = RoundLabel::of((int) $round->year, (int) $round->quarter);
+        foreach (DB::table('rounds')->get(['id', 'year', 'quarter', 'month']) as $round) {
+            $labels[(int) $round->id] = RoundLabel::of((int) $round->year, (int) $round->quarter, $round->month === null ? null : (int) $round->month);
         }
 
         foreach ($this->quarantine->exportRows($this->query($filter), $size) as $rows) {
@@ -110,8 +110,8 @@ final class DataIssuesExport implements ExportType
             }
         }
         if (isset($filter['round'])) {
-            $round = DB::table('rounds')->where('id', (int) $filter['round'])->first(['year', 'quarter']);
-            $parts[] = $round === null ? '' : RoundLabel::of((int) $round->year, (int) $round->quarter);
+            $round = DB::table('rounds')->where('id', (int) $filter['round'])->first(['year', 'quarter', 'month']);
+            $parts[] = $round === null ? '' : RoundLabel::of((int) $round->year, (int) $round->quarter, $round->month === null ? null : (int) $round->month);
         }
         if (isset($filter['year'])) {
             $parts[] = (string) __('exports.filter.year', ['year' => (int) $filter['year']]).(isset($filter['quarter']) ? ' · Q'.(int) $filter['quarter'] : '');

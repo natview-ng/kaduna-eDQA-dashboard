@@ -264,6 +264,26 @@ it("gives a facility's overall score from its latest earlier round", function ()
         ->and($context->priorOverallScore($facility->id, $context->round(2025, 4)))->toBeNull();
 });
 
+it('compares a facility only with its earlier rounds of the same cadence (D-102)', function (): void {
+    ScoringRuleVersion::factory()->published()->create();
+    $facility = Facility::factory()->create();
+    $q2 = Round::factory()->closed()->create(['year' => 2026, 'quarter' => 2]);
+    $june = Round::factory()->monthly(6)->closed()->create(['year' => 2026]);
+    $q3 = Round::factory()->create(['year' => 2026, 'quarter' => 3]);
+    $july = Round::factory()->monthly(7)->create(['year' => 2026]);
+    Assessment::factory()->forRound($q2)->withScores(['availability' => 90, 'consistency' => 90, 'validity' => 90])->create(['facility_id' => $facility->id]);
+    Assessment::factory()->forRound($june)->withScores(['availability' => 40, 'consistency' => 40, 'validity' => 40])->create(['facility_id' => $facility->id]);
+
+    $context = contextFor([
+        ParsedSubmissionBuilder::new()->forFacility($facility)->inRound($q3)->build(),
+        ParsedSubmissionBuilder::new()->forFacility($facility)->inRound($july)->build(),
+    ]);
+    $snapshot = fn (Round $round) => collect($context->roundsContaining($round->window_start))->firstWhere('id', $round->id);
+
+    expect($context->priorOverallScore($facility->id, $snapshot($q3)))->toEqualWithDelta(90.0, 0.0001)
+        ->and($context->priorOverallScore($facility->id, $snapshot($july)))->toEqualWithDelta(40.0, 0.0001);
+});
+
 it('ignores scores computed under a draft rule version', function (): void {
     $facility = Facility::factory()->create();
     $before = Round::factory()->closed()->create(['year' => 2026, 'quarter' => 1]);

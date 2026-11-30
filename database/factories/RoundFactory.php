@@ -31,6 +31,21 @@ final class RoundFactory extends Factory
         ];
     }
 
+    /**
+     * A monthly round (D-102) whose window is its calendar month. The year still comes from the
+     * definition or create(['year' => …]); the quarter is the one the month falls in.
+     */
+    public function monthly(int $month): self
+    {
+        return $this->state([
+            'cadence' => 'monthly',
+            'month' => $month,
+            'quarter' => intdiv($month - 1, 3) + 1,
+            'window_start' => fn (array $a): string => CarbonImmutable::create((int) $a['year'], $month, 1)->toDateString(),
+            'window_end' => fn (array $a): string => CarbonImmutable::create((int) $a['year'], $month, 1)->endOfMonth()->toDateString(),
+        ]);
+    }
+
     public function closed(): self
     {
         // Closing pins the version the round was scored with (D-32): the current published one.

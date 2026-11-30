@@ -132,7 +132,7 @@ export default function SourcePanel({ source, runbookUrl, pull, reconcile, onPul
                         <Term label={t('admin.sources.panel.open_rounds')}>{t('admin.sources.panel.no_open_round')}</Term>
                     ) : (
                         source.open_rounds.map((round) => (
-                            <Term key={round.id} label={t('admin.sources.panel.open_round', { quarter: round.quarter, year: round.year })}>
+                            <Term key={round.id} label={t('admin.sources.panel.open_round', { round: round.label })}>
                                 {t('admin.sources.panel.open_round_value', {
                                     accepted: formatCount(round.accepted),
                                     flagged: formatCount(round.flagged),

@@ -2,7 +2,7 @@ import type { ScoreValue } from '@/types/score';
 import type { SyncStatus } from '@/types/shell';
 
 /** One open round's counts so far: accepted and flagged assessments, open quarantine records. */
-export type OpenRoundCounts = { id: number; year: number; quarter: number; accepted: number; flagged: number; quarantined: number };
+export type OpenRoundCounts = { id: number; year: number; quarter: number; label: string; accepted: number; flagged: number; quarantined: number };
 
 /** One source's entry in GET /api/sources and the Data sources page's `sources` prop (SourcesPayload). */
 export type SourceEntry = {
@@ -34,7 +34,7 @@ export type DeletedAssessmentRow = {
     assessment: { id: number; status: 'accepted' | 'flagged' | 'withdrawn' };
     facility: { id: number; code: string; name: string };
     lga: string;
-    round: { id: number; year: number; quarter: number; open: boolean };
+    round: { id: number; year: number; quarter: number; label: string; open: boolean };
     reviewed: { at: string; by: string | null } | null;
 };
 
@@ -150,7 +150,8 @@ export type RuleSummary = {
 
 export type Failure = { code: string; severity: string; name: string; detail: string; field: string | null };
 
-export type RoundRef = { id: number; year: number; quarter: number };
+/** A round by id, with its label ("Q2 2026", or "July 2026" for a monthly round: D-102). */
+export type RoundRef = { id: number; year: number; quarter: number; label: string };
 
 export type CorrectableField = 'lga_ref' | 'ward_ref' | 'facility_ref' | 'raw_start' | 'raw_end' | 'round_year' | 'round_quarter';
 
@@ -234,6 +235,9 @@ export type RoundRow = {
     id: number;
     year: number;
     quarter: number;
+    /** D-102: a quarterly round, or a monthly round with its month (1–12). */
+    cadence: "quarterly" | "monthly";
+    month: number | null;
     label: string;
     window_start: string;
     window_end: string;
@@ -321,6 +325,8 @@ export type RoundPreviewData = {
     round_id: number;
     year: number;
     quarter: number;
+    /** "Q2 2026", or "July 2026" for a monthly round (D-102). */
+    label: string;
     assessments: number;
     skipped: number;
     facilities_changing_band: ({ facility_id: number; code: string; name: string; lga_id: number } & BandChange)[];

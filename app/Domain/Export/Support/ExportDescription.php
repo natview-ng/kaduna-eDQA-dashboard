@@ -36,7 +36,8 @@ final class ExportDescription
             $parts[] = (string) __('exports.filter.year', ['year' => (int) $filter['year']]);
         }
         if (isset($filter['month'])) {
-            $parts[] = (string) __('reporting.months.'.(int) $filter['month']);
+            // The monthly eDQA's round for that month (D-102).
+            $parts[] = (string) __('enums.round_cadence.monthly').' · '.(string) __('reporting.months.'.(int) $filter['month']);
         } elseif (isset($filter['quarter'])) {
             $parts[] = 'Q'.(int) $filter['quarter'];
         }

@@ -73,9 +73,9 @@ final class SubmissionParser
         $rules = $map->itemRules();
         if ($rules === null) {
             [$items, $numeric] = $this->scored($data, $map);
-            [$slots, $quarter] = [null, $this->quarter($map->value($data, 'round_quarter'), $map)];
+            [$slots, $quarter, $month] = [null, $this->quarter($map->value($data, 'round_quarter'), $map), null];
         } else {
-            [$items, $slots, $quarter] = $this->ruled($data, $map, $rules);
+            [$items, $slots, $quarter, $month] = $this->ruled($data, $map, $rules);
             $numeric = [];
         }
 
@@ -103,6 +103,7 @@ final class SubmissionParser
             rawNumericScores: $numeric === [] ? null : $numeric,
             monthSlots: $slots,
             outOfScope: $map->outOfScope($data),
+            roundMonth: $month,
         );
     }
 
@@ -118,11 +119,11 @@ final class SubmissionParser
 
     /**
      * The items a submission's answers give under the map's item rules, the month slots the visit
-     * covers (null: all three) and its quarter.
+     * covers (null: all three), its quarter and, for a monthly visit, its month (1–12, D-102).
      *
      * @param  array<array-key, mixed>  $data
      * @param  list<array{dimension: string, mode: string, slot: ?int, quarter: ?int, kind: string, code: string, paths: list<string>, service: ?string}>  $rules
-     * @return array{0: list<ItemResponseData>, 1: list<int>|null, 2: ?int}
+     * @return array{0: list<ItemResponseData>, 1: list<int>|null, 2: ?int, 3: ?int}
      */
     private function ruled(array $data, FieldMap $map, array $rules): array
     {
@@ -130,17 +131,19 @@ final class SubmissionParser
         if ($mode === 'monthly') {
             $month = self::monthIndex($map->value($data, 'review_month'));
             if ($month === null) {
-                return [[], null, null];
+                return [[], null, null, null];
             }
             [$slots, $quarter] = [[$month % 3 + 1], intdiv($month, 3) + 1];
+            $calendarMonth = $month + 1;
         } elseif ($mode === 'quarterly') {
             $quarter = $this->quarter($map->value($data, 'round_quarter'), $map);
             if ($quarter === null) {
-                return [[], null, null];
+                return [[], null, null, null];
             }
             $slots = null;
+            $calendarMonth = null;
         } else {
-            return [[], null, null];
+            return [[], null, null, null];
         }
 
         $choices = $this->rules->config()->choiceMap ?? [];
@@ -157,7 +160,7 @@ final class SubmissionParser
             array_push($items, ...self::ruleItems($rule, $data, $dimension, $slot, $choices));
         }
 
-        return [$items, $slots, $quarter];
+        return [$items, $slots, $quarter, $calendarMonth];
     }
 
     /**

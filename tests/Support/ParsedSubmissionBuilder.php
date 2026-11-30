@@ -47,6 +47,11 @@ final class ParsedSubmissionBuilder
 
     private ?int $visitMinutes = null;
 
+    /** A monthly visit's month (D-102); null follows the round: monthly for a monthly round. */
+    private ?int $visitMonth = null;
+
+    private bool $quarterlyVisit = false;
+
     public static function new(): self
     {
         return new self;
@@ -106,6 +111,27 @@ final class ParsedSubmissionBuilder
     public function withFacilityRef(?string $facilityRef): self
     {
         return $this->set('facilityRef', $facilityRef);
+    }
+
+    /**
+     * A monthly visit for the month (D-102): it covers that month's one slot, and its form names
+     * the month. By default a visit follows its round: monthly in a monthly round.
+     */
+    public function asMonthlyVisit(int $month): self
+    {
+        $this->visitMonth = $month;
+        $this->quarterlyVisit = false;
+
+        return $this;
+    }
+
+    /** A quarterly visit, whatever its round's cadence. */
+    public function asQuarterlyVisit(): self
+    {
+        $this->quarterlyVisit = true;
+        $this->visitMonth = null;
+
+        return $this;
     }
 
     public function withRoundRef(?int $year, ?int $quarter): self
@@ -220,6 +246,9 @@ final class ParsedSubmissionBuilder
         $startedAt = CarbonImmutable::parse($round->window_start->toDateString().' 09:00', (string) config('app.timezone'))->addDays(13);
         $endedAt = $startedAt->addMinutes($this->visitMinutes ?? self::VISIT_MINUTES);
 
+        $month = $this->quarterlyVisit ? null : ($this->visitMonth ?? ($round->isMonthly() ? $round->month : null));
+        $slot = $month === null ? null : ($month - 1) % 3 + 1;
+
         $instanceId = 'uuid:'.Str::uuid()->toString();
         $fields = [
             'source' => 'odk',
@@ -237,24 +266,29 @@ final class ParsedSubmissionBuilder
             'wardRef' => $facility->ward->code,
             'facilityRef' => $facility->code,
             'roundYear' => $round->year,
-            'roundQuarter' => $round->quarter,
+            'roundQuarter' => $month === null ? $round->quarter : intdiv($month - 1, 3) + 1,
             'assessorName' => 'Hauwa Ibrahim',
             'deviceId' => 'collect:'.Str::lower(Str::random(16)),
             'gps' => ['lat' => (float) $facility->lat, 'lng' => (float) $facility->lng, 'accuracy' => 5.0],
-            'items' => $this->items(),
+            'items' => $this->items($slot === null ? [1, 2, 3] : [$slot]),
             'rawNumericScores' => null,
+            'monthSlots' => $slot === null ? null : [$slot],
+            'roundMonth' => $month,
             ...$this->overrides,
         ];
 
         return new ParsedSubmission(...$fields);
     }
 
-    /** @return list<ItemResponseData> */
-    private function items(): array
+    /**
+     * @param  list<int>  $slots  the month slots the visit covers
+     * @return list<ItemResponseData>
+     */
+    private function items(array $slots): array
     {
         $items = [];
         foreach (Dimension::cases() as $dimension) {
-            foreach ([1, 2, 3] as $slot) {
+            foreach ($slots as $slot) {
                 if (isset($this->missingSlots["{$dimension->value}:{$slot}"])) {
                     continue;
                 }

@@ -66,7 +66,7 @@ final class ReportSummary extends Command
 
         foreach ($rounds as $round) {
             // An operator on the server: every round, open ones too (D-77 is about the public site).
-            $filter = new ReportFilter(year: $round->year, quarter: $round->quarter, lga: $lga, audience: ReportAudience::Admin);
+            $filter = ReportFilter::forRound($round, lga: $lga);
             $summary = $state->summary($filter);
             $dims = $dimensions->dimensions($filter);
             $split = $owners->split($filter);

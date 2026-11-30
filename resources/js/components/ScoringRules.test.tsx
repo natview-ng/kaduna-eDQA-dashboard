@@ -78,7 +78,7 @@ const rounds = { open: [{ id: 5, label: 'Q3 2026' }], closed: [{ id: 4, label: '
 const settings = { weighting: 'unweighted', rounding: 'half_up' };
 const score = (display: string, band: ScoreValue['band'], bandLabel: string): ScoreValue => ({ value: Number(display), display, headline: display, band, bandLabel });
 const previewRound: RoundPreviewData = {
-    round_id: 5, year: 2026, quarter: 3, assessments: 6, skipped: 0,
+    round_id: 5, year: 2026, quarter: 3, label: 'Q3 2026', assessments: 6, skipped: 0,
     facilities_changing_band: [{ facility_id: 9, code: 'KD-IKR-0002', name: 'Ikara PHC', lga_id: 1, before: score('86.0', 'acceptable', 'Acceptable'), after: score('86.0', 'strong', 'Strong') }],
     lgas_changing_band: [],
     facilities_changing_count: 1,

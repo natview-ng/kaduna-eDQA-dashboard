@@ -37,7 +37,7 @@ final class FlaggedAssessmentResource extends JsonResource
             'id' => $this->id,
             'facility' => ['id' => $this->facility->id, 'code' => $this->facility->code, 'name' => $this->facility->name],
             'lga' => $this->facility->lga === null ? null : ['code' => $this->facility->lga->code, 'name' => $this->facility->lga->name],
-            'round' => ['id' => $this->round->id, 'year' => $this->round->year, 'quarter' => $this->round->quarter],
+            'round' => ['id' => $this->round->id, 'year' => $this->round->year, 'quarter' => $this->round->quarter, 'label' => $this->round->label()],
             'assessor' => $this->assessor_name,
             'started_at' => $this->started_at->toIso8601String(),
             'flags' => array_values(array_map(

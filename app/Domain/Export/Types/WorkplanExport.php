@@ -71,7 +71,7 @@ final class WorkplanExport implements MultiSheetExport
     public function sheets(array $filter, bool $private = false): array
     {
         $round = Round::query()->findOrFail((int) $filter['round']);
-        $plan = $this->plan->plan(new ReportFilter(year: $round->year, quarter: $round->quarter, audience: ReportAudience::Admin));
+        $plan = $this->plan->plan(ReportFilter::forRound($round));
         $saved = $private ? $this->stored->forRound($round->id) : [];
         $c = fn (string $key): string => (string) __("exports.types.workplan.columns.{$key}");
         $s = fn (string $key): string => (string) __("exports.types.workplan.sheets.{$key}");
@@ -142,7 +142,7 @@ final class WorkplanExport implements MultiSheetExport
         if ($round === null) {
             return [];
         }
-        $report = new ReportFilter(year: $round->year, quarter: $round->quarter, audience: ReportAudience::Admin);
+        $report = ReportFilter::forRound($round);
 
         return [
             [(string) __('exports.about.filter'), (string) __('exports.types.workplan.round', [

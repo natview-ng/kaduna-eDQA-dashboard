@@ -77,7 +77,7 @@ final class RoundReportView
                 ],
             ),
             'trend' => SvgChart::line(
-                (string) __('report.trend.chart', ['year' => $trend === [] ? '' : (string) $trend[0]->year]),
+                (string) __($report->monthly ? 'report.trend.chart_monthly' : 'report.trend.chart', ['year' => $trend === [] ? '' : (string) $trend[0]->year]),
                 array_map(fn (TrendPoint $p): string => $p->label, $trend),
                 [
                     $series('overall', 'series-overall', array_map(fn (TrendPoint $p): ScoreValue => $p->overall, $trend)),

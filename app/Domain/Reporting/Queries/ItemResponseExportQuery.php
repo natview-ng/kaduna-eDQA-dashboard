@@ -77,9 +77,7 @@ final class ItemResponseExportQuery
             }
             $after = (int) end($assessments)->id;
 
-            $slot = $filter->monthSlot();
             $responses = DB::table('item_responses')->whereIn('assessment_id', array_map(fn (object $a): int => (int) $a->id, $assessments))
-                ->when($slot !== null, fn ($q) => $q->where('month_slot', $slot))
                 ->orderBy('assessment_id')->orderBy('id')
                 ->get(['assessment_id', 'dimension', 'month_slot', 'item_code', 'value', 'is_applicable']);
             /** @var array<int, array<string, list<array{0: string, 1: bool}>>> $items assessment => "dimension|slot|code" => checks */
@@ -144,11 +142,10 @@ final class ItemResponseExportQuery
             return [null, []];
         }
         [$facilityWhere, $bindings] = FacilityScoresSql::filterSql($filter);
-        $slot = $filter->monthSlot();
         $placeholders = implode(', ', array_fill(0, count($roundIds), '?'));
 
         return [
-            "a.round_id IN ({$placeholders}) AND a.status IN ('accepted', 'flagged')".($slot === null ? '' : " AND i.month_slot = {$slot}").$facilityWhere,
+            "a.round_id IN ({$placeholders}) AND a.status IN ('accepted', 'flagged')".$facilityWhere,
             [...$roundIds, ...$bindings],
         ];
     }

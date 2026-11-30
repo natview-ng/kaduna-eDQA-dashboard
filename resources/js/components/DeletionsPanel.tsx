@@ -77,7 +77,7 @@ export default function DeletionsPanel({ deletions, onReviewed }: DeletionsPanel
                                 </>
                             )}
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap">{row.round === null ? '–' : t('admin.sources.deletions.round_value', { quarter: row.round.quarter, year: row.round.year })}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">{row.round === null ? '–' : row.round.label}</td>
                         <td className="px-3 py-2">
                             <RecordLink row={row} />
                         </td>

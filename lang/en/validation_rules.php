@@ -91,6 +91,7 @@ return [
         'name' => 'Outside the round window',
         'why' => 'A visit must fall inside an open round\'s assessment window. Otherwise a visit from one quarter is counted in another.',
         'detail' => "visit date :date is not inside any round's window",
+        'detail_monthly' => "visit date :date is not inside any monthly round's window",
         'detail_closed' => 'visit date :date falls in :round, which is closed',
         'detail_declared' => 'the form says :declared, but visit date :date falls in :round',
         'detail_ambiguous' => "visit date :date falls inside more than one round's window (:rounds)",
