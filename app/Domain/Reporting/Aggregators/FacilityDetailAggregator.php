@@ -18,6 +18,7 @@ use App\Domain\Reporting\Support\ItemResult;
 use App\Domain\Reporting\Support\PublicScope;
 use App\Domain\Reporting\Support\RoundSelection;
 use App\Domain\Reporting\Support\Scores;
+use App\Domain\Round\Enums\RoundCadence;
 use App\Domain\Round\Enums\RoundStatus;
 use App\Domain\Round\Models\Round;
 use App\Domain\Round\MonthSlot;
@@ -228,7 +229,8 @@ final class FacilityDetailAggregator
 
     /**
      * The facility's overall in every round it was assessed in (closed ones only for the public),
-     * oldest first.
+     * oldest first; only rounds of the selected round's cadence (D-102: the monthly and quarterly
+     * exercises are never mixed).
      *
      * @return list<array{round_id: int, label: string, overall: ScoreValue, selected: bool}>
      */
@@ -236,6 +238,7 @@ final class FacilityDetailAggregator
     {
         $overalls = $this->overalls->forFacilities([$facilityId]);
         $rounds = Round::query()->whereIn('id', array_column($overalls, 'round_id'))
+            ->where('cadence', ($selected->cadence ?? RoundCadence::Quarterly)->value)
             ->when($closedOnly, fn ($q) => $q->where('status', RoundStatus::Closed->value))
             ->get()->keyBy('id');
 
@@ -246,7 +249,7 @@ final class FacilityDetailAggregator
                 continue;
             }
             $points[] = [
-                'sort' => $round->year * 10 + $round->quarter,
+                'sort' => $round->sequence(),
                 'round_id' => $round->id,
                 'label' => $round->label(),
                 'overall' => ScoreValue::fromNullable($row['overall'], $this->sql->configFor($round)),

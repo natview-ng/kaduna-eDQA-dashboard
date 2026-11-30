@@ -151,7 +151,7 @@ it('queues the round\'s rescore as a correction', function (): void {
     Queue::fake([RequestRescoreJob::class]);
 
     correct($this, $assessment, ['items' => ['avail_m2_reporting_rate' => 'pass']])->assertOk()
-        ->assertJsonPath('data.rescore_round', ['id' => $this->round->id, 'year' => 2026, 'quarter' => 2]);
+        ->assertJsonPath('data.rescore_round', ['id' => $this->round->id, 'year' => 2026, 'quarter' => 2, 'label' => 'Q2 2026']);
 
     Queue::assertPushed(RequestRescoreJob::class, fn (RequestRescoreJob $job): bool => $job->roundId === $this->round->id && $job->trigger === RescoreTrigger::Correction);
 });

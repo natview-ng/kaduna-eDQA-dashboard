@@ -299,8 +299,8 @@ final class RescoreAssessments
     }
 
     /**
-     * Each facility's overall in its most recent round before this one, every round read under
-     * its own version (D-32), as SCORE_JUMP reads it at ingestion.
+     * Each facility's overall in its most recent round of the same cadence before this one (D-102),
+     * every round read under its own version (D-32), as SCORE_JUMP reads it at ingestion.
      *
      * @param  list<int>  $facilityIds
      * @return array<int, float>
@@ -312,10 +312,10 @@ final class RescoreAssessments
         }
 
         $sequence = [];
-        foreach (Round::query()->get(['id', 'year', 'quarter']) as $r) {
-            $sequence[$r->id] = $r->year * 4 + $r->quarter;
+        foreach (Round::query()->where('cadence', $round->cadence->value)->get(['id', 'year', 'quarter', 'month']) as $r) {
+            $sequence[$r->id] = $r->sequence();
         }
-        $current = $round->year * 4 + $round->quarter;
+        $current = $round->sequence();
 
         $best = [];
         foreach ($this->overalls->forFacilities($facilityIds) as $row) {

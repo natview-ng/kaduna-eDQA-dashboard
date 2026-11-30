@@ -28,6 +28,6 @@ final class ResolveQuarantineController extends Controller
             default => $reject->execute($record, $actor, $reason),
         };
 
-        return new QuarantineResolutionResource($record->refresh()->load(['submission.assessment', 'round:id,year,quarter']));
+        return new QuarantineResolutionResource($record->refresh()->load(['submission.assessment', 'round:id,year,quarter,month']));
     }
 }

@@ -91,7 +91,7 @@ afterEach(() => {
 
 describe('Public facility drawer', () => {
     it('asks only the public endpoint, for the round the page shows', async () => {
-        renderUi(<FacilityDrawer facilityId={7} name="Facility F1" year="2026" quarter="1" onClose={() => {}} />, translations);
+        renderUi(<FacilityDrawer facilityId={7} name="Facility F1" period={{ year: '2026', quarter: '1' }} onClose={() => {}} />, translations);
 
         await screen.findByText('Register in place');
         expect(fetchMock).toHaveBeenCalledTimes(1);

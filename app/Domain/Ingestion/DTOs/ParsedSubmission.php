@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ingestion\DTOs;
 
+use App\Domain\Round\Enums\RoundCadence;
 use App\Support\Data\ArrayReader;
 use Carbon\CarbonImmutable;
 
@@ -19,9 +20,11 @@ use Carbon\CarbonImmutable;
  *
  * monthSlots: the month slots the visit covers. Null is all three (a quarterly visit, and every
  * ODK form); a monthly visit (D-70) covers the one slot of its month, and only that slot must have
- * items (ITEMS_INCOMPLETE). outOfScope: why the submission is not a facility assessment at all
- * (D-74: 'community_visit', 'ddu'), or null; such a submission is stored but never validated or
- * scored.
+ * items (ITEMS_INCOMPLETE). A monthly visit belongs to the monthly eDQA, an exercise independent
+ * of the quarterly one with its own rounds (D-102): cadence() says which, and roundMonth is the
+ * month (1–12) the form names, when it names one. outOfScope: why the submission is not a
+ * facility assessment at all (D-74: 'community_visit', 'ddu'), or null; such a submission is
+ * stored but never validated or scored.
  */
 final readonly class ParsedSubmission
 {
@@ -55,7 +58,14 @@ final readonly class ParsedSubmission
         public ?array $rawNumericScores,
         public ?array $monthSlots = null,
         public ?string $outOfScope = null,
+        public ?int $roundMonth = null,
     ) {}
+
+    /** Which eDQA exercise the visit belongs to (D-102): a monthly visit covers one month slot. */
+    public function cadence(): RoundCadence
+    {
+        return $this->monthSlots === null ? RoundCadence::Quarterly : RoundCadence::Monthly;
+    }
 
     /**
      * The month slots the visit must cover: its own, or all three.
@@ -112,6 +122,8 @@ final readonly class ParsedSubmission
             // Absent from snapshots stored before monthly visits and exclusions existed: all slots, in scope.
             monthSlots: is_array($data['month_slots'] ?? null) ? array_values(array_map(intval(...), $data['month_slots'])) : null,
             outOfScope: is_string($data['out_of_scope'] ?? null) ? $data['out_of_scope'] : null,
+            // Absent from snapshots stored before D-102.
+            roundMonth: is_int($data['round_month'] ?? null) ? $data['round_month'] : null,
         );
     }
 
@@ -146,6 +158,7 @@ final readonly class ParsedSubmission
             'raw_numeric_scores' => $this->rawNumericScores,
             'month_slots' => $this->monthSlots,
             'out_of_scope' => $this->outOfScope,
+            'round_month' => $this->roundMonth,
         ];
     }
 }

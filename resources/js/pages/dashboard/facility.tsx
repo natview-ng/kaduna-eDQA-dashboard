@@ -7,6 +7,7 @@ import Pagination from "@/components/Pagination";
 import Panel from "@/components/Panel";
 import SegmentedControl from "@/components/SegmentedControl";
 import Skeleton from "@/components/Skeleton";
+import { filterQuery } from "@/lib/filterQuery";
 import { formatCount } from "@/lib/format";
 import { useTranslate, type Translate } from "@/lib/i18n";
 import type {
@@ -47,8 +48,10 @@ function isTableState(value: unknown): value is FacilityTableState {
 export default function Facility({ facilities }: FacilityProps) {
     const t = useTranslate();
     const announce = useAnnounce();
-    const { url } = usePage();
+    const { url, props } = usePage();
     const [path, search = ""] = url.split("?");
+    // The round the page shows, chosen or defaulted (D-102), for the drawer.
+    const period = props.filters === undefined ? undefined : Object.fromEntries(Object.entries(filterQuery(props.filters)).filter(([key]) => ["cadence", "year", "quarter", "month"].includes(key)));
     const params = new URLSearchParams(search);
     const openId = Number(params.get("facility"));
     const [openedName, setOpenedName] = useState<string | undefined>(undefined);
@@ -200,8 +203,7 @@ export default function Facility({ facilities }: FacilityProps) {
                     key={openId}
                     facilityId={openId}
                     name={openedName}
-                    year={params.get("year") ?? undefined}
-                    quarter={params.get("quarter") ?? undefined}
+                    period={period}
                     onClose={closeFacility}
                 />
             )}

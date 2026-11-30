@@ -197,9 +197,6 @@ it('reconciles item responses with the facility drawer', function (array $filter
                 continue;
             }
             foreach ($drawer->forFacility($facility, $round, $report)->items as $group) {
-                if ($report->monthSlot() !== null && $group['slot'] !== $report->monthSlot()) {
-                    continue;
-                }
                 foreach ($group['items'] as $item) {
                     $row = $rows->first(fn (array $r): bool => $r['Facility code'] === $facility->code && $r['Round'] === $round->label()
                         && $r['Dimension'] === $group['dimension_label'] && (int) $r['Month slot'] === $group['slot'] && $r['Item code'] === $item['code']);

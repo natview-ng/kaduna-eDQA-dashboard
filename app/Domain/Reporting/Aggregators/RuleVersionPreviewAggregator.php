@@ -119,6 +119,7 @@ final class RuleVersionPreviewAggregator
             lgasChangingBand: $this->lgaChanges($byLga, $current, $draft),
             stateOverallBefore: ScoreValue::fromNullable($stateBefore === [] ? null : self::mean($stateBefore), $current),
             stateOverallAfter: ScoreValue::fromNullable($stateAfter === [] ? null : self::mean($stateAfter), $draft),
+            label: $round->label(),
         );
     }
 

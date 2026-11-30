@@ -39,14 +39,14 @@ final class RoundAggregatesView
     }
 
     /**
-     * Whether the view answers: one round, and a whole quarter. The view holds quarters, so a
-     * month (D-75) is always worked out from the scores.
+     * Whether the view answers: one round, quarterly or monthly (D-102: the view holds a row set
+     * per round, so a monthly round reads from it like a quarter).
      *
      * @param  list<Round>  $rounds
      */
-    public function covers(array $rounds, ?ReportFilter $filter = null): bool
+    public function covers(array $rounds): bool
     {
-        return count($rounds) === 1 && $filter?->month === null && $this->usable();
+        return count($rounds) === 1 && $this->usable();
     }
 
     public static function ownerType(ReportFilter $filter): string

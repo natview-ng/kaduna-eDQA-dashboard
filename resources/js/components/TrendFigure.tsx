@@ -13,20 +13,23 @@ const TrendChart = lazy(() => import('@/components/TrendChart'));
 export type TrendFigureProps = {
     trend: Trend;
     strongAt: number | null;
+    /** The Duration is Monthly (D-102): the trend runs over months, not quarters. */
+    monthly?: boolean;
 };
 
 /**
- * "Quality score by quarter": the chart in a Figure whose caption states the takeaway (from the
+ * "Quality score by quarter" (or "by month" for the monthly eDQA, D-102): the chart in a Figure whose caption states the takeaway (from the
  * server) and whose table gives every round's overall, public and private.
  */
-export default function TrendFigure({ trend, strongAt }: TrendFigureProps) {
+export default function TrendFigure({ trend, strongAt, monthly = false }: TrendFigureProps) {
     const t = useTranslate();
     const strongLabel = strongAt === null ? '' : t('dashboard.home.strong_line', { threshold: formatThreshold(strongAt) });
-    const description = [t('dashboard.home.trend_intro'), trend.takeaway].filter((part) => part !== null && part !== '').join(' ');
+    const title = t(monthly ? 'dashboard.home.trend_title_monthly' : 'dashboard.home.trend_title');
+    const description = [t(monthly ? 'dashboard.home.trend_intro_monthly' : 'dashboard.home.trend_intro'), trend.takeaway].filter((part) => part !== null && part !== '').join(' ');
 
     return (
         <Figure
-            title={t('dashboard.home.trend_title')}
+            title={title}
             description={description}
             chart={
                 <Suspense fallback={<Skeleton className="h-[220px] w-full" />}>
@@ -35,7 +38,7 @@ export default function TrendFigure({ trend, strongAt }: TrendFigureProps) {
             }
             table={
                 <DataTable
-                    caption={t('dashboard.home.trend_title')}
+                    caption={title}
                     captionHidden
                     columns={[
                         { key: 'round', header: t('dashboard.home.round') },

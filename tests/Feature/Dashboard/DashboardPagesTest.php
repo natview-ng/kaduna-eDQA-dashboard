@@ -22,11 +22,11 @@ beforeEach(function (): void {
 const PAGE_PATHS = ['home' => '/', 'facility' => '/facilities', 'lga' => '/lgas', 'monitor' => '/monitor', 'visuals' => '/visuals', 'plan' => '/plan'];
 
 const DASHBOARD_PAGES = [
-    'home' => ['owners', 'trend', 'weakest', 'months'],
+    'home' => ['owners', 'trend', 'weakest'],
     'facility' => ['facilities'],
     'lga' => ['lgas'],
     'monitor' => ['overall', 'owners', 'coverage', 'windows', 'sources'],
-    'visuals' => ['monthSlots', 'quarters', 'lgas'],
+    'visuals' => ['series', 'lgas'],
     'plan' => ['plan'],
 ];
 
@@ -41,7 +41,8 @@ it('renders each page with the shared context, its heavy blocks deferred', funct
         ->assertOk()
         ->assertInertia(function (Assert $inertia) use ($page, $deferred): void {
             $inertia->component("dashboard/{$page}")
-                ->where('filters', ['year' => null, 'quarter' => null, 'month' => null, 'lga' => null, 'level' => null, 'owner' => null])
+                // No period chosen: the latest round in view, Q2 2026 for an administrator (D-102).
+                ->where('filters', ['cadence' => 'quarterly', 'year' => 2026, 'quarter' => 2, 'month' => null, 'lga' => null, 'level' => null, 'owner' => null])
                 ->has('filterOptions.rounds', 2)
                 ->has('filterOptions.lgas', 26) // 23 seeded + the fixture's three test LGAs
                 ->has('filterOptions.levels', 3)
@@ -65,31 +66,33 @@ it('round-trips valid filters through the URL untouched', function (): void {
     $this->actingAs($this->admin)->get('/lgas?year=2026&quarter=2&lga=AAA&level=primary&owner=public')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('filters', ['year' => 2026, 'quarter' => 2, 'month' => null, 'lga' => 'AAA', 'level' => 'primary', 'owner' => 'public'])
+            ->where('filters', ['cadence' => 'quarterly', 'year' => 2026, 'quarter' => 2, 'month' => null, 'lga' => 'AAA', 'level' => 'primary', 'owner' => 'public'])
             ->where('summary.facilities', 1)); // F1: AAA, public, primary
 });
 
 it('drops invalid filters and redirects to the cleaned URL, keeping other parameters', function (string $query, string $clean): void {
     $this->actingAs($this->admin)->get("/facilities?{$query}")->assertRedirect("/facilities{$clean}");
 })->with([
-    'unknown LGA' => ['year=2026&lga=ZZZ', '?year=2026'],
+    'unknown LGA' => ['year=2026&quarter=2&lga=ZZZ', '?year=2026&quarter=2'],
     'year with no round' => ['year=2031&owner=private', '?owner=private'],
     'quarter without a year' => ['quarter=2&level=primary', '?level=primary'],
-    'quarter with no round in that year' => ['year=2026&quarter=4', '?year=2026'],
+    // D-102: no period means the latest round, which stays out of the link.
+    'quarter with no round in that year' => ['year=2026&quarter=4', ''],
+    'a year alone is not a period' => ['year=2026&owner=public', '?owner=public'],
     'bad level and owner' => ['level=clinic&owner=ngo', ''],
     'a page parameter survives' => ['lga=nowhere&page=2', '?page=2'],
 ]);
 
 it('does not redirect for key order alone: Inertia reports URLs with the keys sorted', function (): void {
-    $this->actingAs($this->admin)->get('/facilities?owner=public&year=2026')
+    $this->actingAs($this->admin)->get('/facilities?owner=public&quarter=1&year=2026')
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('filters.year', 2026)->where('filters.owner', 'public'));
+        ->assertInertia(fn (Assert $page) => $page->where('filters.year', 2026)->where('filters.quarter', 1)->where('filters.owner', 'public'));
 });
 
 it('lists only years and quarters that have rounds, the LGAs by name, and the enum labels', function (): void {
     $this->actingAs($this->admin)->get('/')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('filterOptions.rounds', [['year' => 2026, 'quarter' => 2], ['year' => 2026, 'quarter' => 1]])
+            ->where('filterOptions.rounds', [['year' => 2026, 'quarter' => 2, 'month' => null], ['year' => 2026, 'quarter' => 1, 'month' => null]])
             ->where('filterOptions.lgas.0', ['code' => 'AAA', 'name' => 'Alpha'])
             ->where('filterOptions.levels.0', ['value' => 'primary', 'label' => 'Primary'])
             ->where('filterOptions.owners', [['value' => 'public', 'label' => 'Public'], ['value' => 'private', 'label' => 'Private']]));

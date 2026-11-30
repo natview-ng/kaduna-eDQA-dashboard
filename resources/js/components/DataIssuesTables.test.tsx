@@ -17,7 +17,7 @@ const translations = {
         issues: {
             filters: {
                 label: 'Filters', state: 'State', rule: 'Rule', lga: 'LGA', round: 'Round', source: 'Source', clear: 'Clear filters',
-                all_rules: 'All rules', all_lgas: 'All LGAs', all_rounds: 'All rounds', all_sources: 'All sources', round_option: 'Q:quarter :year',
+                all_rules: 'All rules', all_lgas: 'All LGAs', all_rounds: 'All rounds', all_sources: 'All sources',
                 states: { open: 'Open', resolved: 'Resolved', rejected: 'Rejected', superseded: 'Superseded' },
             },
             bulk: { label: 'Bulk actions', selected: ':count selected', mixed: 'Pick records failing one rule.', reject: 'Reject selected', correct: 'Correct selected', field: 'Field', value: 'New value', clear: 'Clear selection' },
@@ -43,7 +43,7 @@ const held = (id: number, code = 'LGA_UNKNOWN', extra: Partial<DataIssueRow> = {
     facility_ref: 'CHK-0001',
     facility_name: 'Kujama PHC',
     lga_ref: 'CHK',
-    round: { id: 1, year: 2026, quarter: 2 },
+    round: { id: 1, year: 2026, quarter: 2, label: 'Q2 2026' },
     received_at: '2026-04-14T10:00:00+01:00',
     status: 'open',
     resolution: null,
@@ -132,7 +132,7 @@ describe('FlaggedTable', () => {
     it('lists each flagged assessment and reports which flag to override', async () => {
         const user = userEvent.setup();
         const onOverride = vi.fn();
-        const flagged: FlaggedRow = { id: 5, facility: { id: 1, code: 'ZAR-0002', name: 'Tudun Wada PHC' }, lga: { code: 'ZAR', name: 'Zaria' }, round: { id: 1, year: 2026, quarter: 2 }, assessor: 'A. Bello', started_at: '2026-04-14T09:00:00+01:00', flags: [{ code: 'ALL_YES', name: 'Every answer yes' }], source: null };
+        const flagged: FlaggedRow = { id: 5, facility: { id: 1, code: 'ZAR-0002', name: 'Tudun Wada PHC' }, lga: { code: 'ZAR', name: 'Zaria' }, round: { id: 1, year: 2026, quarter: 2, label: 'Q2 2026' }, assessor: 'A. Bello', started_at: '2026-04-14T09:00:00+01:00', flags: [{ code: 'ALL_YES', name: 'Every answer yes' }], source: null };
         renderUi(<FlaggedTable records={page([flagged])} onOverride={onOverride} onPage={vi.fn()} />, translations);
 
         const row = within(screen.getByRole('table', { name: 'Flagged assessments' })).getByRole('row', { name: /Tudun Wada PHC/ });
@@ -151,7 +151,7 @@ describe('IssueFilters', () => {
                 filters={filters}
                 rules={[{ code: 'LGA_UNKNOWN', name: 'Unknown LGA', severity: 'hard', why: '', open: 1 }, { code: 'ALL_YES', name: 'Every answer yes', severity: 'soft', why: '', open: 0 }]}
                 lgas={[{ code: 'ZAR', name: 'Zaria' }]}
-                rounds={[{ id: 4, year: 2026, quarter: 2, status: 'open' }]}
+                rounds={[{ id: 4, year: 2026, quarter: 2, label: 'Q2 2026', status: 'open' }]}
                 sources={[{ key: 'odk', name: 'ODK Central' }]}
                 onChange={onChange}
             />,

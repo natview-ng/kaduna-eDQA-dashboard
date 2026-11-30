@@ -4,6 +4,7 @@ import LgaGrid from '@/components/LgaGrid';
 import LgaTable from '@/components/LgaTable';
 import Panel from '@/components/Panel';
 import Skeleton from '@/components/Skeleton';
+import { filterQuery } from '@/lib/filterQuery';
 import { formatCount } from '@/lib/format';
 import { useTranslate, type Translate } from '@/lib/i18n';
 import type { LgaProps } from '@/types/dashboard';
@@ -25,7 +26,7 @@ export default function Lga({ rounds, tiles, lgas }: LgaProps) {
             return;
         }
         const next: Filters = { ...filters, lga: filters.lga === code ? null : code };
-        const query = Object.fromEntries(Object.entries(next).flatMap(([key, value]) => (value === null ? [] : [[key, String(value)]])));
+        const query = filterQuery(next);
         // In place, as the filter bar does: the tile keeps focus and the result is announced.
         router.get(path, query, {
             preserveState: true,
@@ -53,7 +54,7 @@ export default function Lga({ rounds, tiles, lgas }: LgaProps) {
             </h2>
             <Panel labelledBy="lga-table" className="overflow-hidden">
                 <Deferred data="lgas" fallback={<Skeleton className="h-[480px] w-full" />}>
-                    {lgas !== undefined && <LgaTable lgas={lgas} rounds={rounds} caption={caption(t, rounds, filters, props.filterOptions)} />}
+                    {lgas !== undefined && <LgaTable lgas={lgas} caption={caption(t, rounds, filters, props.filterOptions)} />}
                 </Deferred>
             </Panel>
         </div>
@@ -66,7 +67,7 @@ function isSummary(value: unknown): value is Summary {
 
 /** "All four reports by local government: Q2 2026, Zaria, primary level, public facilities." */
 function caption(t: Translate, rounds: LgaProps['rounds'], filters: Filters | undefined, options: FilterOptions | undefined): string {
-    const parts = rounds.map((round) => t('dashboard.lga.scope_round', { quarter: round.quarter, year: round.year }));
+    const parts = rounds.map((round) => round.label);
     const lga = options?.lgas.find((option) => option.code === filters?.lga)?.name;
     const level = options?.levels.find((option) => option.value === filters?.level)?.label;
     const owner = options?.owners.find((option) => option.value === filters?.owner)?.label;

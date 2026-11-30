@@ -65,14 +65,12 @@ describe('LgaGrid', () => {
 });
 
 describe('LgaTable', () => {
-    const rounds = [{ year: 2026, quarter: 2 }];
-
-    it('has row headers, real month names for one quarter, a status in words, and sorts highest first', async () => {
-        const { container } = renderUi(<LgaTable lgas={lgas} rounds={rounds} caption="All four reports by local government: Q2 2026." />, translations);
+    it('has row headers, no month breakdown (D-102), a status in words, and sorts highest first', async () => {
+        const { container } = renderUi(<LgaTable lgas={lgas} caption="All four reports by local government: Q2 2026." />, translations);
 
         const table = screen.getByRole('table', { name: 'All four reports by local government: Q2 2026.' });
         expect(within(table).getAllByRole('columnheader').map((h) => h.textContent?.replace(/[↑↓↕]/g, ''))).toEqual([
-            'LGA', 'Facilities', 'Availability', 'Consistency', 'Validity', 'April', 'May', 'June', 'Overall', 'Status',
+            'LGA', 'Facilities', 'Availability', 'Consistency', 'Validity', 'Overall', 'Status',
         ]);
         expect(within(table).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Chikun', 'Zaria', 'Birnin Gwari', 'Kudan']);
         expect(within(table).getByRole('columnheader', { name: /Overall/ }).getAttribute('aria-sort')).toBe('descending');
@@ -80,14 +78,8 @@ describe('LgaTable', () => {
         expect(await axeCheck(container)).toHaveNoViolations();
     });
 
-    it('says Month 1/2/3 "of the quarter" when several quarters are in view', () => {
-        renderUi(<LgaTable lgas={lgas} rounds={[{ year: 2026, quarter: 1 }, { year: 2026, quarter: 2 }]} caption="All rounds" />, translations);
-
-        expect(screen.getByRole('columnheader', { name: 'Month 1 of the quarter' })).toBeTruthy();
-    });
-
     it('sorts by another column on request, with aria-sort following', async () => {
-        renderUi(<LgaTable lgas={lgas} rounds={rounds} caption="LGAs" />, translations);
+        renderUi(<LgaTable lgas={lgas} caption="LGAs" />, translations);
 
         await userEvent.click(screen.getByRole('button', { name: 'LGA' }));
         expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Birnin Gwari', 'Chikun', 'Kudan', 'Zaria']);

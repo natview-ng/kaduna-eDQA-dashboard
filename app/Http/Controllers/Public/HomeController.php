@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Reporting\Aggregators\DimensionAggregator;
-use App\Domain\Reporting\Aggregators\MonthSlotAggregator;
 use App\Domain\Reporting\Aggregators\OwnerSplitAggregator;
 use App\Domain\Reporting\Aggregators\QuarterTrendAggregator;
 use App\Domain\Reporting\Aggregators\StateSummaryAggregator;
@@ -16,7 +15,6 @@ use App\Domain\Reporting\Support\RoundSelection;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Public\DimensionScoresResource;
 use App\Http\Resources\Public\LgaScoreResource;
-use App\Http\Resources\Public\MonthSlotPointResource;
 use App\Http\Resources\Public\OwnerSplitResource;
 use App\Http\Resources\Public\StateSummaryResource;
 use App\Http\Resources\Public\TrendPointResource;
@@ -27,7 +25,8 @@ use Inertia\Response;
 /**
  * Home (ARCHITECTURE.md §9.2.1). The hero (average, minis, the three dimensions) is in the first
  * response; the owner split, the trend and the weakest list are deferred. The trend covers every
- * round with the LGA, level and owner filters applied, and marks the rounds the summaries cover.
+ * round of the Duration's cadence (D-102: quarters or months, never both) with the LGA, level and
+ * owner filters applied, and marks the round the summaries cover.
  * With an LGA chosen the weakest list is of its wards. Every prop goes through a public resource
  * (D-83).
  */
@@ -42,7 +41,6 @@ final class HomeController extends Controller
         QuarterTrendAggregator $trend,
         WeakestLgasAggregator $weakestLgas,
         WeakestWardsAggregator $weakestWards,
-        MonthSlotAggregator $months,
     ): Response {
         return Inertia::render('dashboard/home', [
             'hero' => StateSummaryResource::one($state->summary($filter)),
@@ -56,16 +54,6 @@ final class HomeController extends Controller
                     'selected' => RoundSelection::ids($rounds->current($filter)),
                     'takeaway' => $trend->takeaway($points),
                 ];
-            }),
-            // The quarter in view, month by month (D-75): each month's three dimensions and
-            // overall. Empty when the view spans more than one quarter.
-            'months' => Inertia::defer(function () use ($months, $filter, $rounds): array {
-                $inView = RoundSelection::ids($rounds->current($filter));
-
-                return count($inView) !== 1 ? [] : MonthSlotPointResource::many(array_filter(
-                    $months->series($filter),
-                    fn ($point): bool => $point->roundId === $inView[0],
-                ));
             }),
             'weakest' => Inertia::defer(fn (): array => $filter->lga === null
                 ? ['scope' => 'lgas', 'rows' => LgaScoreResource::many($weakestLgas->weakest($filter))]

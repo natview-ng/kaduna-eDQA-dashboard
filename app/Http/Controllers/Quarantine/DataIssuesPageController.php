@@ -62,8 +62,8 @@ final class DataIssuesPageController extends Controller
             },
             'deletedOpen' => fn (): int => $quarantine->unreviewedDeletedAssessments(),
             'lgas' => fn (): array => Lga::query()->orderBy('name')->get(['code', 'name'])->map(fn (Lga $l): array => ['code' => $l->code, 'name' => $l->name])->all(),
-            'rounds' => fn (): array => Round::query()->orderByDesc('year')->orderByDesc('quarter')->get(['id', 'year', 'quarter', 'status'])
-                ->map(fn (Round $r): array => ['id' => $r->id, 'year' => $r->year, 'quarter' => $r->quarter, 'status' => $r->status->value])->all(),
+            'rounds' => fn (): array => Round::query()->newestFirst()->get(['id', 'year', 'quarter', 'month', 'status'])
+                ->map(fn (Round $r): array => ['id' => $r->id, 'year' => $r->year, 'quarter' => $r->quarter, 'label' => $r->label(), 'status' => $r->status->value])->all(),
             'sources' => fn (): array => array_map(fn (string $key): array => ['key' => $key, 'name' => $sources->name($key)], $sources->keys()),
             'correctable' => array_keys(CorrectAndReprocess::CORRECTABLE),
         ]);

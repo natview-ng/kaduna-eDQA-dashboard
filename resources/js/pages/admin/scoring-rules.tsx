@@ -131,7 +131,7 @@ export default function AdminScoringRules({ versions, draft, items, rounds, resc
         [
             ...(preview ?? []).map((round) =>
                 t('admin.scoring.publish.round_summary', {
-                    round: labels[round.round_id] ?? `Q${round.quarter} ${round.year}`,
+                    round: labels[round.round_id] ?? round.label,
                     facilities: formatCount(round.facilities_changing_count),
                     lgas: formatCount(round.lgas_changing_count),
                     before: round.state_overall_before.display,

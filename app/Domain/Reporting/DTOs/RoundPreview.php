@@ -27,6 +27,7 @@ final readonly class RoundPreview
         public array $lgasChangingBand,
         public ScoreValue $stateOverallBefore,
         public ScoreValue $stateOverallAfter,
+        public string $label = '',
     ) {}
 
     /** @return array<string, mixed> */
@@ -38,6 +39,7 @@ final readonly class RoundPreview
             'round_id' => $this->roundId,
             'year' => $this->year,
             'quarter' => $this->quarter,
+            'label' => $this->label,
             'assessments' => $this->assessments,
             'skipped' => $this->skipped,
             'facilities_changing_band' => array_map($scores, $this->facilitiesChangingBand),

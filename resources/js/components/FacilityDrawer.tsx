@@ -12,9 +12,11 @@ export type FacilityDrawerProps = {
     facilityId: number;
     /** Known when opened from a table row: the heading names the facility while it loads. */
     name?: string | undefined;
-    /** The dashboard's year and quarter, so the drawer opens on the round the page shows. */
-    year?: string | undefined;
-    quarter?: string | undefined;
+    /**
+     * The dashboard's Duration as query parameters (cadence, year, quarter or month: D-102), so the
+     * drawer opens on the round the page shows.
+     */
+    period?: Record<string, string> | undefined;
     onClose: () => void;
 };
 
@@ -26,19 +28,12 @@ type Result = { key: string; detail: PublicFacilityDetail } | { key: string; err
  * words; a failure can be retried. A signed-in administrator previewing the site also gets a link
  * to the admin facility view, where flags, attachments, the audit trail and corrections are.
  */
-export default function FacilityDrawer({ facilityId, name, year, quarter, onClose }: FacilityDrawerProps) {
+export default function FacilityDrawer({ facilityId, name, period, onClose }: FacilityDrawerProps) {
     const t = useTranslate();
     const { user } = usePage().props.auth;
     const [attempt, setAttempt] = useState(0);
     const [result, setResult] = useState<Result | null>(null);
-    const query: Record<string, string> = {};
-    if (year !== undefined) {
-        query.year = year;
-    }
-    if (quarter !== undefined) {
-        query.quarter = quarter;
-    }
-    const url = show.url(facilityId, { query });
+    const url = show.url(facilityId, { query: period ?? {} });
     const key = `${url}#${attempt}`;
 
     useEffect(() => {

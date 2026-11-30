@@ -32,12 +32,12 @@ const translations = {
             none: 'No data source is set up.',
         },
     },
+    enums: { round_cadence: { quarterly: 'Quarterly', monthly: 'Monthly' } },
     dashboard: {
         filters: {
-            label: 'Filters', year: 'Year', quarter: 'Quarter', lga: 'LGA', level: 'Level', owner: 'Owner',
-            all_years: 'All years', all_quarters: 'All quarters', all_lgas: 'All LGAs', all_levels: 'All levels', all_owners: 'Public and private',
-            quarter_option: 'Q:quarter', quarter_needs_year: 'Choose a year to pick a quarter.', clear: 'Clear filters',
-            duration: 'Duration', duration_quarters: 'Quarters', duration_months: 'Months', month_option: ':month (Q:quarter)',
+            label: 'Filters', year: 'Year', quarter: 'Quarter', month: 'Month', lga: 'LGA', level: 'Level', owner: 'Owner',
+            all_lgas: 'All LGAs', all_levels: 'All levels', all_owners: 'Public and private',
+            quarter_option: 'Q:quarter', clear: 'Clear filters', duration: 'Duration', no_rounds: 'No results yet', no_results: ':period (no results yet)',
             cleared: 'Filters cleared.', announce: 'Showing :count facilities. Average :average.', announce_none: 'No facilities match these filters.',
         },
     },
@@ -115,13 +115,26 @@ describe('SyncStatusBar', () => {
 });
 
 describe('FilterBar', () => {
+    // Newest first, as the server lists them: quarterly rounds have no month (D-102).
     const options: FilterOptions = {
-        rounds: [{ year: 2026, quarter: 2 }, { year: 2026, quarter: 1 }, { year: 2025, quarter: 4 }],
+        rounds: [
+            { year: 2026, quarter: 2, month: null },
+            { year: 2026, quarter: 2, month: 5 },
+            { year: 2026, quarter: 2, month: 4 },
+            { year: 2026, quarter: 1, month: null },
+            { year: 2025, quarter: 4, month: null },
+        ],
         lgas: [{ code: 'KDN', name: 'Kaduna North' }, { code: 'ZAR', name: 'Zaria' }],
         levels: [{ value: 'primary', label: 'Primary' }],
         owners: [{ value: 'public', label: 'Public' }, { value: 'private', label: 'Private' }],
     };
-    const none: Filters = { year: null, quarter: null, month: null, lga: null, level: null, owner: null };
+    const q2: Filters = { cadence: 'quarterly', year: 2026, quarter: 2, month: null, lga: null, level: null, owner: null };
+    const may: Filters = { ...q2, cadence: 'monthly', month: 5 };
+
+    const settle = () =>
+        act(() => {
+            vi.advanceTimersByTime(300);
+        });
 
     beforeEach(() => {
         routerGet.mockClear();
@@ -133,72 +146,80 @@ describe('FilterBar', () => {
 
     it('labels every select and has no axe violations', async () => {
         vi.useRealTimers();
-        const { container } = renderUi(<FilterBar filters={none} options={options} path="/dashboard/home" />, translations);
+        const { container } = renderUi(<FilterBar filters={q2} options={options} path="/dashboard/home" />, translations);
 
         const form = screen.getByRole('search', { name: 'Filters' });
-        for (const label of ['Year', 'Duration', 'LGA', 'Level', 'Owner']) {
+        for (const label of ['Duration', 'Year', 'Quarter', 'LGA', 'Level', 'Owner']) {
             expect(within(form).getByLabelText(label).tagName).toBe('SELECT');
         }
         expect(await axeCheck(container)).toHaveNoViolations();
     });
 
-    it('offers only the quarters that have a round in the chosen year, and needs a year first', () => {
-        renderUi(<FilterBar filters={{ ...none, year: 2026 }} options={options} path="/dashboard/home" />, translations);
+    it('offers Quarterly and Monthly, and no "all" period', () => {
+        renderUi(<FilterBar filters={q2} options={options} path="/dashboard/home" />, translations);
 
-        const duration = screen.getByLabelText('Duration');
-        expect(within(duration).getByRole('group', { name: 'Quarters' }).textContent).toBe('Q1Q2');
-        expect(within(duration).getAllByRole('option')[0]?.textContent).toBe('All quarters');
+        expect(within(screen.getByLabelText('Duration')).getAllByRole('option').map((o) => o.textContent)).toEqual(['Quarterly', 'Monthly']);
+        expect(within(screen.getByLabelText('Year')).getAllByRole('option').map((o) => o.textContent)).toEqual(['2026', '2025']);
     });
 
-    it('offers every month of those quarters, under Months', () => {
-        renderUi(<FilterBar filters={{ ...none, year: 2026 }} options={options} path="/dashboard/home" />, translations);
+    it('lists Q1 to Q4 for Quarterly, the ones with no round shown but not choosable', () => {
+        renderUi(<FilterBar filters={q2} options={options} path="/dashboard/home" />, translations);
 
-        const months = within(screen.getByLabelText('Duration')).getByRole('group', { name: 'Months' });
-        expect(within(months).getAllByRole('option').map((o) => o.textContent)).toEqual(['January (Q1)', 'February (Q1)', 'March (Q1)', 'April (Q2)', 'May (Q2)', 'June (Q2)']);
+        const quarters = within(screen.getByLabelText('Quarter')).getAllByRole('option') as HTMLOptionElement[];
+        expect(quarters.map((o) => o.textContent)).toEqual(['Q1', 'Q2', 'Q3 (no results yet)', 'Q4 (no results yet)']);
+        expect(quarters.map((o) => o.disabled)).toEqual([false, false, true, true]);
+        expect((screen.getByLabelText('Quarter') as HTMLSelectElement).value).toBe('2');
     });
 
-    it('works before a year is chosen: it offers the latest year, and choosing sets that year', () => {
-        renderUi(<FilterBar filters={none} options={options} path="/dashboard/home" />, translations);
+    it('lists January to December for Monthly, only the months with a monthly round choosable', () => {
+        renderUi(<FilterBar filters={may} options={options} path="/dashboard/home" />, translations);
 
-        const duration = screen.getByLabelText('Duration') as HTMLSelectElement;
-        expect(duration.disabled).toBe(false);
-        expect(within(duration).getByRole('group', { name: 'Quarters' }).textContent).toBe('Q1Q2');
-
-        fireEvent.change(duration, { target: { value: 'm4' } });
-        act(() => {
-            vi.advanceTimersByTime(300);
-        });
-        expect(routerGet).toHaveBeenLastCalledWith('/dashboard/home', { year: '2026', month: '4' }, expect.anything());
-        expect((screen.getByLabelText('Year') as HTMLSelectElement).value).toBe('2026');
+        const months = within(screen.getByLabelText('Month')).getAllByRole('option') as HTMLOptionElement[];
+        expect(months).toHaveLength(12);
+        expect(months[0]?.textContent).toBe('January (no results yet)');
+        expect(months.filter((o) => !o.disabled).map((o) => o.textContent)).toEqual(['April', 'May']);
+        expect((screen.getByLabelText('Month') as HTMLSelectElement).value).toBe('5');
+        // The monthly exercise has no 2025 round: only 2026 is offered.
+        expect(within(screen.getByLabelText('Year')).getAllByRole('option').map((o) => o.textContent)).toEqual(['2026']);
     });
 
-    it('sends a month as the month alone, and a quarter as the quarter alone', () => {
-        renderUi(<FilterBar filters={{ ...none, year: 2026, quarter: 2 }} options={options} path="/dashboard/home" />, translations);
+    it('switches to Monthly on its latest month, leaving the period to the server', () => {
+        renderUi(<FilterBar filters={{ ...q2, lga: 'ZAR' }} options={options} path="/dashboard/home" />, translations);
 
-        fireEvent.change(screen.getByLabelText('Duration'), { target: { value: 'm5' } });
-        act(() => {
-            vi.advanceTimersByTime(300);
-        });
-        expect(routerGet).toHaveBeenLastCalledWith('/dashboard/home', { year: '2026', month: '5' }, expect.anything());
+        fireEvent.change(screen.getByLabelText('Duration'), { target: { value: 'monthly' } });
+        settle();
 
-        fireEvent.change(screen.getByLabelText('Duration'), { target: { value: 'q1' } });
-        act(() => {
-            vi.advanceTimersByTime(300);
-        });
+        expect(routerGet).toHaveBeenLastCalledWith('/dashboard/home', { cadence: 'monthly', lga: 'ZAR' }, expect.anything());
+        expect((screen.getByLabelText('Month') as HTMLSelectElement).value).toBe('5');
+    });
+
+    it('sends a quarter as year and quarter, and a month as cadence, year and month', () => {
+        const { unmount } = renderUi(<FilterBar filters={q2} options={options} path="/dashboard/home" />, translations);
+        fireEvent.change(screen.getByLabelText('Quarter'), { target: { value: '1' } });
+        settle();
         expect(routerGet).toHaveBeenLastCalledWith('/dashboard/home', { year: '2026', quarter: '1' }, expect.anything());
+        unmount();
+
+        renderUi(<FilterBar filters={may} options={options} path="/dashboard/home" />, translations);
+        fireEvent.change(screen.getByLabelText('Month'), { target: { value: '4' } });
+        settle();
+        expect(routerGet).toHaveBeenLastCalledWith('/dashboard/home', { cadence: 'monthly', year: '2026', month: '4' }, expect.anything());
     });
 
-    it('shows a month from the server as the month chosen, not its quarter', () => {
-        renderUi(<FilterBar filters={{ ...none, year: 2026, quarter: 2, month: 6 }} options={options} path="/dashboard/home" />, translations);
+    it('opens a new year on its latest round of the cadence', () => {
+        renderUi(<FilterBar filters={q2} options={options} path="/dashboard/home" />, translations);
 
-        expect((screen.getByLabelText('Duration') as HTMLSelectElement).value).toBe('m6');
+        fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2025' } });
+        settle();
+
+        expect(routerGet).toHaveBeenLastCalledWith('/dashboard/home', { year: '2025', quarter: '4' }, expect.anything());
     });
 
     it('waits 300 ms, then reloads in place with the new query, keeping state, scroll and history', () => {
-        renderUi(<FilterBar filters={none} options={options} path="/dashboard/lga" />, translations);
+        renderUi(<FilterBar filters={q2} options={options} path="/dashboard/lga" />, translations);
 
-        fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2026' } });
         fireEvent.change(screen.getByLabelText('LGA'), { target: { value: 'ZAR' } });
+        fireEvent.change(screen.getByLabelText('Level'), { target: { value: 'primary' } });
         act(() => {
             vi.advanceTimersByTime(299);
         });
@@ -208,39 +229,25 @@ describe('FilterBar', () => {
             vi.advanceTimersByTime(1);
         });
         expect(routerGet).toHaveBeenCalledTimes(1);
-        expect(routerGet).toHaveBeenCalledWith('/dashboard/lga', { year: '2026', lga: 'ZAR' }, expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }));
+        expect(routerGet).toHaveBeenCalledWith('/dashboard/lga', { year: '2026', quarter: '2', lga: 'ZAR', level: 'primary' }, expect.objectContaining({ preserveState: true, preserveScroll: true, replace: true }));
     });
 
-    it('drops a month the new year has no round for', () => {
-        renderUi(<FilterBar filters={{ ...none, year: 2026, quarter: 2, month: 5 }} options={options} path="/dashboard/home" />, translations);
+    it('says when a cadence has no round at all, rather than offering a period', () => {
+        renderUi(<FilterBar filters={{ ...q2, cadence: 'monthly', year: null, quarter: null }} options={{ ...options, rounds: [{ year: 2026, quarter: 2, month: null }] }} path="/dashboard/home" />, translations);
 
-        fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2025' } });
-        act(() => {
-            vi.advanceTimersByTime(300);
-        });
-
-        expect(routerGet).toHaveBeenCalledWith('/dashboard/home', { year: '2025' }, expect.anything());
+        expect((screen.getByLabelText('Year') as HTMLSelectElement).disabled).toBe(true);
+        expect((screen.getByLabelText('Month') as HTMLSelectElement).disabled).toBe(true);
+        expect(within(screen.getByLabelText('Year')).getByRole('option').textContent).toBe('No results yet');
     });
 
-    it('drops a quarter the new year has no round for', () => {
-        renderUi(<FilterBar filters={{ ...none, year: 2026, quarter: 2 }} options={options} path="/dashboard/home" />, translations);
-
-        fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2025' } });
-        act(() => {
-            vi.advanceTimersByTime(300);
-        });
-
-        expect(routerGet).toHaveBeenCalledWith('/dashboard/home', { year: '2025' }, expect.anything());
-    });
-
-    it('has no Clear filters link when nothing is set', () => {
-        renderUi(<FilterBar filters={none} options={options} path="/dashboard/home" />, translations);
+    it('has no Clear filters link when the URL holds no filter', () => {
+        renderUi(<FilterBar filters={q2} options={options} path="/dashboard/home" />, translations);
 
         expect(screen.queryByRole('link', { name: 'Clear filters' })).toBeNull();
     });
 
-    it('offers Clear filters, to the bare page, when a filter is set', () => {
-        renderUi(<FilterBar filters={{ ...none, owner: 'private' }} options={options} path="/dashboard/home" />, translations);
+    it('offers Clear filters, to the bare page, when the URL holds a filter', () => {
+        renderUi(<FilterBar filters={{ ...q2, owner: 'private' }} options={options} path="/dashboard/home" clearable />, translations);
 
         expect(screen.getByRole('link', { name: 'Clear filters' }).getAttribute('href')).toBe('/dashboard/home');
     });

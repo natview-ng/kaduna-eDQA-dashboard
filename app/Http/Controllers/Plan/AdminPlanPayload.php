@@ -9,7 +9,6 @@ use App\Domain\Reporting\Aggregators\ImplementationPlanAggregator;
 use App\Domain\Reporting\DTOs\PlanRow;
 use App\Domain\Reporting\DTOs\PlanSummary;
 use App\Domain\Reporting\DTOs\ReportFilter;
-use App\Domain\Reporting\Enums\ReportAudience;
 use App\Domain\Round\Models\Round;
 use App\Http\Resources\Public\ScoreValueResource;
 
@@ -29,7 +28,7 @@ final class AdminPlanPayload
     /** @return array<string, mixed> */
     public function build(Round $round): array
     {
-        $plan = $this->plan->plan(new ReportFilter(year: $round->year, quarter: $round->quarter, audience: ReportAudience::Admin));
+        $plan = $this->plan->plan(ReportFilter::forRound($round));
         $stored = $this->stored->forRound($round->id);
 
         return [

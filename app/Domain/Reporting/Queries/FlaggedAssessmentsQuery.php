@@ -28,7 +28,7 @@ final class FlaggedAssessmentsQuery
         $codes = $rule !== null && in_array($rule, $softCodes, true) ? [$rule] : $softCodes;
 
         $query = Assessment::query()
-            ->with(['facility:id,code,name,lga_id', 'facility.lga:id,code,name', 'round:id,year,quarter'])
+            ->with(['facility:id,code,name,lga_id', 'facility.lga:id,code,name', 'round:id,year,quarter,month'])
             ->whereIn('status', ['accepted', 'flagged'])
             ->where(function ($q) use ($codes): void {
                 foreach ($codes as $code) {

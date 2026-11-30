@@ -36,5 +36,5 @@ export function useTableLabels(): AdminTableProps['labels'] {
 export function useRoundLabel(): (round: RoundRef | null) => string {
     const t = useTranslate();
 
-    return (round) => (round === null ? t('admin.issues.table.no_round') : t('admin.issues.filters.round_option', { quarter: round.quarter, year: round.year }));
+    return (round) => (round === null ? t('admin.issues.table.no_round') : round.label);
 }

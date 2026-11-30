@@ -144,3 +144,23 @@ it('shows the stored owner role and status on the public plan, for closed rounds
     $body = (string) $first->getContent().(string) $partial->getContent();
     expect($body)->not->toContain('MARKER-CONTACT')->not->toContain('MARKER-NOTES')->not->toContain('State HMIS team');
 });
+
+it('gives a monthly round its own plan, from its own figures, apart from its quarter (D-102)', function (): void {
+    // May 2026: F1 (Alpha) scores 50 everywhere, so Alpha is below the threshold; Bravo has no visit.
+    $may = Rows::round(['year' => 2026, 'quarter' => 2, 'cadence' => 'monthly', 'month' => 5, 'window_start' => '2026-05-01', 'window_end' => '2026-05-31']);
+    $id = Rows::assessment(['round_id' => $may, 'facility_id' => $this->f->facilities['F1'], 'started_at' => '2026-05-12 09:00:00+01', 'ended_at' => '2026-05-12 10:00:00+01']);
+    DB::table('assessment_scores')->insert(collect(['availability', 'consistency', 'validity'])->map(fn (string $dimension): array => [
+        'assessment_id' => $id, 'dimension' => $dimension, 'month_slot' => 2, 'score' => 50, 'rule_version_id' => $this->f->v2, 'computed_at' => now(),
+    ])->all());
+
+    $props = adminPlan($this, $may);
+    expect($props['round']['label'])->toBe('May 2026')
+        ->and(array_column(array_column($props['plan']['rows'], 'lga'), 'name'))->toBe(['Alpha']);
+
+    $this->actingAs($this->admin)->postJson("/admin/api/plan/{$may}/generate")->assertOk()->assertJsonPath('data.created', 1);
+    $this->actingAs($this->admin)->postJson("/admin/api/plan/{$this->f->q2}/generate")->assertOk()->assertJsonPath('data.created', 2);
+
+    expect(PlanAction::query()->where('round_id', $may)->count())->toBe(1)
+        ->and(PlanAction::query()->where('round_id', $this->f->q2)->count())->toBe(2)
+        ->and(array_column(adminPlan($this)['rounds'], 'label'))->toBe(['Q2 2026', 'May 2026', 'Q1 2026']);
+});

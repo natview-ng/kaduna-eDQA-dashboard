@@ -65,7 +65,7 @@ export default function DeletedAtSourceTable({ records, onKeep, onWithdraw, onRe
                             )}
                         </td>
                         <td className="px-3 py-2">{row.lga}</td>
-                        <td className="px-3 py-2 whitespace-nowrap">{t('admin.issues.filters.round_option', { quarter: row.round.quarter, year: row.round.year })}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">{row.round.label}</td>
                         <td className="px-3 py-2 whitespace-nowrap">{when(row.deleted_at)}</td>
                         <td className="px-3 py-2">
                             <span className={withdrawn ? 'font-medium text-bad' : ''}>{t(`admin.issues.deleted.statuses.${row.assessment.status}`)}</span>

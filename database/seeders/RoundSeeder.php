@@ -49,6 +49,15 @@ final class RoundSeeder extends Seeder
             ];
         }
 
-        DB::table('rounds')->upsert($rows, ['year', 'quarter'], ['window_start', 'window_end', 'status', 'closed_at', 'rule_version_id', 'updated_at']);
+        // Keyed on the quarterly round: (year, quarter) is unique among quarterly rounds only (D-102),
+        // a partial index an upsert's ON CONFLICT cannot name.
+        foreach ($rows as $row) {
+            $key = ['cadence' => 'quarterly', 'year' => $row['year'], 'quarter' => $row['quarter']];
+            if (DB::table('rounds')->where($key)->exists()) {
+                DB::table('rounds')->where($key)->update(array_intersect_key($row, array_flip(['window_start', 'window_end', 'status', 'closed_at', 'rule_version_id', 'updated_at'])));
+            } else {
+                DB::table('rounds')->insert($row);
+            }
+        }
     }
 }
