@@ -130,6 +130,8 @@ generates the app key, starts the stack and runs the migrations.
 make fresh                                   # drop, migrate and seed: 23 LGAs, wards, facilities, a round
 docker compose -f compose.dev.yml exec app php artisan edqa:admin:create            # asks for name, email, password
 docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --invite   # emails a set-your-password link instead
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --link     # shows that link here (no mail needed)
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:link someone@example.org   # a fresh link for an existing account
 ```
 
 The command asks questions, so it needs a real terminal: `make artisan` runs without one and fails

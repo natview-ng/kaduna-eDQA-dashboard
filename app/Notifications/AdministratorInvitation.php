@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Support\Auth\PasswordLink;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -28,14 +29,12 @@ final class AdministratorInvitation extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $email = $notifiable->routeNotificationFor('mail');
-        $broker = (string) config('fortify.passwords');
-        $minutes = (int) config("auth.passwords.{$broker}.expire");
 
         return (new MailMessage)
             ->subject(__('auth.invitation.subject'))
             ->line(__('auth.invitation.intro'))
             ->action(__('auth.invitation.action'), route('password.reset', ['token' => $this->token, 'email' => $email]))
-            ->line(__('auth.invitation.expiry', ['minutes' => $minutes]))
+            ->line(__('auth.invitation.expiry', ['minutes' => PasswordLink::expiryMinutes()]))
             ->line(__('auth.invitation.policy'))
             ->line(__('auth.invitation.not_expected'));
     }
