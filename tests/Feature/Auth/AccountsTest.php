@@ -3,9 +3,13 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Notifications\AdministratorInvitation;
 use App\Support\Config\EnvFlag;
+use Illuminate\Contracts\Notifications\Dispatcher as NotificationDispatcher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Spatie\Activitylog\Models\Activity;
 
 // ---- edqa:admin:create (SECURITY.md §2: accounts by artisan command only)
@@ -53,6 +57,89 @@ it('warns when more than three administrators are active', function (): void {
         ->expectsQuestion('Confirm password', 'Correct-Horse-12')
         ->expectsOutputToContain('4 active administrators')
         ->assertSuccessful();
+});
+
+// ---- edqa:admin:create --invite: the person sets their own password from an emailed link
+
+it('invites an administrator by email without anyone typing their password', function (): void {
+    Notification::fake();
+
+    $this->artisan('edqa:admin:create', ['--invite' => true])
+        ->expectsQuestion('Name', 'Amina Bello')
+        ->expectsQuestion('Email', 'amina@example.test')
+        ->expectsOutputToContain('amina@example.test')
+        ->assertSuccessful();
+
+    $user = User::query()->where('email', 'amina@example.test')->sole();
+    expect($user->is_active)->toBeTrue()
+        ->and($user->email_verified_at)->not->toBeNull();
+
+    $token = null;
+    Notification::assertSentTo($user, AdministratorInvitation::class, function (AdministratorInvitation $n) use ($user, &$token): bool {
+        $token = $n->token;
+        $mail = $n->toMail($user);
+
+        return str_contains((string) $mail->actionUrl, '/reset-password/')
+            && str_contains((string) $mail->actionUrl, urlencode('amina@example.test'));
+    });
+    expect(Password::broker()->tokenExists($user, (string) $token))->toBeTrue();
+
+    $entry = Activity::query()->forSubject($user)->where('event', 'created')->sole();
+    expect($entry->properties['source'])->toBe('console');
+});
+
+it('lets the invited administrator set a password from the link and sign in with it', function (): void {
+    Notification::fake();
+
+    $this->artisan('edqa:admin:create', ['--invite' => true])
+        ->expectsQuestion('Name', 'Amina Bello')
+        ->expectsQuestion('Email', 'amina@example.test')
+        ->assertSuccessful();
+
+    $user = User::query()->where('email', 'amina@example.test')->sole();
+    $token = null;
+    Notification::assertSentTo($user, AdministratorInvitation::class, function (AdministratorInvitation $n) use (&$token): bool {
+        $token = $n->token;
+
+        return true;
+    });
+
+    $this->post(route('password.update'), [
+        'token' => $token,
+        'email' => 'amina@example.test',
+        'password' => 'Correct-Horse-12',
+        'password_confirmation' => 'Correct-Horse-12',
+    ])->assertSessionHasNoErrors();
+
+    expect(Hash::check('Correct-Horse-12', $user->refresh()->password))->toBeTrue();
+});
+
+it('sends no invitation for a duplicate email', function (): void {
+    Notification::fake();
+    User::factory()->create(['email' => 'taken@example.test']);
+
+    $this->artisan('edqa:admin:create', ['--invite' => true])
+        ->expectsQuestion('Name', 'X')
+        ->expectsQuestion('Email', 'taken@example.test')
+        ->assertFailed();
+
+    Notification::assertNothingSent();
+    expect(User::query()->where('email', 'taken@example.test')->count())->toBe(1);
+});
+
+it('creates no account when the invitation email cannot be sent', function (): void {
+    $this->mock(NotificationDispatcher::class, function ($mock): void {
+        $mock->shouldReceive('send')->andThrow(new RuntimeException('mail server unreachable'));
+    });
+
+    $this->artisan('edqa:admin:create', ['--invite' => true])
+        ->expectsQuestion('Name', 'Amina Bello')
+        ->expectsQuestion('Email', 'amina@example.test')
+        ->expectsOutputToContain('mail server unreachable')
+        ->assertFailed();
+
+    expect(User::query()->where('email', 'amina@example.test')->exists())->toBeFalse()
+        ->and(DB::table('password_reset_tokens')->count())->toBe(0);
 });
 
 // ---- edqa:admin:disable

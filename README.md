@@ -128,8 +128,12 @@ generates the app key, starts the stack and runs the migrations.
 
 ```bash
 make fresh                                   # drop, migrate and seed: 23 LGAs, wards, facilities, a round
-make artisan c="edqa:admin:create"           # create an administrator (asks for name, email, password)
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:create            # asks for name, email, password
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --invite   # emails a set-your-password link instead
 ```
+
+The command asks questions, so it needs a real terminal: `make artisan` runs without one and fails
+here. Locally, invitation emails land in Mailpit at http://localhost:8025.
 
 Then sign in at http://localhost:8080/login. The public dashboard is at http://localhost:8080/.
 
@@ -236,3 +240,4 @@ docker/            Entrypoint, PHP, Caddy and Postgres config, source mocks
 ```bash
 testermangang247@gmail.com
 ```
+
