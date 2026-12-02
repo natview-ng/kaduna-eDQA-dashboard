@@ -61,9 +61,10 @@ return [
         'sync_facilities' => 'Facilities from :file: :added added, :changed changed, :deactivated synthetic deactivated, :wards ward(s) created.',
         'sync_facilities_same' => 'Facilities from :file: up to date (:count).',
         'sync_synthetic' => 'Facilities from :file: skipped. The synthetic demo list is loaded in :env; run with --force to replace it.',
-        'sync_refs' => 'Kobo facility references from :file: :count loaded.',
-        'sync_refs_same' => 'Kobo facility references from :file: up to date (:count).',
-        'sync_refs_off' => 'Kobo facility references: skipped (--refs=none).',
+        'sync_refs' => 'Facility references for :source from :file: :count loaded.',
+        'sync_refs_same' => 'Facility references for :source from :file: up to date (:count).',
+        'sync_refs_off' => 'Facility references: skipped.',
+        'sync_refs_none' => 'Facility references for :source: no :file, left as they are.',
         'sync_failed' => 'Reference sync stopped: nothing more was changed. Fix the file and deploy again.',
     ],
 

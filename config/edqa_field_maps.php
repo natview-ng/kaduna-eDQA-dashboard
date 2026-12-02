@@ -102,6 +102,20 @@ return [
             ],
             'renames' => [],
         ],
+
+        // The client's ODK Central form (D-103): EDQA_Tool_Updated5.xlsx, form_id
+        // eDQA_Checklist_updated_tool_final, version 2026010101, read from the file on 2026-12-02.
+        // Every identity, period, assessor, GPS, visit-mode and out-of-scope path is the Kobo form's
+        // (checked one by one), so it extends that map. Its own item rules (the L&D counts moved,
+        // daily attendance in every month). Its counts are decimals: ".99" means "the data cannot be
+        // verified or the source document is not available", which fails the validity item
+        // (owner's choice; the form's own formula would pass three .99s). Its facility choices are
+        // official IDs, resolved through database/data/odk_facility_refs.csv.
+        'odk-2026010101' => [
+            'extends' => 'kobo-2024010101',
+            'item_rules' => 'odk-2026010101',
+            'unverifiable_values' => [0.99],
+        ],
     ],
 
     'sources' => [
@@ -109,6 +123,10 @@ return [
         'odk' => [
             '2026.1' => 'xls-2026.1', // CONTRACT-ASSUMED: replace when the real form is audited.
             '2025.2' => 'xls-2025.2', // CONTRACT-ASSUMED: replace when the real form is audited.
+            // The client's ODK Central form (D-103), eDQA_Checklist_updated_tool_final. Any other
+            // version Central reports quarantines under UNKNOWN_FORM_VERSION until it is checked
+            // against its own XLSForm and listed here.
+            '2026010101' => 'odk-2026010101',
         ],
         // __version__ (the Kobo deployment's uid) => map. FICTIONAL uids for the same XLSForms
         // deployed on Kobo, until the real deployed versions are listed (§5.5): any other uid

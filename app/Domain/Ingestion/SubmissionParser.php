@@ -41,7 +41,8 @@ use Carbon\CarbonImmutable;
  * - 'count3' (consistency, D-67): an answer k of 0–3 is k passes of 3 checks; unanswered is N/A;
  *   anything else is invalid;
  * - 'match' (validity, D-68): every number entered and equal passes, any missing or different
- *   fails, none entered is N/A, a non-number is invalid;
+ *   fails, none entered is N/A, a non-number is invalid; a number the map calls unverifiable (the
+ *   ODK form's .99, D-103) fails;
  * - a community visit or DDU at LGA level is out of scope (D-74).
  */
 final class SubmissionParser
@@ -147,6 +148,7 @@ final class SubmissionParser
         }
 
         $choices = $this->rules->config()->choiceMap ?? [];
+        $unverifiable = $map->unverifiableValues();
         $items = [];
         foreach ($rules as $rule) {
             if ($rule['mode'] !== $mode || ($mode === 'quarterly' && $rule['quarter'] !== $quarter)) {
@@ -157,7 +159,7 @@ final class SubmissionParser
             if ($dimension === null || $slot < 1 || $slot > 3) {
                 continue;
             }
-            array_push($items, ...self::ruleItems($rule, $data, $dimension, $slot, $choices));
+            array_push($items, ...self::ruleItems($rule, $data, $dimension, $slot, $choices, $unverifiable));
         }
 
         return [$items, $slots, $quarter, $calendarMonth];
@@ -169,9 +171,10 @@ final class SubmissionParser
      * @param  array{dimension: string, mode: string, slot: ?int, quarter: ?int, kind: string, code: string, paths: list<string>, service: ?string}  $rule
      * @param  array<array-key, mixed>  $data
      * @param  array<string, string>  $choices
+     * @param  list<float>  $unverifiable  counts that mean "cannot be verified" (D-103): the item fails
      * @return list<ItemResponseData>
      */
-    private static function ruleItems(array $rule, array $data, Dimension $dimension, int $slot, array $choices): array
+    private static function ruleItems(array $rule, array $data, Dimension $dimension, int $slot, array $choices, array $unverifiable = []): array
     {
         $code = $rule['code'];
         $item = fn (string $value): ItemResponseData => new ItemResponseData($dimension, $slot, $code, $value, $value === 'pass' || $value === 'fail');
@@ -212,6 +215,13 @@ final class SubmissionParser
                     }
                 }
                 $numbers = array_map(fn (mixed $v): float => (float) $v, $entered);
+                foreach ($numbers as $n) {
+                    foreach ($unverifiable as $code) {
+                        if (abs($n - $code) < 1e-9) {
+                            return [$item('fail')]; // the data cannot be verified (D-103)
+                        }
+                    }
+                }
                 $allEqual = count(array_unique(array_map(fn (float $n): string => (string) $n, $numbers))) === 1;
 
                 return [$item(count($entered) === count($values) && $allEqual ? 'pass' : 'fail')];

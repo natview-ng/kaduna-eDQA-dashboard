@@ -119,7 +119,7 @@ it('answers ping, the versions and the attachments like Central', function (): v
     $download = $source->downloadAttachment($withPhoto['meta']['instanceID'], $refs[0]->name, $sink);
 
     expect([$ping->account, $ping->project, $ping->currentVersion])->toBe(['eDQA portal (mock)', 'Kaduna DQA (mock)', '2026.1'])
-        ->and($versions)->toBe(['2026.1', '2025.2'])
+        ->and($versions)->toBe(['2026.1', '2025.2', '2026010101'])
         ->and($refs[0]->name)->toBe($withPhoto['register_photo'])
         ->and($download->mime)->toBe('image/jpeg')
         ->and(substr((string) file_get_contents($sink), 0, 2))->toBe("\xFF\xD8"); // a JPEG
