@@ -154,7 +154,8 @@ final class BrokenSubmissions
         $round = Round::factory()->create();
         $start = CarbonImmutable::parse($round->window_end->toDateString().' 09:00', (string) config('app.timezone'))->addDays(30);
 
-        return ParsedSubmissionBuilder::new()->inRound($round)->withStartedAt($start)->withEndedAt($start->addMinutes(45))->build();
+        // A form that does not say its period (D-105), dated where no window reaches.
+        return ParsedSubmissionBuilder::new()->inRound($round)->withRoundRef(null, null)->withStartedAt($start)->withEndedAt($start->addMinutes(45))->build();
     }
 
     private static function declaredOtherRound(): ParsedSubmission

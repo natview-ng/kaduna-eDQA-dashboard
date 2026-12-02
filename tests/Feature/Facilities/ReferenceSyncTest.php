@@ -65,9 +65,9 @@ it('loads the shipped facility list and each source\'s form references into an e
         ->and(DB::table('facility_source_refs')->where('source_id', Rows::sourceId('odk'))->count())->toBe(1070)
         ->and(DB::table('facility_source_refs')->where('source_id', Rows::sourceId('kobo'))->count())->toBe(1070)
         ->and(DB::table('scoring_rule_versions')->count())->toBeGreaterThan(0)
-        // The same facility, by the official name, from the Kobo slug and the ODK official-ID choice.
-        ->and(resolvedName('kobo', 'ikara_ikara_197'))->toBe('Ikara Primary Health Centre (Malam Sambo)')
-        ->and(resolvedName('odk', '1086_ikara_primary_health_centre_malam_sambo'))->toBe('Ikara Primary Health Centre (Malam Sambo)')
+        // The same facility, under its master-list name, from the Kobo slug and the ODK official-ID choice.
+        ->and(resolvedName('kobo', 'ikara_ikara_197'))->toBe('Ikara Primary Health Care Center')
+        ->and(resolvedName('odk', '1086_ikara_primary_health_centre_malam_sambo'))->toBe('Ikara Primary Health Care Center')
         // One of the 20 the official list could not match: the ODK form keeps its old slug.
         ->and(resolvedName('odk', 'chikun_kunai_58'))->toBe('Rimi Primary Health Care Clinic')
         ->and(resolvedName('odk', 'ikara_ikara_197'))->toBeNull();

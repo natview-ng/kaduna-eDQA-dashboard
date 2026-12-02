@@ -45,7 +45,7 @@ const CASES = [
     ['broken', 'typed-score-347-66', { typed: { avail_m1_score: 347.66 } }, 'quarantined', ['SCORE_RANGE']],
     ['broken', 'ends-before-start', { end: '08:30' }, 'quarantined', ['END_BEFORE_START']],
     ['broken', 'visit-in-closed-round', { date: '2026-01-14', roundQuarter: 1 }, 'quarantined', ['ROUND_WINDOW']],
-    ['broken', 'visit-outside-every-round', { date: '2026-07-30' }, 'quarantined', ['ROUND_WINDOW']],
+    ['broken', 'visit-outside-every-round', { date: '2026-07-30', roundQuarter: null }, 'quarantined', ['ROUND_WINDOW']],
     ['broken', 'form-names-another-round', { roundQuarter: 3 }, 'quarantined', ['ROUND_WINDOW']],
     ['broken', 'second-visit-in-round', { facility: 'FX-0002' }, 'quarantined', ['DUPLICATE_ASSESSMENT']],
     ['broken', 'live-report-row', { lga: null, ward: 'Quarterly', facility: '2019.00', typed: { avail_m1_score: 347.66 } }, 'quarantined',
@@ -202,8 +202,8 @@ function kobo(c, id) {
         if (value !== null) row[`${prefix}/${field}`] = String(value);
     }
     row[c.version === '2025.2' ? 'assessor' : 'assessor_name'] = c.assessor;
-    row.round_year = String(c.roundYear);
-    row.round_quarter = String(c.roundQuarter);
+    if (c.roundYear !== null) row.round_year = String(c.roundYear);
+    if (c.roundQuarter !== null) row.round_quarter = String(c.roundQuarter);
     row.gps = '10.4806 7.4302 612.3';
     if (!c.onlyTyped) {
         for (const [rawName, , dim, , , value] of questions(c)) {

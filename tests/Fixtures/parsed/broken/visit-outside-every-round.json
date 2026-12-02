@@ -14,7 +14,7 @@
     "ward_ref": "CHK-KUJ",
     "facility_ref": "FX-0001",
     "round_year": 2026,
-    "round_quarter": 2,
+    "round_quarter": null,
     "assessor_name": "Hauwa Ibrahim",
     "device_id": "collect:hauwa01",
     "gps": {

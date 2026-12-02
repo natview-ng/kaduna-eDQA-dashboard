@@ -8,8 +8,6 @@ import { useApiAction } from '@/lib/useApiAction';
 import type { RoundRow } from '@/types/admin';
 
 export type CreateRoundFormProps = {
-    /** The late-visit grace (edqa.rounds.window_grace_days), for the hint. */
-    graceDays: number;
     /** The first year and quarter offered: the quarter after the newest quarterly round, or the current one. */
     initial: { year: number; quarter: number };
     /** The first year and month offered for a monthly round (D-102): the month after the newest one, or the current one. */
@@ -33,10 +31,10 @@ const periodDates = (cadence: Cadence, year: string, quarter: string, month: str
  * "Create a round": quarterly or monthly (D-102: independent exercises, each with its own rounds),
  * the year and the quarter or month, and a window that starts as that period's own dates and
  * follows it until the administrator edits it. The server checks the window; its refusals (the
- * round exists, the window overlaps another round of the same kind or passes the late-visit grace)
+ * round exists, the window starts outside its period)
  * come back as field errors, summarised at the top and repeated beside each field.
  */
-export default function CreateRoundForm({ graceDays, initial, initialMonth, onCreated }: CreateRoundFormProps) {
+export default function CreateRoundForm({ initial, initialMonth, onCreated }: CreateRoundFormProps) {
     const t = useTranslate();
     const monthNames = useTranslationList('common.months');
     const action = useApiAction<{ data: { label: string }; warnings: { code: string; message: string }[] }>();
@@ -80,7 +78,7 @@ export default function CreateRoundForm({ graceDays, initial, initialMonth, onCr
         const periodError = quarterError ?? monthError;
         const fields: Partial<Record<Field, string>> = { ...rest, ...(periodError === undefined ? {} : { period: periodError }) };
         if (result.code !== null) {
-            const field = windowErrorField(result.code, dates.start, periodDates(cadence, year, quarter, month));
+            const field = windowErrorField(result.code);
             setErrors({ ...fields, [field]: result.message });
         } else {
             setErrors(fields);
@@ -208,7 +206,7 @@ export default function CreateRoundForm({ graceDays, initial, initialMonth, onCr
                     </button>
                 </div>
                 <p id="create-round-hint" className="mt-3 text-xs text-ink-2">
-                    {t(monthly ? 'admin.rounds.create.grace_hint_monthly' : 'admin.rounds.create.grace_hint', { days: graceDays })}
+                    {t(monthly ? 'admin.rounds.create.grace_hint_monthly' : 'admin.rounds.create.grace_hint')}
                 </p>
                 {action.error !== null && Object.keys(errors).length === 0 && (
                     <p role="alert" className="notice notice-bad mt-3 text-bad">

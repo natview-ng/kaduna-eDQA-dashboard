@@ -12,11 +12,8 @@ return [
     'errors' => [
         'round_exists' => ':round already exists.',
         'window_order' => 'The window must end on or after the day it starts.',
-        'window_outside_extended' => 'The window for :round must start between :start and :end, and end by :latest (a one-off extension for the late visits of this round).',
-        'window_outside_quarter' => 'The window for :round must start between :start and :end, and end by :latest (:grace days after the quarter, for late visits).',
-        'window_outside_month' => 'The window for :round must start between :start and :end, and end by :latest (:grace days after the month, for late visits).',
-        'window_overlap' => 'The window overlaps :round. Windows of two rounds may not share a day.',
-        'assessments_outside_window' => ':count accepted visit(s) would fall outside the new window. Move them or keep a window that includes them.',
+        'window_outside_quarter' => 'The window for :round must start between :start and :end, inside the quarter. It may end any time after.',
+        'window_outside_month' => 'The window for :round must start between :start and :end, inside the month. It may end any time after.',
         'round_closed' => 'The round is closed. Reopen it, with a reason, to change it.',
         'already_closed' => 'The round is already closed.',
         'not_closed' => 'Only a closed round can be reopened.',

@@ -119,15 +119,18 @@ it('finds the round whose window holds the visit, open or closed', function (): 
     $open = Round::factory()->create(['year' => 2026, 'quarter' => 2]);
     $inClosed = ParsedSubmissionBuilder::new()->inRound($closed)->build();
     $inOpen = ParsedSubmissionBuilder::new()->inRound($open)->build();
-    $outside = ParsedSubmissionBuilder::new()->inRound($open)->withStartedAt(CarbonImmutable::parse('2026-08-01 09:00'))->build();
-    $unparsed = ParsedSubmissionBuilder::new()->inRound($open)->withStartedAt(null)->build();
+    $late = ParsedSubmissionBuilder::new()->inRound($open)->withStartedAt(CarbonImmutable::parse('2026-08-01 09:00'))->build();
+    $outside = ParsedSubmissionBuilder::new()->inRound($open)->withRoundRef(null, null)->withStartedAt(CarbonImmutable::parse('2026-08-01 09:00'))->build();
+    $unparsed = ParsedSubmissionBuilder::new()->inRound($open)->withRoundRef(null, null)->withStartedAt(null)->build();
 
-    $context = contextFor([$inClosed, $inOpen, $outside, $unparsed]);
+    $context = contextFor([$inClosed, $inOpen, $late, $outside, $unparsed]);
 
     expect($context->roundFor($inClosed)?->id)->toBe($closed->id)
         ->and($context->roundFor($inClosed)?->isOpen())->toBeFalse()
         ->and($context->roundFor($inOpen)?->status)->toBe(RoundStatus::Open)
         ->and($context->roundFor($inOpen)?->isOpen())->toBeTrue()
+        // D-105: the form names the round, so a late visit is in it; one that names no period is not.
+        ->and($context->roundFor($late)?->id)->toBe($open->id)
         ->and($context->roundFor($outside))->toBeNull()
         // No parsed start: the submission time (5 minutes after the visit) places it instead.
         ->and($context->roundFor($unparsed)?->id)->toBe($open->id)
@@ -137,10 +140,10 @@ it('finds the round whose window holds the visit, open or closed', function (): 
 
 it('lists every round whose window holds a day, and picks none when windows overlap', function (): void {
     $q2 = Round::factory()->create(['year' => 2026, 'quarter' => 2]);
-    // Overlapping windows are refused when rounds are created (§3); the context must not
-    // trust that and guess between them.
+    // Windows may share days (D-105): for a form that does not name its period, the context
+    // never guesses between them.
     $overlap = Round::factory()->create(['year' => 2026, 'quarter' => 3, 'window_start' => '2026-06-20', 'window_end' => '2026-09-30']);
-    $inBoth = ParsedSubmissionBuilder::new()->inRound($q2)->withStartedAt(CarbonImmutable::parse('2026-06-25 09:00'))->build();
+    $inBoth = ParsedSubmissionBuilder::new()->inRound($q2)->withRoundRef(null, null)->withStartedAt(CarbonImmutable::parse('2026-06-25 09:00'))->build();
 
     $context = contextFor([$inBoth]);
 
