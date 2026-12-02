@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\PrintsFacilityImportDiff;
 use App\Domain\Facility\Import\MasterListImport;
 use App\Domain\Facility\Models\Facility;
 use Illuminate\Console\Command;
@@ -21,6 +22,8 @@ use RuntimeException;
  */
 final class ImportFacilityMasterList extends Command
 {
+    use PrintsFacilityImportDiff;
+
     protected $signature = 'edqa:facilities:import-master-list
         {path : The signed-off reconciliation workbook (.xlsx, facility_reconcile.py\'s output)}
         {--dry-run : Print what would change; write nothing}
@@ -66,7 +69,7 @@ final class ImportFacilityMasterList extends Command
             return self::FAILURE;
         }
 
-        $this->print($diff, $read['skipped'], $file);
+        $this->printDiff($diff, $read['skipped'], $file);
         if ($diff['add'] === [] && $diff['change'] === [] && $diff['deactivate'] === [] && $diff['wards'] === []) {
             $this->info((string) __('facilities.import.nothing', ['file' => $file]));
 
@@ -85,28 +88,5 @@ final class ImportFacilityMasterList extends Command
         ]));
 
         return self::SUCCESS;
-    }
-
-    /** @param  array{add: list<array<string, mixed>>, change: list<array{facility: Facility, row: array<string, mixed>, changes: array<string, array{0: string, 1: string}>}>, unchanged: int, wards: list<array{lga_id: int, lga: string, name: string}>, deactivate: list<Facility>}  $diff */
-    private function print(array $diff, int $skipped, string $file): void
-    {
-        $this->line((string) __('facilities.import.diff_title', ['file' => $file]));
-        foreach ($diff['wards'] as $ward) {
-            $this->line('  '.__('facilities.import.new_ward', ['ward' => $ward['name'], 'lga' => $ward['lga']]));
-        }
-        foreach ($diff['add'] as $row) {
-            $this->line('  '.__('facilities.import.add', ['code' => (string) $row['code'], 'name' => (string) $row['name'], 'lga' => (string) $row['lga'], 'ward' => (string) $row['ward']]));
-        }
-        foreach ($diff['change'] as $change) {
-            $changes = implode('; ', array_map(fn (string $field, array $pair): string => "{$field}: \"{$pair[0]}\" → \"{$pair[1]}\"", array_keys($change['changes']), $change['changes']));
-            $this->line('  '.__('facilities.import.change', ['code' => $change['facility']->code, 'changes' => $changes]));
-        }
-        foreach ($diff['deactivate'] as $facility) {
-            $this->line('  '.__('facilities.import.deactivate', ['code' => $facility->code, 'name' => $facility->name]));
-        }
-        $this->line('  '.__('facilities.import.unchanged', ['count' => $diff['unchanged']]));
-        if ($skipped > 0) {
-            $this->line('  '.__('facilities.import.skipped', ['count' => $skipped]));
-        }
     }
 }

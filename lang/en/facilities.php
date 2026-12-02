@@ -47,6 +47,12 @@ return [
         'dry_run' => '--dry-run: nothing was written.',
         'done' => 'Imported: :added added, :changed changed, :deactivated deactivated, :wards ward(s) created. Every change is in the audit log with the reason ":reason".',
         'reason' => 'master list import :file',
+        // edqa:facilities:import-list: the plain list (LGA, ward, facility name; codes assigned).
+        'list_no_sheet' => 'The workbook has no sheet to read.',
+        'list_no_column' => 'The :sheet sheet has no :column column. The first row must name the LGA, Ward and facility columns.',
+        'listed_twice' => 'listed twice in :lga (also line :other)',
+        'list_bad_option' => 'The :option ":value" is not one of: :allowed.',
+        'list_reason' => 'facility list import :file',
     ],
 
 ];

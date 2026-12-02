@@ -174,6 +174,24 @@ clean-up (03:15) are off locally unless you start the scheduler:
 docker compose -f compose.dev.yml --profile scheduler up -d scheduler
 ```
 
+In staging and production the `scheduler` container always runs, so pulls are automatic: clean
+submissions are scored as they arrive, and only the ones with problems wait in Data issues.
+
+### The facility list
+
+The real list (1,070 primary, public facilities: LGA, ward, name) is
+`docs/List of All HFs PHCs and HCs.xlsx`. Codes (`KD-BGW-0001`, …) are assigned on import and
+kept on every later import. The Kobo form's facility choices map to those codes through
+`docs/kobo_facility_refs.csv` (the number in each Kobo slug is the list's "No.").
+
+```bash
+make artisan c='edqa:facilities:import-list "docs/List of All HFs PHCs and HCs.xlsx" --dry-run'
+make artisan c='edqa:facilities:import-list "docs/List of All HFs PHCs and HCs.xlsx"'   # --force outside local
+make artisan c="edqa:facilities:source-refs kobo docs/kobo_facility_refs.csv"
+```
+
+Import the list before the Kobo mapping: the mapping names facility codes.
+
 ### Everyday commands
 
 ```bash
