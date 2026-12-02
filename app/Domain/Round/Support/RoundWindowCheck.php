@@ -4,38 +4,27 @@ declare(strict_types=1);
 
 namespace App\Domain\Round\Support;
 
-use App\Domain\Round\Enums\RoundCadence;
 use App\Domain\Round\Exceptions\RoundActionRefused;
-use App\Domain\Round\Models\Round;
 use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
-use Illuminate\Support\Facades\DB;
 
 /**
- * The window rules for creating a round or moving its window (ARCHITECTURE.md §3):
+ * The window rules for creating a round or moving its window (ARCHITECTURE.md §3, D-105):
  *
  * - it ends on or after the day it starts;
- * - it starts inside its period (the quarter, or the month of a monthly round, D-102) and ends by
- *   the period's last day plus edqa.rounds.window_grace_days (late visits): ending after the
- *   period is allowed, with a warning;
- * - it shares no day with another window of the same cadence (ROUND_WINDOW would refuse to pick
- *   one). A monthly window may share days with a quarterly one: they are independent exercises,
- *   and a visit only ever binds to a round of its own cadence.
+ * - it starts inside its period (the quarter, or the month of a monthly round, D-102);
+ * - it may end any time after: a visit counts in the round of the period its form names, whatever
+ *   its date, so there is no late-visit limit. Ending after the period gives a warning.
  *
- * Call inside the action's transaction: it locks the rounds table against a concurrent create or
- * move, so two overlapping windows can never both pass.
+ * Windows may share days, of either cadence: they place only a visit whose form does not name its
+ * period, and ROUND_WINDOW quarantines such a visit when two windows hold its date.
  */
 final class RoundWindowCheck
 {
-    public function __construct(
-        #[Config('edqa.rounds.window_grace_days')] private readonly int $graceDays,
-    ) {}
-
     /**
      * @param  int|null  $month  1–12 for a monthly round, null for a quarterly one
      * @return list<array{code: string, message: string}> warnings
      */
-    public function check(int $year, int $quarter, CarbonImmutable $start, CarbonImmutable $end, ?int $ignoreRoundId = null, ?int $month = null): array
+    public function check(int $year, int $quarter, CarbonImmutable $start, CarbonImmutable $end, ?int $month = null): array
     {
         $start = $start->startOfDay();
         $end = $end->startOfDay();
@@ -46,24 +35,10 @@ final class RoundWindowCheck
         $label = RoundLabel::of($year, $quarter, $month);
         $periodStart = $month === null ? CarbonImmutable::create($year, ($quarter - 1) * 3 + 1, 1) : CarbonImmutable::create($year, $month, 1);
         $periodEnd = $periodStart->addMonths($month === null ? 3 : 1)->subDay();
-        $latest = $periodEnd->addDays($this->graceDays);
-        if ($start->lt($periodStart) || $start->gt($periodEnd) || $end->gt($latest)) {
+        if ($start->lt($periodStart) || $start->gt($periodEnd)) {
             throw $month === null
-                ? RoundActionRefused::windowOutsideQuarter($label, $periodStart->toDateString(), $periodEnd->toDateString(), $latest->toDateString(), $this->graceDays)
-                : RoundActionRefused::windowOutsideMonth($label, $periodStart->toDateString(), $periodEnd->toDateString(), $latest->toDateString(), $this->graceDays);
-        }
-
-        DB::statement('LOCK TABLE rounds IN SHARE ROW EXCLUSIVE MODE');
-        $cadence = $month === null ? RoundCadence::Quarterly : RoundCadence::Monthly;
-        $overlapping = Round::query()
-            ->where('cadence', $cadence->value)
-            ->when($ignoreRoundId !== null, fn ($q) => $q->whereKeyNot($ignoreRoundId))
-            ->whereDate('window_start', '<=', $end->toDateString())
-            ->whereDate('window_end', '>=', $start->toDateString())
-            ->orderBy('window_start')
-            ->first();
-        if ($overlapping !== null) {
-            throw RoundActionRefused::windowOverlap($overlapping->label());
+                ? RoundActionRefused::windowOutsideQuarter($label, $periodStart->toDateString(), $periodEnd->toDateString())
+                : RoundActionRefused::windowOutsideMonth($label, $periodStart->toDateString(), $periodEnd->toDateString());
         }
 
         if ($end->gt($periodEnd)) {

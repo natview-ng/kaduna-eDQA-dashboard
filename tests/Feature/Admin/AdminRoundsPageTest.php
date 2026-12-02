@@ -71,7 +71,6 @@ it('lists every round newest first: status, window, accepted per source, open is
         ->where('rounds.1.closed_by', 'Hauwa Bello')
         ->where('rounds.1.assessments.total', 0)
         ->where('rounds.1.issues', ['quarantine' => 0, 'deletions' => 0, 'cross_source' => 0])
-        ->has('graceDays')
         ->has('sources'));
 
     expect($q1->refresh()->closed_by)->toBe($this->admin->id);

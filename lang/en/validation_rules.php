@@ -88,13 +88,15 @@ return [
     ],
 
     'ROUND_WINDOW' => [
-        'name' => 'Outside the round window',
-        'why' => 'A visit must fall inside an open round\'s assessment window. Otherwise a visit from one quarter is counted in another.',
-        'detail' => "visit date :date is not inside any round's window",
-        'detail_monthly' => "visit date :date is not inside any monthly round's window",
-        'detail_closed' => 'visit date :date falls in :round, which is closed',
-        'detail_declared' => 'the form says :declared, but visit date :date falls in :round',
-        'detail_ambiguous' => "visit date :date falls inside more than one round's window (:rounds)",
+        'name' => 'No open round for the visit',
+        'why' => 'A visit counts in the round of the period its form names (the review year and quarter, or month), whatever the visit date. That round must exist and be open, so a visit is never counted in the wrong period.',
+        'detail_period' => 'the form says :period, and there is no round for :period',
+        'detail_period_monthly' => 'the form says :period, and there is no monthly round for :period',
+        'detail_period_closed' => 'the form says :round, which is closed',
+        'detail' => "the form does not say its period, and visit date :date is not inside any round's window",
+        'detail_monthly' => "the form does not say its period, and visit date :date is not inside any monthly round's window",
+        'detail_closed' => 'the form does not say its period, and visit date :date falls in :round, which is closed',
+        'detail_ambiguous' => "the form does not say its period, and visit date :date falls inside more than one round's window (:rounds)",
     ],
 
     'DUPLICATE_ASSESSMENT' => [

@@ -124,10 +124,10 @@ generates the app key, starts the stack and runs the migrations.
 | Mail (Mailpit) | http://localhost:8025 |
 | Vite dev server | http://localhost:5173 |
 
-### Demo data and an administrator
+### Reference data and an administrator
 
 ```bash
-make fresh                                   # drop, migrate and seed: 23 LGAs, wards, facilities, a round
+make fresh                                   # drop, migrate and seed: 23 LGAs, the 1,070 master-list facilities
 docker compose -f compose.dev.yml exec app php artisan edqa:admin:create            # asks for name, email, password
 docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --invite   # emails a set-your-password link instead
 docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --link     # shows that link here (no mail needed)
@@ -138,6 +138,11 @@ The command asks questions, so it needs a real terminal: `make artisan` runs wit
 here. Locally, invitation emails land in Mailpit at http://localhost:8025.
 
 Then sign in at http://localhost:8080/login. The public dashboard is at http://localhost:8080/.
+
+There is no demo data: no synthetic facilities, rounds or assessments are seeded anywhere. Create a
+round in Admin → Rounds, and the data comes from ODK Central and KoboToolbox. A database seeded
+before this change still holds the old demo data; remove it with
+`make artisan c="edqa:demo:purge --dry-run"`, then without `--dry-run`.
 
 ### Connecting ODK Central and KoboToolbox
 
@@ -311,6 +316,8 @@ docker compose exec app php artisan edqa:report:summary --round=2026Q3   # a rou
 docker compose exec app php artisan edqa:rescore --all-open --reason="…" # rescore open rounds after a rule change
 docker compose run --rm artisan edqa:reference:sync                       # reload LGAs, facilities, facility refs
                                                                           # (runs on every deploy anyway)
+docker compose run --rm artisan edqa:demo:purge --dry-run                 # any demo data left (synthetic facilities,
+docker compose run --rm artisan edqa:demo:purge                           # mock submissions)? remove it; real data stays
 ```
 
 **Health and troubleshooting:**

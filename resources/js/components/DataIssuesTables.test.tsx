@@ -20,8 +20,15 @@ const translations = {
                 all_rules: 'All rules', all_lgas: 'All LGAs', all_rounds: 'All rounds', all_sources: 'All sources',
                 states: { open: 'Open', resolved: 'Resolved', rejected: 'Rejected', superseded: 'Superseded' },
             },
-            bulk: { label: 'Bulk actions', selected: ':count selected', mixed: 'Pick records failing one rule.', reject: 'Reject selected', correct: 'Correct selected', field: 'Field', value: 'New value', clear: 'Clear selection' },
-            correct: { fields: { lga_ref: 'LGA', ward_ref: 'Ward', facility_ref: 'Facility', raw_start: 'Visit start', raw_end: 'Visit end', round_year: 'Round year', round_quarter: 'Round quarter' } },
+            bulk: {
+                label: 'Bulk actions', selected: ':count selected', mixed: 'Pick records failing the same rules.', reject: 'Reject selected', correct: 'Correct selected', clear: 'Clear selection',
+                correct_title: 'Correct the selected submissions', correct_intro: 'Set only what should change.', keep: 'Keep as sent', nothing: 'Choose at least one value to set.',
+            },
+            correct: {
+                fields: { lga_ref: 'LGA', ward_ref: 'Ward', facility_ref: 'Facility', raw_start: 'Visit start', raw_end: 'Visit end', round_year: 'Round year', round_quarter: 'Round quarter' },
+                facility_search: 'Search facilities in this LGA', facility_pick: 'Facility (active facilities only)', facility_none: 'No active facility matches.',
+                facility_count: ':count facilities in this LGA', facility_lga_first: 'Choose an LGA to list its facilities.', facility_ward_none: 'No ward',
+            },
             table: {
                 caption: 'Quarantined records', soft_caption: 'Flagged assessments', none: 'Nothing here.', select: 'Select :instance', select_header: 'Select for a bulk action', copy: 'Copy :instance', copy_short: 'Copy',
                 no_round: 'No round', facility_unknown: 'Unknown facility', showing: ':from–:to of :total', showing_none: 'None', pages: 'Pages',
@@ -172,25 +179,26 @@ describe('IssueFilters', () => {
 });
 
 describe('IssueBulkBar', () => {
-    it('reports a bulk reject or correction when every selected record fails one rule', async () => {
+    const lgas = [{ code: 'CHK', name: 'Chikun' }];
+
+    it('reports a bulk reject or correction when every selected record fails the same rules', async () => {
         const user = userEvent.setup();
         const onReject = vi.fn();
         const onCorrect = vi.fn();
-        renderUi(<IssueBulkBar count={2} allowed onReject={onReject} onCorrect={onCorrect} onClear={vi.fn()} />, translations);
+        renderUi(<IssueBulkBar count={2} allowed lgas={lgas} onReject={onReject} onCorrect={onCorrect} onClear={vi.fn()} />, translations);
 
         await user.click(screen.getByRole('button', { name: 'Reject selected' }));
         expect(onReject).toHaveBeenCalled();
-        await user.selectOptions(screen.getByRole('combobox', { name: 'Field' }), 'round_year');
-        await user.type(screen.getByRole('textbox', { name: 'New value' }), '2025');
+        await user.type(screen.getByRole('textbox', { name: 'Round year' }), '2025');
         await user.click(screen.getByRole('button', { name: 'Correct selected' }));
-        expect(onCorrect).toHaveBeenCalledWith('round_year', { round_year: 2025 });
+        expect(onCorrect).toHaveBeenCalledWith({ round_year: 2025 });
     });
 
     it('says why bulk is off when the selection mixes rules', () => {
-        renderUi(<IssueBulkBar count={2} allowed={false} onReject={vi.fn()} onCorrect={vi.fn()} onClear={vi.fn()} />, translations);
+        renderUi(<IssueBulkBar count={2} allowed={false} lgas={lgas} onReject={vi.fn()} onCorrect={vi.fn()} onClear={vi.fn()} />, translations);
 
         const reject = screen.getByRole('button', { name: 'Reject selected' });
         expect((reject as HTMLButtonElement).disabled).toBe(true);
-        expect(document.getElementById(reject.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Pick records failing one rule.');
+        expect(document.getElementById(reject.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Pick records failing the same rules.');
     });
 });

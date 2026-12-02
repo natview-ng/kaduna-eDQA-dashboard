@@ -1,5 +1,5 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
-import { getJson } from '@/lib/api';
+import { useId, useState, type FormEvent } from 'react';
+import FacilityPicker from '@/components/FacilityPicker';
 import { useTranslate } from '@/lib/i18n';
 import type { CorrectableField, DataIssueRow } from '@/types/admin';
 
@@ -11,14 +11,12 @@ export type CorrectIssueFormProps = {
     onCancel: () => void;
 };
 
-type FacilityOption = { code: string; name: string; ward: string | null };
-
 /**
  * Correct & reprocess (ARCHITECTURE.md §6, D-57): ONLY the fields CorrectAndReprocess allows,
- * each showing what was sent. The LGA is one of the 23; the facility is searched among the
- * chosen LGA's active facilities (a search box and a native list, so it works with the
- * keyboard and a screen reader without a custom combobox). Only changed fields are sent; the
- * server checks every one again.
+ * each showing what was sent. The LGA is one of the 23; the facility is picked from the chosen
+ * LGA's active facilities, all listed ward by ward (FacilityPicker), and picking one fills in its
+ * ward. Changing the LGA puts the facility back to what was sent. Only changed fields are sent;
+ * the server checks every one again.
  */
 export default function CorrectIssueForm({ row, lgas, onReview, onCancel }: CorrectIssueFormProps) {
     const t = useTranslate();
@@ -37,29 +35,11 @@ export default function CorrectIssueForm({ row, lgas, onReview, onCancel }: Corr
         round_quarter: asText(current.round_quarter),
     };
     const [values, setValues] = useState(initial);
-    const [search, setSearch] = useState('');
-    const [options, setOptions] = useState<FacilityOption[]>([]);
     const [nothing, setNothing] = useState(false);
-    const set = (field: CorrectableField, value: string) => {
+    const set = (field: CorrectableField, value: string, also: Partial<typeof initial> = {}) => {
         setNothing(false);
-        setValues((previous) => ({ ...previous, [field]: value }));
+        setValues((previous) => ({ ...previous, [field]: value, ...also }));
     };
-
-    // Active facilities of the chosen LGA matching the search, a moment after typing stops.
-    useEffect(() => {
-        const controller = new AbortController();
-        const timer = setTimeout(() => {
-            const query = new URLSearchParams({ ...(values.lga_ref === '' ? {} : { lga: values.lga_ref }), ...(search === '' ? {} : { q: search }) });
-            getJson<{ data: FacilityOption[] }>(`/admin/api/facility-options?${query.toString()}`, controller.signal)
-                .then((response) => setOptions(response.data))
-                .catch(() => undefined);
-        }, 250);
-
-        return () => {
-            clearTimeout(timer);
-            controller.abort();
-        };
-    }, [values.lga_ref, search]);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -99,7 +79,7 @@ export default function CorrectIssueForm({ row, lgas, onReview, onCancel }: Corr
                     <label htmlFor={`${id}-lga`} className="text-sm font-medium">
                         {label('lga_ref')}
                     </label>
-                    <select id={`${id}-lga`} aria-describedby={`${id}-lga_ref-sent`} className={input} value={values.lga_ref} onChange={(event) => set('lga_ref', event.target.value)}>
+                    <select id={`${id}-lga`} aria-describedby={`${id}-lga_ref-sent`} className={input} value={values.lga_ref} onChange={(event) => set('lga_ref', event.target.value, { facility_ref: initial.facility_ref })}>
                         <option value="">{t('admin.issues.correct.lga_none')}</option>
                         {lgas.map((lga) => (
                             <option key={lga.code} value={lga.code}>
@@ -118,24 +98,13 @@ export default function CorrectIssueForm({ row, lgas, onReview, onCancel }: Corr
                 </div>
                 <fieldset className="flex flex-col gap-1 rail:col-span-2">
                     <legend className="mb-1 text-sm font-medium">{label('facility_ref')}</legend>
-                    <label htmlFor={`${id}-facility-search`} className="text-xs">
-                        {t('admin.issues.correct.facility_search')}
-                    </label>
-                    <input id={`${id}-facility-search`} type="search" className={input} value={search} onChange={(event) => setSearch(event.target.value)} />
-                    <label htmlFor={`${id}-facility`} className="mt-1 text-xs">
-                        {t('admin.issues.correct.facility_pick')}
-                    </label>
-                    <select id={`${id}-facility`} aria-describedby={`${id}-facility_ref-sent`} className={input} value={values.facility_ref} onChange={(event) => set('facility_ref', event.target.value)}>
-                        <option value={initial.facility_ref}>{t('admin.issues.correct.facility_keep', { value: initial.facility_ref === '' ? t('admin.issues.correct.empty') : initial.facility_ref })}</option>
-                        {options
-                            .filter((option) => option.code !== initial.facility_ref)
-                            .map((option) => (
-                                <option key={option.code} value={option.code}>
-                                    {option.name} ({option.code}){option.ward === null ? '' : `, ${option.ward}`}
-                                </option>
-                            ))}
-                    </select>
-                    {options.length === 0 && <span className="text-xs text-ink-2">{t('admin.issues.correct.facility_none')}</span>}
+                    <FacilityPicker
+                        lga={values.lga_ref}
+                        value={values.facility_ref}
+                        keep={{ value: initial.facility_ref, label: t('admin.issues.correct.facility_keep', { value: initial.facility_ref === '' ? t('admin.issues.correct.empty') : initial.facility_ref }) }}
+                        describedBy={`${id}-facility_ref-sent`}
+                        onChange={(code, facility) => set('facility_ref', code, facility?.ward ? { ward_ref: facility.ward } : {})}
+                    />
                     {hint('facility_ref')}
                 </fieldset>
                 {(['raw_start', 'raw_end'] as const).map((name) => (

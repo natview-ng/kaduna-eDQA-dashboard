@@ -83,38 +83,23 @@ it('refuses a second round for the same quarter', function (): void {
         ->toThrow(RoundActionRefused::class, __('rounds.errors.round_exists', ['round' => 'Q2 2027']));
 });
 
-it('refuses a window outside its quarter, allowing late visits within the grace period with a warning', function (): void {
+it('starts a window inside its quarter; it may end any time after, with a warning (D-105: no late-visit limit)', function (): void {
     $create = fn (string $start, string $end) => app(CreateRound::class)->execute(2027, 2, day($start), day($end), $this->admin);
 
     expect(fn () => $create('2027-06-30', '2027-04-01'))->toThrow(RoundActionRefused::class, __('rounds.errors.window_order'));
     expect(fn () => $create('2027-03-31', '2027-06-30'))->toThrow(RoundActionRefused::class, 'Q2 2027');
     expect(fn () => $create('2027-07-01', '2027-07-31'))->toThrow(RoundActionRefused::class, 'Q2 2027');
-    expect(fn () => $create('2027-04-01', '2027-08-15'))->toThrow(RoundActionRefused::class, '45'); // 46 days late
 
-    $late = $create('2027-04-01', '2027-08-14'); // 45 days after 30 June: allowed, with a warning
-    expect($late->round->window_end->toDateString())->toBe('2027-08-14')
+    $late = $create('2027-04-01', '2027-12-20'); // months after the quarter: allowed, with a warning
+    expect($late->round->window_end->toDateString())->toBe('2027-12-20')
         ->and(array_column($late->warnings, 'code'))->toBe(['window_past_quarter_end'])
         ->and(auditEntry($late->round, 'created')['warnings'])->toBe(['window_past_quarter_end']);
-
-    config(['edqa.rounds.window_grace_days' => 0]);
-    expect(fn () => app(CreateRound::class)->execute(2028, 2, day('2028-04-01'), day('2028-07-01'), $this->admin))->toThrow(RoundActionRefused::class);
 });
 
-it('refuses a window that overlaps another round, touching days included', function (string $start, string $end): void {
-    Round::factory()->create(['year' => 2027, 'quarter' => 2, 'window_start' => '2027-04-01', 'window_end' => '2027-07-20']);
+it('lets windows of one cadence share days: a visit counts in the round its form names (D-105)', function (): void {
+    Round::factory()->create(['year' => 2027, 'quarter' => 2, 'window_start' => '2027-04-01', 'window_end' => '2027-09-20']);
 
-    expect(fn () => app(CreateRound::class)->execute(2027, 3, day($start), day($end), $this->admin))
-        ->toThrow(RoundActionRefused::class, __('rounds.errors.window_overlap', ['round' => 'Q2 2027']));
-    expect(Round::query()->where(['year' => 2027, 'quarter' => 3])->exists())->toBeFalse();
-})->with([
-    'starts inside' => ['2027-07-20', '2027-09-30'],
-    'covers it' => ['2027-07-01', '2027-09-30'],
-]);
-
-it('allows windows that meet without sharing a day', function (): void {
-    Round::factory()->create(['year' => 2027, 'quarter' => 2, 'window_start' => '2027-04-01', 'window_end' => '2027-07-20']);
-
-    expect(app(CreateRound::class)->execute(2027, 3, day('2027-07-21'), day('2027-09-30'), $this->admin)->round->id)->toBeInt();
+    expect(app(CreateRound::class)->execute(2027, 3, day('2027-07-01'), day('2027-09-30'), $this->admin)->round->id)->toBeInt();
 });
 
 // ---- monthly rounds (D-102): an independent exercise with its own rounds
@@ -148,28 +133,20 @@ it('refuses a second monthly round for the same month', function (): void {
         ->toThrow(RoundActionRefused::class, __('rounds.errors.round_exists', ['round' => 'May 2027']));
 });
 
-it('refuses a monthly window outside its month, allowing late visits within the grace period', function (): void {
+it('starts a monthly window inside its month; it may end any time after, with a warning', function (): void {
     $create = fn (string $start, string $end) => app(CreateRound::class)->executeMonthly(2027, 5, day($start), day($end), $this->admin);
 
     expect(fn () => $create('2027-04-30', '2027-05-31'))->toThrow(RoundActionRefused::class, 'May 2027');
     expect(fn () => $create('2027-06-01', '2027-06-10'))->toThrow(RoundActionRefused::class, 'May 2027');
 
-    $late = $create('2027-05-01', '2027-06-10');
+    $late = $create('2027-05-01', '2027-09-10');
     expect(array_column($late->warnings, 'code'))->toBe(['window_past_month_end']);
-});
-
-it('refuses monthly windows that overlap each other, but not a quarterly one', function (): void {
-    Round::factory()->create(['year' => 2027, 'quarter' => 2, 'window_start' => '2027-04-01', 'window_end' => '2027-06-30']);
-    app(CreateRound::class)->executeMonthly(2027, 5, day('2027-05-01'), day('2027-06-05'), $this->admin);
-
-    expect(fn () => app(CreateRound::class)->executeMonthly(2027, 6, day('2027-06-01'), day('2027-06-30'), $this->admin))
-        ->toThrow(RoundActionRefused::class, __('rounds.errors.window_overlap', ['round' => 'May 2027']));
-    expect(app(CreateRound::class)->executeMonthly(2027, 6, day('2027-06-06'), day('2027-06-30'), $this->admin)->round->month)->toBe(6);
+    expect(app(CreateRound::class)->executeMonthly(2027, 6, day('2027-06-01'), day('2027-06-30'), $this->admin)->round->month)->toBe(6); // shares days with May's
 });
 
 // ---- update window
 
-it('moves a window with the same checks, ignoring the round itself, audited old and new', function (): void {
+it('moves a window with the same checks, audited old and new', function (): void {
     $q2 = Round::factory()->create(['year' => 2027, 'quarter' => 2]);
     Round::factory()->create(['year' => 2027, 'quarter' => 3]);
 
@@ -182,19 +159,17 @@ it('moves a window with the same checks, ignoring the round itself, audited old 
         ->and($entry['causer_id'])->toBe($this->admin->id)
         ->and($entry['reason'])->toBe('Late visits from two LGAs.');
 
-    expect(fn () => app(UpdateRoundWindow::class)->execute($q2, day('2027-04-10'), day('2027-07-05'), $this->admin, 'Late visits from two LGAs.'))
-        ->toThrow(RoundActionRefused::class, __('rounds.errors.window_overlap', ['round' => 'Q3 2027']));
+    expect(app(UpdateRoundWindow::class)->execute($q2, day('2027-04-10'), day('2027-12-20'), $this->admin, 'Late visits from two LGAs.')->round->window_end->toDateString())->toBe('2027-12-20');
+    expect(fn () => app(UpdateRoundWindow::class)->execute($q2, day('2027-03-10'), day('2027-06-30'), $this->admin, 'Late visits from two LGAs.'))
+        ->toThrow(RoundActionRefused::class, 'Q2 2027');
 });
 
-it('refuses a window that would leave accepted visits outside it, but not withdrawn ones', function (): void {
+it('moves a window past accepted visits: they stay in the round their form names (D-105)', function (): void {
     $q2 = Round::factory()->create(['year' => 2027, 'quarter' => 2]);
     Rows::assessment(['round_id' => $q2->id, 'started_at' => '2027-04-05 09:00:00', 'ended_at' => '2027-04-05 10:00:00']);
-    Rows::assessment(['round_id' => $q2->id, 'status' => 'withdrawn', 'started_at' => '2027-06-29 09:00:00', 'ended_at' => '2027-06-29 10:00:00']);
 
-    expect(fn () => app(UpdateRoundWindow::class)->execute($q2, day('2027-04-06'), day('2027-06-30'), $this->admin, 'Late visits from two LGAs.'))
-        ->toThrow(RoundActionRefused::class, __('rounds.errors.assessments_outside_window', ['count' => 1]));
-    expect(app(UpdateRoundWindow::class)->execute($q2, day('2027-04-05'), day('2027-06-20'), $this->admin, 'Late visits from two LGAs.')->round->window_end->toDateString())
-        ->toBe('2027-06-20');
+    expect(app(UpdateRoundWindow::class)->execute($q2, day('2027-04-06'), day('2027-06-30'), $this->admin, 'Late visits from two LGAs.')->round->window_start->toDateString())
+        ->toBe('2027-04-06');
 });
 
 it('refuses to move the window of a closed round', function (): void {
@@ -272,7 +247,7 @@ it('quarantines a submission for a closed round under ROUND_WINDOW', function ()
     $record = quarantineThrough(ParsedSubmissionBuilder::new()->inRound($q2->refresh())->build());
 
     $failure = collect($record->failures)->firstWhere('code', 'ROUND_WINDOW');
-    expect($failure['detail'])->toBe('visit date 2027-04-14 falls in Q2 2027, which is closed')
+    expect($failure['detail'])->toBe('the form says Q2 2027, which is closed')
         ->and($record->round_id)->toBe($q2->id);
 });
 
