@@ -6,6 +6,7 @@ import Panel from '@/components/Panel';
 import Skeleton from '@/components/Skeleton';
 import TrendFigure from '@/components/TrendFigure';
 import WeakestList from '@/components/WeakestList';
+import { filterQuery } from '@/lib/filterQuery';
 import { useTranslate, useTranslationList } from '@/lib/i18n';
 import type { HomeProps } from '@/types/dashboard';
 
@@ -22,6 +23,12 @@ export default function Home({ hero, dimensions, owners, trend, weakest }: HomeP
     const lgaCode = props.filters?.lga ?? null;
     const lgaName = props.filterOptions?.lgas.find((lga) => lga.code === lgaCode)?.name ?? null;
     const filtered = url.includes('?');
+    // The Facility view for one LGA, keeping the period and the other filters in view.
+    const facilitiesHref = (lga: string): string => {
+        const query = new URLSearchParams(props.filters === undefined ? { lga } : filterQuery({ ...props.filters, lga })).toString();
+
+        return `/facilities?${query}`;
+    };
     // A monthly round in view (D-102): the hero says which month its figures are for.
     const month = props.filters?.cadence === 'monthly' ? (props.filters.month ?? null) : null;
     const monthInView = month === null || props.filters?.year == null ? null : `${monthNames[month - 1] ?? month} ${props.filters.year}`;
@@ -64,7 +71,7 @@ export default function Home({ hero, dimensions, owners, trend, weakest }: HomeP
                     </Deferred>
                 </Panel>
                 <Deferred data="weakest" fallback={<Skeleton className="h-[300px] w-full" />}>
-                    {weakest !== undefined && <WeakestList weakest={weakest} lgaName={lgaName} />}
+                    {weakest !== undefined && <WeakestList weakest={weakest} lgaName={lgaName} facilitiesHref={facilitiesHref} />}
                 </Deferred>
             </div>
         </div>

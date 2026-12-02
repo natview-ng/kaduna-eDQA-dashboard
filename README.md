@@ -128,8 +128,14 @@ generates the app key, starts the stack and runs the migrations.
 
 ```bash
 make fresh                                   # drop, migrate and seed: 23 LGAs, wards, facilities, a round
-make artisan c="edqa:admin:create"           # create an administrator (asks for name, email, password)
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:create            # asks for name, email, password
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --invite   # emails a set-your-password link instead
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --link     # shows that link here (no mail needed)
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:link someone@example.org   # a fresh link for an existing account
 ```
+
+The command asks questions, so it needs a real terminal: `make artisan` runs without one and fails
+here. Locally, invitation emails land in Mailpit at http://localhost:8025.
 
 Then sign in at http://localhost:8080/login. The public dashboard is at http://localhost:8080/.
 
@@ -167,6 +173,28 @@ clean-up (03:15) are off locally unless you start the scheduler:
 ```bash
 docker compose -f compose.dev.yml --profile scheduler up -d scheduler
 ```
+
+In staging and production the `scheduler` container always runs, so pulls are automatic: clean
+submissions are scored as they arrive, and only the ones with problems wait in Data issues.
+
+### The facility list
+
+The facility master list lives in the repo: `database/data/facilities.csv` (1,070 primary,
+public facilities: `code,name,lga,ward,level,ownership`), and the Kobo form's facility choices
+map to those codes through `database/data/kobo_facility_refs.csv` (the number in each Kobo slug
+is the client list's "No."). Both came from the client's `List of All HFs PHCs and HCs.xlsx`.
+
+**Nobody loads them by hand.** On every deploy the `migrate` role runs `edqa:reference:sync`,
+which adds new facilities and wards, updates changed ones by code, and reloads the Kobo
+references when that file changed. It is idempotent and audited. Locally, run it yourself:
+
+```bash
+make artisan c="edqa:reference:sync"
+```
+
+To change the list, edit `database/data/facilities.csv` and deploy. Keep every existing code; a
+new facility takes the next free number in its LGA (`KD-ZAR-0050` after `KD-ZAR-0049`). A
+facility the Kobo form offers also needs its line in `kobo_facility_refs.csv`.
 
 ### Everyday commands
 
@@ -236,3 +264,4 @@ docker/            Entrypoint, PHP, Caddy and Postgres config, source mocks
 ```bash
 testermangang247@gmail.com
 ```
+

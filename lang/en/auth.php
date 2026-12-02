@@ -59,6 +59,16 @@ return [
         'not_you_other' => 'If you do not expect this, check with :name. If it was not them, disable the account with `php artisan edqa:admin:disable` and reset its password.',
     ],
 
+    // The invitation email (SECURITY.md §2, App\Notifications\AdministratorInvitation).
+    'invitation' => [
+        'subject' => 'eDQA portal: set your administrator password',
+        'intro' => 'An administrator account has been created for you on the Kaduna eDQA portal. Choose your password to start using it.',
+        'action' => 'Set my password',
+        'expiry' => 'This link works once and expires after :minutes minutes. If it has expired, open the sign-in page, choose "Forgot your password?" and enter this email address to get a new one.',
+        'policy' => 'Your password needs at least 14 characters, with upper and lower case letters, a number and a symbol.',
+        'not_expected' => 'If you did not expect this email, ignore it and tell the eDQA portal team.',
+    ],
+
     'settings' => [
         'title' => 'Security',
         'password_title' => 'Change password',
