@@ -37,7 +37,7 @@ final class AuditLogQuery
     public const PER_PAGE = 50;
 
     /** Auth events (log "auth"), labelled on the page: login, failed login, lockout, unlock, … */
-    public const AUTH_EVENTS = ['login', 'login-failed', 'lockout', 'unlock', 'password-changed', 'login-new-device', 'logout'];
+    public const AUTH_EVENTS = ['login', 'login-failed', 'lockout', 'unlock', 'password-link', 'password-changed', 'login-new-device', 'logout'];
 
     private const QUARANTINE = 'App\Domain\Validation\Models\QuarantinedRecord';
 

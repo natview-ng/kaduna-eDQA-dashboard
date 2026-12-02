@@ -128,8 +128,14 @@ generates the app key, starts the stack and runs the migrations.
 
 ```bash
 make fresh                                   # drop, migrate and seed: 23 LGAs, wards, facilities, a round
-make artisan c="edqa:admin:create"           # create an administrator (asks for name, email, password)
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:create            # asks for name, email, password
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --invite   # emails a set-your-password link instead
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --link     # shows that link here (no mail needed)
+docker compose -f compose.dev.yml exec app php artisan edqa:admin:link someone@example.org   # a fresh link for an existing account
 ```
+
+The command asks questions, so it needs a real terminal: `make artisan` runs without one and fails
+here. Locally, invitation emails land in Mailpit at http://localhost:8025.
 
 Then sign in at http://localhost:8080/login. The public dashboard is at http://localhost:8080/.
 
@@ -167,6 +173,47 @@ clean-up (03:15) are off locally unless you start the scheduler:
 ```bash
 docker compose -f compose.dev.yml --profile scheduler up -d scheduler
 ```
+
+In staging and production the `scheduler` container always runs, so pulls are automatic: clean
+submissions are scored as they arrive, and only the ones with problems wait in Data issues.
+
+### The facility list
+
+The facility master list lives in the repo: `database/data/facilities.csv` (1,070 primary,
+public facilities: `code,name,lga,ward,level,ownership`), from the client's
+`List of All HFs PHCs and HCs.xlsx`, with the official names of the 1,050 the ODK form's
+`matching_review` sheet matched. Each form's facility choices map to those codes:
+
+| File | Source | Choices look like |
+|---|---|---|
+| `database/data/kobo_facility_refs.csv` | KoboToolbox | `ikara_ikara_197` (LGA, ward, the list's "No.") |
+| `database/data/odk_facility_refs.csv` | ODK Central (form 2026010101) | `1086_ikara_primary_health_centre_malam_sambo` (official ID and name); the 20 unmatched keep the old slug |
+
+**Nobody loads them by hand.** On every deploy the `migrate` role runs `edqa:reference:sync`,
+which adds new facilities and wards, updates changed ones by code, and reloads a source's
+references when its file changed. It is idempotent and audited. Locally, run it yourself:
+
+```bash
+make artisan c="edqa:reference:sync"
+```
+
+To change the list, edit `database/data/facilities.csv` and deploy. Keep every existing code; a
+new facility takes the next free number in its LGA (`KD-ZAR-0050` after `KD-ZAR-0049`). A
+facility a form offers also needs its line in that source's `*_facility_refs.csv`.
+
+### Form versions
+
+A submission is read only on a form version listed in `config/edqa_field_maps.php`; any other is
+held in Data issues as `UNKNOWN_FORM_VERSION`, showing its version, until a developer maps it.
+
+| Source | Form | Versions |
+|---|---|---|
+| ODK Central | `eDQA_Checklist_updated_tool_final` (`EDQA_Tool_Updated5.xlsx`) | `2026010101` |
+| KoboToolbox | asset `aWHonAjWVohv43zzdrvrRt` | its seven deployments, `vJFgGxS4…` to `vBnJSJRK…` |
+
+When a form changes: get its XLSForm, convert it and regenerate its item rules with
+`discovery/kobo_item_rules.py --forms-dir … --version … --name …`, then add the version to the
+field maps. In the ODK form a count of `.99` means "cannot be verified" and fails its validity item.
 
 ### Everyday commands
 
@@ -244,3 +291,4 @@ docker/            Entrypoint, PHP, Caddy and Postgres config, source mocks
 ```bash
 testermangang247@gmail.com
 ```
+

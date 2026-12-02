@@ -69,9 +69,13 @@ export default function FilterBar({ filters, options, path, clearable = false }:
 
     const monthly = values.cadence === 'monthly';
     const ofCadence = options.rounds.filter((round) => isMonthly(round) === monthly);
-    const years = [...new Set(ofCadence.map((round) => round.year))];
+    // The cadence's years; with none yet, every year that has a round, so the selects still open
+    // and show what can be chosen once results are published.
+    const cadenceYears = [...new Set(ofCadence.map((round) => round.year))];
+    const years = cadenceYears.length > 0 ? cadenceYears : [...new Set(options.rounds.map((round) => round.year))];
+    const shownYear = values.year ?? years[0] ?? null;
     const periodOf = (round: Round): number => (monthly ? (round.month ?? 0) : round.quarter);
-    const available = new Set(ofCadence.filter((round) => round.year === values.year).map(periodOf));
+    const available = new Set(ofCadence.filter((round) => round.year === shownYear).map(periodOf));
 
     const visit = (query: Record<string, string>) => {
         router.get(path, query, {
@@ -121,7 +125,7 @@ export default function FilterBar({ filters, options, path, clearable = false }:
 
     const changePeriod = (period: number) => {
         // A month's quarter comes from its round, never worked out here (no client-side maths).
-        const round = ofCadence.find((r) => r.year === values.year && periodOf(r) === period);
+        const round = ofCadence.find((r) => r.year === shownYear && periodOf(r) === period);
         apply(monthly ? { ...values, month: period, quarter: round?.quarter ?? null } : { ...values, quarter: period, month: null });
     };
 
@@ -146,7 +150,7 @@ export default function FilterBar({ filters, options, path, clearable = false }:
             </div>
             <div className={field(false)}>
                 <label htmlFor={`${id}-year`}>{t('dashboard.filters.year')}</label>
-                <select id={`${id}-year`} value={values.year === null ? '' : String(values.year)} disabled={years.length === 0} onChange={(event) => changeYear(Number(event.target.value))}>
+                <select id={`${id}-year`} value={shownYear === null ? '' : String(shownYear)} onChange={(event) => changeYear(Number(event.target.value))}>
                     {years.length === 0 && <option value="">{t('dashboard.filters.no_rounds')}</option>}
                     {years.map((year) => (
                         <option key={year} value={String(year)}>
@@ -157,8 +161,13 @@ export default function FilterBar({ filters, options, path, clearable = false }:
             </div>
             <div className={field(false)}>
                 <label htmlFor={`${id}-period`}>{monthly ? t('dashboard.filters.month') : t('dashboard.filters.quarter')}</label>
-                <select id={`${id}-period`} value={period === null ? '' : String(period)} disabled={available.size === 0} onChange={(event) => changePeriod(Number(event.target.value))}>
-                    {period === null && <option value="">{t('dashboard.filters.no_rounds')}</option>}
+                {/* Always every quarter or month, so the list can be opened; those with no published round are greyed out. */}
+                <select id={`${id}-period`} value={period === null ? '' : String(period)} onChange={(event) => changePeriod(Number(event.target.value))}>
+                    {period === null && (
+                        <option value="" disabled>
+                            {t('dashboard.filters.no_rounds')}
+                        </option>
+                    )}
                     {(monthly ? MONTHS : QUARTERS).map((value) => (
                         <option key={value} value={String(value)} disabled={!available.has(value)}>
                             {available.has(value) ? periodLabel(value) : t('dashboard.filters.no_results', { period: periodLabel(value) })}

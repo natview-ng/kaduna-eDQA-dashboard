@@ -1116,6 +1116,7 @@ return [
             'login-failed' => 'Failed login',
             'lockout' => 'Lockout',
             'unlock' => 'Unlock',
+            'password-link' => 'Password link issued',
             'password-changed' => 'Password change',
             'login-new-device' => 'New-device login',
             'logout' => 'Logout',
