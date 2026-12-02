@@ -1,0 +1,1071 @@
+code,name,lga,ward,level,ownership
+KD-BGW-0001,"Damari Primary Health Centre","Birnin Gwari",Damari,primary,public
+KD-BGW-0002,"Gwanda Health Clinic","Birnin Gwari",Damari,primary,public
+KD-BGW-0003,"Dogon Dawa Primary Health Centre","Birnin Gwari","Dogon Dawa",primary,public
+KD-BGW-0004,"Funtuan Badadi Health Clinic","Birnin Gwari","Dogon Dawa",primary,public
+KD-BGW-0005,"Kamfanin Doka Primary Health Centre","Birnin Gwari",Gayam,primary,public
+KD-BGW-0006,"Kwaga Health Clinic","Birnin Gwari",Gayam,primary,public
+KD-BGW-0007,"Gayam Health Clinic","Birnin Gwari",Gayam,primary,public
+KD-BGW-0008,"Palwaya Health Clinic","Birnin Gwari",Gayam,primary,public
+KD-BGW-0009,"Sabon Layi Health Clinic","Birnin Gwari",Kakangi,primary,public
+KD-BGW-0010,"Tashar Keji Health Clinic","Birnin Gwari",Kakangi,primary,public
+KD-BGW-0011,"Unguwan Zakara Health Clinic","Birnin Gwari",Kakangi,primary,public
+KD-BGW-0012,"Kakangi (Birnin Gwari) Primary Health Centre","Birnin Gwari",Kakangi,primary,public
+KD-BGW-0013,"Gagumi Health Clinic","Birnin Gwari",Kakangi,primary,public
+KD-BGW-0014,"Unguwan Bagudu Health Clinic","Birnin Gwari",Kakangi,primary,public
+KD-BGW-0015,"Kutemeshi Primary Health Centre","Birnin Gwari",Kutemeshi,primary,public
+KD-BGW-0016,"Unguwar Gajere Health Clinic","Birnin Gwari",Kutemeshi,primary,public
+KD-BGW-0017,"Kuyello Primary Health Centre","Birnin Gwari",Kuyello,primary,public
+KD-BGW-0018,"Dinya Health Centre","Birnin Gwari",Kuyello,primary,public
+KD-BGW-0019,"Shado Health Clinic","Birnin Gwari",Kuyello,primary,public
+KD-BGW-0020,"Birnin Gwari Maternity and Child Health Clinic","Birnin Gwari","Magajin Gari 1",primary,public
+KD-BGW-0021,"Anguwan Shitu Health Clinic","Birnin Gwari","Magajin Gari 1",primary,public
+KD-BGW-0022,"Bagoma Health Clinic","Birnin Gwari","Magajin Gari 2",primary,public
+KD-BGW-0023,"Katuka Health Clinic","Birnin Gwari","Magajin Gari 2",primary,public
+KD-BGW-0024,"Awaro Health Clinic","Birnin Gwari","Magajin Gari 2",primary,public
+KD-BGW-0025,"Bugai Health Clinic","Birnin Gwari","Magajin Gari 2",primary,public
+KD-BGW-0026,"Anguwan Haladu Primary Health Centre","Birnin Gwari","Magajin Gari 2",primary,public
+KD-BGW-0027,"Saulawa Primary Health Centre","Birnin Gwari","Magajin Gari 3",primary,public
+KD-BGW-0028,"Maganda Health Clinic","Birnin Gwari","Magajin Gari 3",primary,public
+KD-BGW-0029,"Randagi Primary Health Centre","Birnin Gwari",Randagi,primary,public
+KD-BGW-0030,"Kungi Health Clinic","Birnin Gwari",Randagi,primary,public
+KD-BGW-0031,"Dawakin Bassa Health Clinic","Birnin Gwari",Randagi,primary,public
+KD-BGW-0032,"Kuki Health Clinic","Birnin Gwari",Randagi,primary,public
+KD-BGW-0033,"Kimbi Health Clinic","Birnin Gwari",Randagi,primary,public
+KD-BGW-0034,"Tabanni Primary Health Centre","Birnin Gwari",Tabanni,primary,public
+KD-BGW-0035,"Layin Lassan Health Clinic","Birnin Gwari",Tabanni,primary,public
+KD-CHK-0001,"Katarma Health Clinic",Chikun,Chikun,primary,public
+KD-CHK-0002,"Dakunu Health Centre",Chikun,Chikun,primary,public
+KD-CHK-0003,"Gwagwada Primary Health Centre",Chikun,Gwagwada,primary,public
+KD-CHK-0004,"Dutse Health Clinic",Chikun,Gwagwada,primary,public
+KD-CHK-0005,"Bakin Kasuwa Health Clinic",Chikun,Gwagwada,primary,public
+KD-CHK-0006,"Sabon Gaya Health Clinic",Chikun,Kakau,primary,public
+KD-CHK-0007,"Kakau Primary Health Centre",Chikun,Kakau,primary,public
+KD-CHK-0008,"Angwan Madaki Health Clinic",Chikun,Kakau,primary,public
+KD-CHK-0009,"Kankomi Health Clinic",Chikun,Kakau,primary,public
+KD-CHK-0010,"Kakau Daji Health Clinic",Chikun,Kakau,primary,public
+KD-CHK-0011,"Buwaya Health Centre",Chikun,Kakau,primary,public
+KD-CHK-0012,"Gonin Gora Health Centre",Chikun,Kakau,primary,public
+KD-CHK-0013,"Ligari Health Clinic",Chikun,Kujama,primary,public
+KD-CHK-0014,"Doka Primary Health Centre",Chikun,Kujama,primary,public
+KD-CHK-0015,"Kujama Gari Health Centre",Chikun,Kujama,primary,public
+KD-CHK-0016,"Tokache Health Clinic",Chikun,Kujama,primary,public
+KD-CHK-0017,"Tudun Wada Kujama Primary Health Centre",Chikun,Kujama,primary,public
+KD-CHK-0018,"Bugai 1 Health Centre",Chikun,Kujama,primary,public
+KD-CHK-0019,"Keke b Health Clinic",Chikun,Kunai,primary,public
+KD-CHK-0020,"Udawa Health Clinic",Chikun,Kunai,primary,public
+KD-CHK-0021,"Buruku Primary Health Centre",Chikun,Kunai,primary,public
+KD-CHK-0022,"Barinje Health Clinic",Chikun,Kunai,primary,public
+KD-CHK-0023,"Rimi Primary Health Care Clinic",Chikun,Kunai,primary,public
+KD-CHK-0024,"Dande Health centre",Chikun,Kunai,primary,public
+KD-CHK-0025,"Forestry Health Clinic",Chikun,Kunai,primary,public
+KD-CHK-0026,"Kasaya Health Clinic",Chikun,Kuriga,primary,public
+KD-CHK-0027,"Kuriga Primary Health Centre",Chikun,Kuriga,primary,public
+KD-CHK-0028,"Manini Primary Health Care Clinic",Chikun,Kuriga,primary,public
+KD-CHK-0029,"Narayi Primary Health Centre",Chikun,Narayi,primary,public
+KD-CHK-0030,"Nassarawa Primary Health Centre",Chikun,Nassarawa,primary,public
+KD-CHK-0031,"Rido Primary Health Centre",Chikun,Rido,primary,public
+KD-CHK-0032,"Bagado Health Clinic",Chikun,Rido,primary,public
+KD-CHK-0033,"Kamazo Health Centre",Chikun,Rido,primary,public
+KD-CHK-0034,"Babban Saura Health Clinic",Chikun,Rido,primary,public
+KD-CHK-0035,"Gidan Daji Primary Health Care Center",Chikun,Rido,primary,public
+KD-CHK-0036,"Danhonu Health Clinic",Chikun,Rido,primary,public
+KD-CHK-0037,"Danbushiya Health Centre",Chikun,Rido,primary,public
+KD-CHK-0038,"Rido Health Clinic",Chikun,"Sabon Gari",primary,public
+KD-CHK-0039,"Sabon Gari Primary Health Centre",Chikun,"Sabon Gari",primary,public
+KD-CHK-0040,"Kudandan Health Centre",Chikun,"Sabon Gari",primary,public
+KD-CHK-0041,"Sabon Tasha Primary Health Centre",Chikun,"Sabon Tasha",primary,public
+KD-CHK-0042,"Unguwauwan Boro Health Clinic",Chikun,"Sabon Tasha",primary,public
+KD-CHK-0043,"Romi Primary Health Centre",Chikun,Yelwa,primary,public
+KD-CHK-0044,"Yelwa Health Clinic",Chikun,Yelwa,primary,public
+KD-GWA-0001,"Kuringa Health Clinic",Giwa,Danmahawayi,primary,public
+KD-GWA-0002,"Damahawayi Primary Health Centre",Giwa,Danmahawayi,primary,public
+KD-GWA-0003,"Maje Health Clinic",Giwa,Danmahawayi,primary,public
+KD-GWA-0004,"Madobi Health Clinic",Giwa,Danmahawayi,primary,public
+KD-GWA-0005,"Tasha Guga Health Clinic",Giwa,Danmahawayi,primary,public
+KD-GWA-0006,"Galadimawa Primary Health Centre",Giwa,Galadimawa,primary,public
+KD-GWA-0007,"Tumburku Health Clinic",Giwa,Galadimawa,primary,public
+KD-GWA-0008,"Dundubus Health Clinic",Giwa,Gangara,primary,public
+KD-GWA-0009,"Tsabtawa Health Clinic",Giwa,Gangara,primary,public
+KD-GWA-0010,"Madara Health Clinic",Giwa,Gangara,primary,public
+KD-GWA-0011,"Makaurata (Giwa) Health Clinic",Giwa,Gangara,primary,public
+KD-GWA-0012,"Bomawa Health Clinic",Giwa,Gangara,primary,public
+KD-GWA-0013,"Gangara (Giwa) Primary Health Centre",Giwa,Gangara,primary,public
+KD-GWA-0014,"Giwa Primary Health Centre",Giwa,Giwa,primary,public
+KD-GWA-0015,"Janbaba Health Clinic",Giwa,Giwa,primary,public
+KD-GWA-0016,"Tsohuwar Giwa Model Health Centre",Giwa,Giwa,primary,public
+KD-GWA-0017,"Wardanga Health Clinic",Giwa,Giwa,primary,public
+KD-GWA-0018,"Mujedawa Health Clinic",Giwa,Giwa,primary,public
+KD-GWA-0019,"Kaya Primary Health Centre",Giwa,Idasu,primary,public
+KD-GWA-0020,"Dako Health Clinic",Giwa,Idasu,primary,public
+KD-GWA-0021,"Fatika Health Clinic",Giwa,Idasu,primary,public
+KD-GWA-0022,"Kuramaka Health Clinic",Giwa,Kakangi,primary,public
+KD-GWA-0023,"Dokan Dan Magaji Health Clinic",Giwa,Kakangi,primary,public
+KD-GWA-0024,"Sabon Birni (Giwa) Health Clinic",Giwa,Kakangi,primary,public
+KD-GWA-0025,"Turawa Kakangi Primary Health Centre",Giwa,Kakangi,primary,public
+KD-GWA-0026,"Kidandan Primary Health Centre",Giwa,Kidandan,primary,public
+KD-GWA-0027,"Iyatawa Health Clinic",Giwa,Kidandan,primary,public
+KD-GWA-0028,"Panhauya Primary Health Centre",Giwa,Panhauya,primary,public
+KD-GWA-0029,"Biye Health Clinic",Giwa,Panhauya,primary,public
+KD-GWA-0030,"Bijimi Health Clinic",Giwa,Panhauya,primary,public
+KD-GWA-0031,"Rafin Gora Health Clinic",Giwa,Panhauya,primary,public
+KD-GWA-0032,"Tawatsu Health Clinic",Giwa,Shika,primary,public
+KD-GWA-0033,"Shika Primary Health Centre",Giwa,Shika,primary,public
+KD-GWA-0034,"Mahuta (Giwa) Health Clinic",Giwa,Shika,primary,public
+KD-GWA-0035,"Kurku Health Clinic",Giwa,Shika,primary,public
+KD-GWA-0036,"Mararaban Guga Health Clinic",Giwa,Shika,primary,public
+KD-GWA-0037,"Tsibiri Health Clinic",Giwa,Shika,primary,public
+KD-GWA-0038,"Rafin Yashi Health Clinic",Giwa,Wazata,primary,public
+KD-GWA-0039,"Kadage (Giwa) Health Clinic",Giwa,Wazata,primary,public
+KD-GWA-0040,"Murai Primary Health Care Clinic",Giwa,Wazata,primary,public
+KD-GWA-0041,"Wazata Primary Health Centre",Giwa,Wazata,primary,public
+KD-GWA-0042,"Karaukarau Health Clinic",Giwa,Wazata,primary,public
+KD-GWA-0043,"Danza Health Clinic",Giwa,Wazata,primary,public
+KD-GWA-0044,"Kundu Health Clinic",Giwa,Wazata,primary,public
+KD-GWA-0045,"Primary Health Centre Yakawada",Giwa,Yakawada,primary,public
+KD-GWA-0046,"Gadagau Health Clinic",Giwa,Yakawada,primary,public
+KD-GWA-0047,"Tasha Shari Health Clinic",Giwa,Yakawada,primary,public
+KD-GWA-0048,"Anguwar Gaga Health Clinic",Giwa,Yakawada,primary,public
+KD-GWA-0049,"Bare Bari Health Centre",Giwa,Yakawada,primary,public
+KD-GWA-0050,"Dokan Waziri Health Centre",Giwa,Yakawada,primary,public
+KD-GWA-0051,"Gidan Sarki Yahaya Health Clinic",Giwa,Yakawada,primary,public
+KD-IGB-0001,"Afaka Health Clinic",Igabi,Afaka,primary,public
+KD-IGB-0002,"Kutungare Health Clinic",Igabi,Afaka,primary,public
+KD-IGB-0003,"Primary Health Care Centre Mando Afaka",Igabi,Afaka,primary,public
+KD-IGB-0004,"Tudun Biri Primary Primary Health Care Clinic",Igabi,Afaka,primary,public
+KD-IGB-0005,"Gadan Gayan Primary Health Centre",Igabi,Fanshanu,primary,public
+KD-IGB-0006,"Amana Primary Health Centre",Igabi,Fanshanu,primary,public
+KD-IGB-0007,"Fanturawa Health Clinic",Igabi,Fanshanu,primary,public
+KD-IGB-0008,"Jaji Comprehensive Health Centre",Igabi,"Birnin Yero",primary,public
+KD-IGB-0009,"Health Clinic Kalgo",Igabi,"Birnin Yero",primary,public
+KD-IGB-0010,"Birnin Yero Tshowa Health Clinic",Igabi,"Birnin Yero",primary,public
+KD-IGB-0011,"Labar Primary Health Clinic",Igabi,"Birnin Yero",primary,public
+KD-IGB-0012,"Jaji Command and Staff College Hospital",Igabi,"Birnin Yero",primary,public
+KD-IGB-0013,"Sanhu Health Clinic",Igabi,"Birnin Yero",primary,public
+KD-IGB-0014,"Gwaraji Primary Health Centre",Igabi,Gwaraji,primary,public
+KD-IGB-0015,"Wusar Health Clinic",Igabi,Gwaraji,primary,public
+KD-IGB-0016,"Girku Health Centre",Igabi,Gwaraji,primary,public
+KD-IGB-0017,"Kaban Health Clinic",Igabi,Gwaraji,primary,public
+KD-IGB-0018,"Burkonu Health Centre",Igabi,Gwaraji,primary,public
+KD-IGB-0019,"Joga Health Clinic",Igabi,Gwaraji,primary,public
+KD-IGB-0020,"Igabi Primary Health Centre",Igabi,Igabi,primary,public
+KD-IGB-0021,"Sheka Health Clinic",Igabi,Igabi,primary,public
+KD-IGB-0022,"Ashehu Health Centre",Igabi,Igabi,primary,public
+KD-IGB-0023,"Gwada Health Clinic",Igabi,Kerawa,primary,public
+KD-IGB-0024,"Dinki Health Clinic",Igabi,Kerawa,primary,public
+KD-IGB-0025,"Bina Health Clinic",Igabi,Kerawa,primary,public
+KD-IGB-0026,"Tumbau Health Clinic",Igabi,Kerawa,primary,public
+KD-IGB-0027,"Sabon Birnin Dosa Primary Health Clinic",Igabi,Kerawa,primary,public
+KD-IGB-0028,"Tudun Wadan Danmama Health Clinic",Igabi,Kerawa,primary,public
+KD-IGB-0029,"Mararaban Jos Primary Health Centre",Igabi,Kwarau,primary,public
+KD-IGB-0030,"Ruhogi Health Clinic",Igabi,Kwarau,primary,public
+KD-IGB-0031,"Kwarau Tasha Health Clinic",Igabi,Kwarau,primary,public
+KD-IGB-0032,"Kangimi Health Clinic",Igabi,Kwarau,primary,public
+KD-IGB-0033,"Dankande Health Clinic (Igabi)",Igabi,Kwarau,primary,public
+KD-IGB-0034,"Rigachikun Primary Health Centre",Igabi,Rigachikun,primary,public
+KD-IGB-0035,"Barakallahu Primary Health Centre",Igabi,Rigachikun,primary,public
+KD-IGB-0036,"NDC Health Clinic",Igabi,Rigachikun,primary,public
+KD-IGB-0037,"Malalin Gabas Health Centre",Igabi,Rigachikun,primary,public
+KD-IGB-0038,"Zaure Health Clinic",Igabi,Rigachikun,primary,public
+KD-IGB-0039,"Kurmin Kaduna Health Clinic",Igabi,Rigachikun,primary,public
+KD-IGB-0040,"Likora Health Clinic",Igabi,Rigachikun,primary,public
+KD-IGB-0041,"Tarotaro Health Clinic",Igabi,Rigasa,primary,public
+KD-IGB-0042,"Nariya Health Clinic",Igabi,Rigasa,primary,public
+KD-IGB-0043,"Rigasa (Miyatti Allah) Primary Health Centre",Igabi,Rigasa,primary,public
+KD-IGB-0044,"Karshen Kwalta Health Clinic",Igabi,Rigasa,primary,public
+KD-IGB-0045,"Hayin Danmani Health Clinic",Igabi,Rigasa,primary,public
+KD-IGB-0046,"Mahuta Health Clinic",Igabi,Rigasa,primary,public
+KD-IGB-0047,"Sabon Birni Primary Health Centre",Igabi,"Sabon Birni",primary,public
+KD-IGB-0048,"Wusono Health Clinic",Igabi,"Sabon Birni",primary,public
+KD-IGB-0049,"Tami Health Clinic",Igabi,"Sabon Birni",primary,public
+KD-IGB-0050,"Farakwai Primary Health Care Centre",Igabi,Turuku,primary,public
+KD-IGB-0051,"Bargu Health Clinic",Igabi,Turuku,primary,public
+KD-IGB-0052,"Kankurmi Health Centre",Igabi,Turuku,primary,public
+KD-IGB-0053,"Turunku Health Clinic",Igabi,Turuku,primary,public
+KD-IGB-0054,"Zangon Aya Health Clinic",Igabi,"Zangon Aya",primary,public
+KD-IGB-0055,"Lamba Health Post",Igabi,"Zangon Aya",primary,public
+KD-IGB-0056,"Kafani Zango Health Clinic",Igabi,"Zangon Aya",primary,public
+KD-IGB-0057,"Iruga Health Clinic",Igabi,"Zangon Aya",primary,public
+KD-IGB-0058,"Kigo Health Centre",Igabi,"Zangon Aya",primary,public
+KD-IGB-0059,"Health Clinic Tudun Mangi",Igabi,"Zangon Aya",primary,public
+KD-IGB-0060,"Audi Health Clinic",Igabi,"Zangon Aya",primary,public
+KD-IGB-0061,"Mangi Health Clinic",Igabi,"Zangon Aya",primary,public
+KD-IKR-0001,"Auchan Primary Health Centre",Ikara,Auchan,primary,public
+KD-IKR-0002,"Yargora Health Clinic",Ikara,Auchan,primary,public
+KD-IKR-0003,"Allah Gaba Health Clinic",Ikara,Auchan,primary,public
+KD-IKR-0004,"Kwakwa Health Clinic",Ikara,Auchan,primary,public
+KD-IKR-0005,"Sabon Gari Health Clinic",Ikara,Auchan,primary,public
+KD-IKR-0006,"Ikara Primary Health Centre (Malam Sambo)",Ikara,Ikara,primary,public
+KD-IKR-0007,"Auchanawa Health Clinic",Ikara,Ikara,primary,public
+KD-IKR-0008,"Unguwan Liman Health Clinic",Ikara,Ikara,primary,public
+KD-IKR-0009,"Kankanki Health Clinic",Ikara,Ikara,primary,public
+KD-IKR-0010,"Anguwan Amadu Dogo Health Clinic",Ikara,Ikara,primary,public
+KD-IKR-0011,"Zage Zagi Health Clinic",Ikara,Ikara,primary,public
+KD-IKR-0012,"Malikanci Primary Health Centre",Ikara,Jampalan,primary,public
+KD-IKR-0013,"Bakula Health Clinic",Ikara,Jampalan,primary,public
+KD-IKR-0014,"Jibis Health Clinic",Ikara,Jampalan,primary,public
+KD-IKR-0015,"Gimbawa Health Clinic",Ikara,Jampalan,primary,public
+KD-IKR-0016,"Anguwan Kartau Health Clinic",Ikara,Jampalan,primary,public
+KD-IKR-0017,"Kurmin Kogi Primary Health Centre",Ikara,"Kurmin Kogi",primary,public
+KD-IKR-0018,"Nasarawa Health Clinic",Ikara,"Kurmin Kogi",primary,public
+KD-IKR-0019,"Furana Health Clinic",Ikara,"Kurmin Kogi",primary,public
+KD-IKR-0020,"Danlawan Health Clinic",Ikara,"Kurmin Kogi",primary,public
+KD-IKR-0021,"Anguwan Barau Health Clinic",Ikara,"Kurmin Kogi",primary,public
+KD-IKR-0022,"Mahangi Health Clinic",Ikara,"Kurmin Kogi",primary,public
+KD-IKR-0023,"Kuya Primary Health Centre",Ikara,Kuya,primary,public
+KD-IKR-0024,"Bamuyayi Health Clinic",Ikara,Kuya,primary,public
+KD-IKR-0025,"Gangarida Health Clinic",Ikara,Kuya,primary,public
+KD-IKR-0026,"Kaza Health Clinic",Ikara,Kuya,primary,public
+KD-IKR-0027,"Tashan Nabai Health Clinic",Ikara,Kuya,primary,public
+KD-IKR-0028,"Tashan Ango Health Clinic",Ikara,Kuya,primary,public
+KD-IKR-0029,"Paki Primary Health Centre",Ikara,Paki,primary,public
+KD-IKR-0030,"Yalwan Daji Health Clinic",Ikara,Paki,primary,public
+KD-IKR-0031,"Pala Primary Health Centre",Ikara,Pala,primary,public
+KD-IKR-0032,"Tashan Dogo Health Centre",Ikara,Pala,primary,public
+KD-IKR-0033,"Wambai Primary Health Centre",Ikara,Rumi,primary,public
+KD-IKR-0034,"Gidan Dahiru Ja Health Clinic",Ikara,Rumi,primary,public
+KD-IKR-0035,"Rafin Rogo Health Clinic",Ikara,Rumi,primary,public
+KD-IKR-0036,"Kunkumi Health Clinic",Ikara,Rumi,primary,public
+KD-IKR-0037,"Rumi Health Clinic",Ikara,Rumi,primary,public
+KD-IKR-0038,"Runji Health Clinic",Ikara,Rumi,primary,public
+KD-IKR-0039,"Yauran Health Clinic",Ikara,Rumi,primary,public
+KD-IKR-0040,"Saya Saya Primary Health Centre",Ikara,"Saya Saya",primary,public
+KD-IKR-0041,"Kurmin Jau Health Clinic",Ikara,"Saya Saya",primary,public
+KD-IKR-0042,"Kargo Health Clinic",Ikara,"Saya Saya",primary,public
+KD-IKR-0043,"Bareda Health Clinic",Ikara,"Saya Saya",primary,public
+KD-IKR-0044,"Bunsura Health Clinic",Ikara,"Saya Saya",primary,public
+KD-IKR-0045,"Saulawa Primary Health Centre",Ikara,Saulawa,primary,public
+KD-IKR-0046,"Jammarmara Health Clinic",Ikara,Saulawa,primary,public
+KD-IKR-0047,"Pampaida Health Clinic",Ikara,Saulawa,primary,public
+KD-IKR-0048,"Fadamar Kale Health Clinic",Ikara,Saulawa,primary,public
+KD-IKR-0049,"Kwari Health Clinic",Ikara,Saulawa,primary,public
+KD-JBA-0001,"Ankung a Primary Health Centre",Jaba,Nduyah,primary,public
+KD-JBA-0002,"Ramindop Health Clinic",Jaba,Nduyah,primary,public
+KD-JBA-0003,"Ankung B Health Clinic",Jaba,Nduyah,primary,public
+KD-JBA-0004,"Indar Health Clinic",Jaba,Nduyah,primary,public
+KD-JBA-0005,"Ungwan Kurah Health Clinic",Jaba,Nduyah,primary,public
+KD-JBA-0006,"Ankung c Health Clinic",Jaba,Nduyah,primary,public
+KD-JBA-0007,"Indofa Health Clinic",Jaba,Nduyah,primary,public
+KD-JBA-0008,"Gora Health Clinic",Jaba,Nduyah,primary,public
+KD-JBA-0009,"Taime Health Clinic",Jaba,Nduyah,primary,public
+KD-JBA-0010,"Kurmin Jatau Health Clinic",Jaba,Fai,primary,public
+KD-JBA-0011,"Ungwan Sanyi Health Clinic",Jaba,Fai,primary,public
+KD-JBA-0012,"Ungwan Fari Health Clinic",Jaba,Fai,primary,public
+KD-JBA-0013,"Unguwar Gauji Health Clinic",Jaba,Fai,primary,public
+KD-JBA-0014,"Fai Primary Health Centre",Jaba,Fai,primary,public
+KD-JBA-0015,"Tudun Wada Health Clinic",Jaba,Fai,primary,public
+KD-JBA-0016,"Kurmin Bauna Health Clinic",Jaba,Fai,primary,public
+KD-JBA-0017,"Ungwan Galadima Health Clinic",Jaba,Fai,primary,public
+KD-JBA-0018,"Daddu Primary Health Centre",Jaba,Daddu,primary,public
+KD-JBA-0019,"Karshe Health Clinic",Jaba,Daddu,primary,public
+KD-JBA-0020,"Kurmin Zomo Health Clinic",Jaba,Daddu,primary,public
+KD-JBA-0021,"Kajuru Health Clinic",Jaba,Daddu,primary,public
+KD-JBA-0022,"Gidan Sani Health Clinic",Jaba,Daddu,primary,public
+KD-JBA-0023,"Madachi Health Clinic",Jaba,Daddu,primary,public
+KD-JBA-0024,"Kyari Health Clinic",Jaba,Daddu,primary,public
+KD-JBA-0025,"Chori Fadek Health Clinic",Jaba,Chori,primary,public
+KD-JBA-0026,"Chori Baraki Health Clinic",Jaba,Chori,primary,public
+KD-JBA-0027,"Burwaye Health Clinic",Jaba,Chori,primary,public
+KD-JBA-0028,"Chori Galadima Health Clinic",Jaba,Chori,primary,public
+KD-JBA-0029,"Arzuka Health Clinic",Jaba,Chori,primary,public
+KD-JBA-0030,"Sabon Gari Chori Primary Health Centre",Jaba,Chori,primary,public
+KD-JBA-0031,"Chori Makama Health Clinic",Jaba,Chori,primary,public
+KD-JBA-0032,"Aungwan Barau Health Clinic",Jaba,Chori,primary,public
+KD-JBA-0033,"Samban Gida Primary Health Centre",Jaba,Samban,primary,public
+KD-JBA-0034,"Samban Loko Health Clinic",Jaba,Samban,primary,public
+KD-JBA-0035,"Unguwar Zuma Health Clinic",Jaba,Samban,primary,public
+KD-JBA-0036,"Samban Daji Health Clinic",Jaba,Samban,primary,public
+KD-JBA-0037,"Angwal Health Clinic",Jaba,Samban,primary,public
+KD-JBA-0038,"Bitaro Primary Health Centre",Jaba,"Dura Bitaro",primary,public
+KD-JBA-0039,"Dura Health Clinic",Jaba,"Dura Bitaro",primary,public
+KD-JBA-0040,"Gidan Kundi Health Clinic",Jaba,"Dura Bitaro",primary,public
+KD-JBA-0041,"Unguwan Rana Bitaro Health Clinic",Jaba,"Dura Bitaro",primary,public
+KD-JBA-0042,"Forgyei Primary Health Centre",Jaba,Fada,primary,public
+KD-JBA-0043,"Nganduro Health Clinic",Jaba,Fada,primary,public
+KD-JBA-0044,"Ngarshang Health Clinic",Jaba,Fada,primary,public
+KD-JBA-0045,"Kwoi Primary Health Centre",Jaba,Sab-Chem,primary,public
+KD-JBA-0046,"Sabon Gari Kwoi Health Clinic",Jaba,Sab-Chem,primary,public
+KD-JBA-0047,"Sab Zuro Primary Health Centre",Jaba,Sab-Zuro,primary,public
+KD-JBA-0048,"Nok Primary Health Centre",Jaba,Nok,primary,public
+KD-JBA-0049,"Tunga Nok Health Clinic",Jaba,Nok,primary,public
+KD-JBA-0050,"Tunga Zeeh Health Clinic",Jaba,Nok,primary,public
+KD-JBA-0051,"Ngari Nok Health Clinic",Jaba,Nok,primary,public
+KD-JMA-0001,"Asso Primary Health Centre",Jema'a,Asso,primary,public
+KD-JMA-0002,"Wazo Health Centre",Jema'a,Asso,primary,public
+KD-JMA-0003,"Tanda Health Clinic",Jema'a,Asso,primary,public
+KD-JMA-0004,"Kwagiri Health Centre",Jema'a,Asso,primary,public
+KD-JMA-0005,"Kussum Health Centre",Jema'a,Asso,primary,public
+KD-JMA-0006,"Ung Yuli Primary Health Care Clinic",Jema'a,Asso,primary,public
+KD-JMA-0007,"Atuku Primary Health Centre",Jema'a,Atuku,primary,public
+KD-JMA-0008,"Tajak Health Clinic",Jema'a,Atuku,primary,public
+KD-JMA-0009,"Barde Primary Health Centre",Jema'a,Barde,primary,public
+KD-JMA-0010,"Keyya Health Centre",Jema'a,Barde,primary,public
+KD-JMA-0011,"Gauta Health clinic",Jema'a,Barde,primary,public
+KD-JMA-0012,"Gabi Health Centre",Jema'a,Barde,primary,public
+KD-JMA-0013,"Gidan Waya Primary Health Centre",Jema'a,"Gidan Waya",primary,public
+KD-JMA-0014,"Nimbia Forest Health Clinic",Jema'a,"Gidan Waya",primary,public
+KD-JMA-0015,"Kanufi Health Centre",Jema'a,"Gidan Waya",primary,public
+KD-JMA-0016,"Nisama Health Clinic",Jema'a,"Gidan Waya",primary,public
+KD-JMA-0017,"Malafiya Health Centre",Jema'a,"Gidan Waya",primary,public
+KD-JMA-0018,"Godogodo Primary Health Centre",Jema'a,Godogodo,primary,public
+KD-JMA-0019,"Arak 3 Health Clinic",Jema'a,Godogodo,primary,public
+KD-JMA-0020,"Ninte Health Centre",Jema'a,Godogodo,primary,public
+KD-JMA-0021,"Zankan Health Centre",Jema'a,Godogodo,primary,public
+KD-JMA-0022,"Jagindi Gari Health Centre",Jema'a,Jagindi,primary,public
+KD-JMA-0023,"Jagindi Tasha Health Clinic",Jema'a,Jagindi,primary,public
+KD-JMA-0024,"Jabed Clinic Amere",Jema'a,Jagindi,primary,public
+KD-JMA-0025,"Kagum River Health Centre",Jema'a,Jagindi,primary,public
+KD-JMA-0026,"Kafanchan Primary Health Centre",Jema'a,"Kafanchan A",primary,public
+KD-JMA-0027,"Kafanchan b Primary Health Centre",Jema'a,"Kafanchan B",primary,public
+KD-JMA-0028,"Fori Health Centre",Jema'a,Kagoma,primary,public
+KD-JMA-0029,"Paki Health Centre",Jema'a,Kagoma,primary,public
+KD-JMA-0030,"Fido Health Centre",Jema'a,Kagoma,primary,public
+KD-JMA-0031,"Kagoma Primary Health Centre",Jema'a,Kagoma,primary,public
+KD-JMA-0032,"Anguwan Fari Primary Health Centre",Jema'a,Kaninkon,primary,public
+KD-JMA-0033,"Bakin Kogi Health Centre",Jema'a,Kaninkon,primary,public
+KD-JMA-0034,"Goska Health Centre",Jema'a,Kaninkon,primary,public
+KD-JMA-0035,"Dangoma Health Centre",Jema'a,Kaninkon,primary,public
+KD-JMA-0036,"Maigizo Primary Health Centre",Jema'a,Maigizo,primary,public
+KD-JMA-0037,"Anguwan Masara Health Centre",Jema'a,Maigizo,primary,public
+KD-JMA-0038,"Aduan Health Centre",Jema'a,Maigizo,primary,public
+KD-JMA-0039,"Takau Primary Health Centre",Jema'a,Takau,primary,public
+KD-JMA-0040,"Angwan Yanshi Health Centre",Jema'a,Takau,primary,public
+KD-KBU-0001,"Anchau Primary Health Centre",Kubau,Anchau,primary,public
+KD-KBU-0002,"Anchau Gari Health Clinic",Kubau,Anchau,primary,public
+KD-KBU-0003,"Gidan Gata Health Clinic",Kubau,Anchau,primary,public
+KD-KBU-0004,"Jenau Health Clinic",Kubau,Anchau,primary,public
+KD-KBU-0005,"Gidan Mai Auduga Health Clinic",Kubau,Anchau,primary,public
+KD-KBU-0006,"Mai Yashi Health Clinic",Kubau,Anchau,primary,public
+KD-KBU-0007,"Damau Primary Health Centre",Kubau,Damau,primary,public
+KD-KBU-0008,"Banki Health Clinic",Kubau,Damau,primary,public
+KD-KBU-0009,"Danhauya Health Clinic",Kubau,Damau,primary,public
+KD-KBU-0010,"Jangaba Health Clinic",Kubau,Damau,primary,public
+KD-KBU-0011,"Wagaho Health Clinic",Kubau,Damau,primary,public
+KD-KBU-0012,"Dutsen Wai Primary Health Centre",Kubau,Dutsenwai,primary,public
+KD-KBU-0013,"Kuli Health Clinic",Kubau,Dutsenwai,primary,public
+KD-KBU-0014,"Haskiya Primary Health Centre",Kubau,Haskiya,primary,public
+KD-KBU-0015,"Bugau Health Clinic",Kubau,Haskiya,primary,public
+KD-KBU-0016,"Kagadama Health Clinic",Kubau,Haskiya,primary,public
+KD-KBU-0017,"Kanwa Health Clinic",Kubau,Haskiya,primary,public
+KD-KBU-0018,"Kudumi Health Clinic",Kubau,Haskiya,primary,public
+KD-KBU-0019,"Yardoka Health Clinic",Kubau,Haskiya,primary,public
+KD-KBU-0020,"Kargi Primary Health Centre",Kubau,Kargi,primary,public
+KD-KBU-0021,"Gadas Health Clinic",Kubau,Kargi,primary,public
+KD-KBU-0022,"Gedege Health Clinic",Kubau,Kargi,primary,public
+KD-KBU-0023,"Dokan Maijaki Health Clinic",Kubau,Kargi,primary,public
+KD-KBU-0024,"Fangwani Health Clinic",Kubau,Kargi,primary,public
+KD-KBU-0025,"Kariya Health Clinic",Kubau,Kargi,primary,public
+KD-KBU-0026,"Karreh Primary Health Centre",Kubau,Karreh,primary,public
+KD-KBU-0027,"Jidda Health Clinic",Kubau,Karreh,primary,public
+KD-KBU-0028,"Kwadaro Health Clinic",Kubau,Karreh,primary,public
+KD-KBU-0029,"Matangi Health Clinic",Kubau,Karreh,primary,public
+KD-KBU-0030,"Hayin Gada Nasaru Health Clinic",Kubau,Karreh,primary,public
+KD-KBU-0031,"Kubau Primary Health Centre",Kubau,Kubau,primary,public
+KD-KBU-0032,"Kafi Health Clinic",Kubau,Kubau,primary,public
+KD-KBU-0033,"Mah Primary Health Centre",Kubau,Mah,primary,public
+KD-KBU-0034,"Dokan Tagwai Health Clinic",Kubau,Mah,primary,public
+KD-KBU-0035,"Dokan Rago Health Clinic",Kubau,Mah,primary,public
+KD-KBU-0036,"Dokan Toro Health Clinic",Kubau,Mah,primary,public
+KD-KBU-0037,"Kuraye Health Clinic",Kubau,Mah,primary,public
+KD-KBU-0038,"Rikochi Health Clinic",Kubau,Mah,primary,public
+KD-KBU-0039,"Talata Health Clinic",Kubau,Mah,primary,public
+KD-KBU-0040,"Karaba Health Clinic",Kubau,Mah,primary,public
+KD-KBU-0041,"Pambegua Primary Health Centre",Kubau,Pambegua,primary,public
+KD-KBU-0042,"Danmaliki Health Clinic",Kubau,Pambegua,primary,public
+KD-KBU-0043,"Sabon Layi Health Clinic",Kubau,Pambegua,primary,public
+KD-KBU-0044,"Kamfani Maude Primary Health Centre",Kubau,Zabi,primary,public
+KD-KBU-0045,"Anguwan Dogo Health Clinic",Kubau,Zabi,primary,public
+KD-KBU-0046,"Anguwan Mamuda Health Clinic",Kubau,Zabi,primary,public
+KD-KBU-0047,"Dankande Health Clinic",Kubau,Zuntu,primary,public
+KD-KBU-0048,"Wazabi Health Clinic",Kubau,Zuntu,primary,public
+KD-KBU-0049,"Zuntu Model Primary Health Care",Kubau,Zuntu,primary,public
+KD-KCH-0001,"Crossing Health Clinic",Kachia,Agunu,primary,public
+KD-KCH-0002,"Gadanaji Health Clinic",Kachia,Agunu,primary,public
+KD-KCH-0003,"Kuturan Rimi Health Clinic",Kachia,Agunu,primary,public
+KD-KCH-0004,"Sakwai Health Clinic",Kachia,Agunu,primary,public
+KD-KCH-0005,"Agunu Dutse Primary Health Centre",Kachia,Agunu,primary,public
+KD-KCH-0006,"Abron Health Clinic",Kachia,Ankwa,primary,public
+KD-KCH-0007,"Unguwan Bawa Health Clinic",Kachia,Ankwa,primary,public
+KD-KCH-0008,"Pachi Health Clinic",Kachia,Ankwa,primary,public
+KD-KCH-0009,"Yaji Health Clinic",Kachia,Ankwa,primary,public
+KD-KCH-0010,"Ankwa Primary Health Centre",Kachia,Ankwa,primary,public
+KD-KCH-0011,"Akwando Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0012,"Anturu Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0013,"Ariko Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0014,"Barga Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0015,"Gora Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0016,"Impi Kuturmi Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0017,"Kigwali Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0018,"Kintaro Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0019,"Koron Tsoho Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0020,"Tsakiya Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0021,"Unguwan Toka Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0022,"Impi Kadara Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0023,"Katon Kasa Health Clinic",Kachia,Awon,primary,public
+KD-KCH-0024,"Awon Primary Health Centre",Kachia,Awon,primary,public
+KD-KCH-0025,"Akilibu Health Clinic",Kachia,Doka,primary,public
+KD-KCH-0026,"Inlowo Health Clinic",Kachia,Doka,primary,public
+KD-KCH-0027,"Rijana Health Clinic",Kachia,Doka,primary,public
+KD-KCH-0028,"Doka (Kachi) Primary Health Centre",Kachia,Doka,primary,public
+KD-KCH-0029,"Dagwarga Health Clinic",Kachia,Gumel,primary,public
+KD-KCH-0030,"Gumel Health Clinic",Kachia,Gumel,primary,public
+KD-KCH-0031,"Kurmin Baba Health Clinic",Kachia,Gumel,primary,public
+KD-KCH-0032,"Kurmin Mazuga Primary Health Centre",Kachia,Gumel,primary,public
+KD-KCH-0033,"Badoko Health Clinic",Kachia,Katari,primary,public
+KD-KCH-0034,"Katari Primary Health Clinic",Kachia,Katari,primary,public
+KD-KCH-0035,"Kachia Primary Health Centre",Kachia,Kachia,primary,public
+KD-KCH-0036,"Unguwan Mission Health Clinic",Kachia,Kachia,primary,public
+KD-KCH-0037,"Azara Health Clinic",Kachia,Bishini,primary,public
+KD-KCH-0038,"Iddoh Health Clinic",Kachia,Bishini,primary,public
+KD-KCH-0039,"Kurmin Iya Health Clinic",Kachia,Bishini,primary,public
+KD-KCH-0040,"Bishini Primary Health Centre",Kachia,Bishini,primary,public
+KD-KCH-0041,"Antong Health Clinic",Kachia,"Kurmin Musa",primary,public
+KD-KCH-0042,"Gidan Jibir Health Clinic",Kachia,"Kurmin Musa",primary,public
+KD-KCH-0043,"Kurmin Musa Primary Health Centre",Kachia,"Kurmin Musa",primary,public
+KD-KCH-0044,"Health Facility Kwaturu Hanya",Kachia,Kwaturu,primary,public
+KD-KCH-0045,"Kwaturu Usman Health Clinic",Kachia,Kwaturu,primary,public
+KD-KCH-0046,"Tsauni Primary Health Centre",Kachia,Kwaturu,primary,public
+KD-KCH-0047,"Health Clinic Yarbon",Kachia,"Gidan Tagwai",primary,public
+KD-KCH-0048,"Dadan 1 Health Clinic",Kachia,"Gidan Tagwai",primary,public
+KD-KCH-0049,"Gidan Gyara Health Clinic",Kachia,"Gidan Tagwai",primary,public
+KD-KCH-0050,"Kufai Gidan Tagwai Health Clinic",Kachia,"Gidan Tagwai",primary,public
+KD-KCH-0051,"Walijo Health Clinic",Kachia,"Gidan Tagwai",primary,public
+KD-KCH-0052,"Gidan Tagwai Primary Health Care Centre",Kachia,"Gidan Tagwai",primary,public
+KD-KCH-0053,"Gidan Mana Health Clinic",Kachia,"Sabon Sarki",primary,public
+KD-KCH-0054,"Jaban Kogo Health Clinic",Kachia,"Sabon Sarki",primary,public
+KD-KCH-0055,"Kwagiri Health Clinic",Kachia,"Sabon Sarki",primary,public
+KD-KCH-0056,"Dangyolmi Health Clinic",Kachia,"Sabon Sarki",primary,public
+KD-KCH-0057,"Sabon Sarki Primary Health Centre",Kachia,"Sabon Sarki",primary,public
+KD-KDA-0001,"Doka Primary Health Centre",Kudan,Doka,primary,public
+KD-KDA-0002,"Kyadi Health Clinic",Kudan,Doka,primary,public
+KD-KDA-0003,"Guibi Health Clinic",Kudan,Doka,primary,public
+KD-KDA-0004,"Mazara Health Clinic",Kudan,Doka,primary,public
+KD-KDA-0005,"Garu Primary Health Centre",Kudan,Garu,primary,public
+KD-KDA-0006,"Lafiya (Garu) Health Clinic",Kudan,Garu,primary,public
+KD-KDA-0007,"Dandabo Health Clinic",Kudan,Garu,primary,public
+KD-KDA-0008,"Hunkuyi Primary Health Centre",Kudan,Hunkuyi,primary,public
+KD-KDA-0009,"Kauran Wali Model Primary Health Centre",Kudan,"Kauran Wali North",primary,public
+KD-KDA-0010,"Dangashi Primary Health Centre",Kudan,"Kauran Wali South",primary,public
+KD-KDA-0011,"Dandabo Kauran Wali Primary Health Care Clinic",Kudan,"Kauran Wali South",primary,public
+KD-KDA-0012,"Kudan Primary Health Centre",Kudan,Kudan,primary,public
+KD-KDA-0013,"Damaski Health Clinic",Kudan,Kudan,primary,public
+KD-KDA-0014,"Nasarawa (Kudan) Health Clinic",Kudan,Kudan,primary,public
+KD-KDA-0015,"Ma'aji Health Clinic",Kudan,Kudan,primary,public
+KD-KDA-0016,"Matarawa Health Clinic",Kudan,Kudan,primary,public
+KD-KDA-0017,"Likoro Health Care",Kudan,Likoro,primary,public
+KD-KDA-0018,"Kushigi Health Clinic",Kudan,Likoro,primary,public
+KD-KDA-0019,"Primary Health Center Sabon Gari",Kudan,"Sabon Gari",primary,public
+KD-KDA-0020,"Dumuga Health Clinic",Kudan,"Sabon Gari",primary,public
+KD-KDA-0021,"Kyaudai Health Centre",Kudan,"Sabon Gari",primary,public
+KD-KDA-0022,"Jaja Health Clinic",Kudan,"Sabon Gari",primary,public
+KD-KDA-0023,"Dufa Dufa Health Clinic",Kudan,"Sabon Gari",primary,public
+KD-KDA-0024,"Danbami Health Clinic",Kudan,"Sabon Gari",primary,public
+KD-KDA-0025,"Danmakwarwa Health Clinic",Kudan,"Sabon Gari",primary,public
+KD-KDA-0026,"Musawa Health Clinic",Kudan,"Sabon Gari",primary,public
+KD-KDA-0027,"Bagaddi Health Clinic",Kudan,Taba,primary,public
+KD-KDA-0028,"Dankala Health Clinic",Kudan,Taba,primary,public
+KD-KDA-0029,"Dantaro Health Clinic",Kudan,Taba,primary,public
+KD-KDA-0030,"Hawan Maimashi Health Clinic",Kudan,Taba,primary,public
+KD-KDA-0031,"Kada Kada Health Clinic",Kudan,Taba,primary,public
+KD-KDA-0032,"Mahuta (Kudan) Health Clinic",Kudan,Taba,primary,public
+KD-KDA-0033,"Taba Primary Health Centre",Kudan,Taba,primary,public
+KD-KDA-0034,"Tashan Jirgi Health Clinic",Kudan,Taba,primary,public
+KD-KDA-0035,"Tashan Kade Primary Health Centre",Kudan,Zabi,primary,public
+KD-KDA-0036,"Dandako Health Clinic",Kudan,Zabi,primary,public
+KD-KDA-0037,"Zabi Health Clinic",Kudan,Zabi,primary,public
+KD-KDN-0001,"Primary Health Centre Warri Street","Kaduna North",Maiburuji,primary,public
+KD-KDN-0002,"Zakari isah memorial primary health care","Kaduna North","Dadi Riba",primary,public
+KD-KDN-0003,"Unguwar Shanu Primary Health Centre","Kaduna North","Unguwan Shanu",primary,public
+KD-KDN-0004,"Abakpa Primary Health Clinic","Kaduna North","Ung. Shanu",primary,public
+KD-KDN-0005,"Junction Road Primary Health Care Centre","Kaduna North",Sardauna,primary,public
+KD-KDN-0006,"Unguwar Dosa Primary Health Care","Kaduna North","Unguwan Dosa",primary,public
+KD-KDN-0007,"Unguwar Sarki Primary Health Centre","Kaduna North","Unguwan Sarki",primary,public
+KD-KDN-0008,"Hayin Banki Primary Health Centre","Kaduna North","Hayin Banki",primary,public
+KD-KDN-0009,"PHC Ungwan kanawa","Kaduna North","Hayin Banki",primary,public
+KD-KDN-0010,"Badarawa Primary Health Centre","Kaduna North",Badarawa,primary,public
+KD-KDN-0011,"Mohammed Bello Tukur Memorial Primary Health Centre","Kaduna North",Badarawa,primary,public
+KD-KDN-0012,"Unguwan Rimi Primary Health Centre","Kaduna North","Unguwan Rimi",primary,public
+KD-KDN-0013,"Kabala Primary Health Care Centre","Kaduna North","Kabala Doki",primary,public
+KD-KDN-0014,"Alh Muazu Doka Memorial Primary Health Centre","Kaduna North",Shaba,primary,public
+KD-KDN-0015,"Unguwan Gwari Health Clinic","Kaduna North",Kawo,primary,public
+KD-KDN-0016,"Rafin Guza Primary Health Centre","Kaduna North",Kawo,primary,public
+KD-KDS-0001,"Badikko Primary Health Centre","Kaduna South",Badikko,primary,public
+KD-KDS-0002,"Kurmin Mashi Primary Health Centre","Kaduna South",Badiko,primary,public
+KD-KDS-0003,"Barnawa (Hajiya Asamau) Health Clinic","Kaduna South",Barnawa,primary,public
+KD-KDS-0004,"Kurmin Gwari Primary Health Centre","Kaduna South","Kakuri Gwari",primary,public
+KD-KDS-0005,"Kurmin Gwari Tuberculosis and Leprosy Control Unit","Kaduna South","Kakuri Gwari",primary,public
+KD-KDS-0006,"Unguwar Makama Health Clinic","Kaduna South","Kakuri Gwari",primary,public
+KD-KDS-0007,"Kakuri Hausa Primary Health Centre","Kaduna South","Kakuri Hausa",primary,public
+KD-KDS-0008,"Makera Health Clinic","Kaduna South",Makera,primary,public
+KD-KDS-0009,"Down Quarter Primary Health Centre","Kaduna South",Makera,primary,public
+KD-KDS-0010,"Kagoro Road Health Clinic","Kaduna South","Sabon Gari North",primary,public
+KD-KDS-0011,"Unguwar Muazu Primary Health Centre","Kaduna South","Sabon Gari West",primary,public
+KD-KDS-0012,"Kabala West Primary Health Centre","Kaduna South","Sabon Gari West",primary,public
+KD-KDS-0013,"Kabala West Health Clinic","Kaduna South","Sabon Gari West",primary,public
+KD-KDS-0014,"Kubau Road Primary Health Centre","Kaduna South","Sabon Gari South",primary,public
+KD-KDS-0015,"Television Primary Health Centre","Kaduna South",Television,primary,public
+KD-KDS-0016,"Unguwar Maichibi Primary Health Centre","Kaduna South",Television,primary,public
+KD-KDS-0017,"Bima Road Primary Health Centre","Kaduna South","Tudun Nupawa",primary,public
+KD-KDS-0018,"Tudun Wada Family Health Unit","Kaduna South","Tudun Wada North",primary,public
+KD-KDS-0019,"Lawal Garba Health Clinic","Kaduna South","Tudun Wada South",primary,public
+KD-KDS-0020,"Zango Road (Tbl) Primary Health Centre","Kaduna South","Tudun Wada South",primary,public
+KD-KDS-0021,"Musabaka Primary Health Care Clinic","Kaduna South","Tudun Wada South",primary,public
+KD-KDS-0022,"Kikinau Primary Health Centre (Amina Nmadi)","Kaduna South","Tudun Wada South",primary,public
+KD-KDS-0023,"Unguwar Sanusi Primary Health Centre","Kaduna South","Ungwawan Sunusi",primary,public
+KD-KDS-0024,"Askolaye Primary Health Clinic","Kaduna South","Ungwawan Sunusi",primary,public
+KD-KGK-0001,"Kukui Primary Health Clinic",Kagarko,Kukui,primary,public
+KD-KGK-0002,"Kusam Health Clinic",Kagarko,Kukui,primary,public
+KD-KGK-0003,"Iche Kasa Health Clinic",Kagarko,Kukui,primary,public
+KD-KGK-0004,"Kosoh Health Clinic",Kagarko,Kukui,primary,public
+KD-KGK-0005,"Akoti Primary Health Centre",Kagarko,"Kagarko North",primary,public
+KD-KGK-0006,"Unguwar Waje Kagarko Health Clinic",Kagarko,"Kagarko North",primary,public
+KD-KGK-0007,"Pahbaki Health Clinic",Kagarko,"Kagarko North",primary,public
+KD-KGK-0008,"Kagarko Primary Health Centre",Kagarko,"Kagarko South",primary,public
+KD-KGK-0009,"Janjala Health Clinic",Kagarko,"Kagarko South",primary,public
+KD-KGK-0010,"Sabo Iche Health Clinic",Kagarko,"Kagarko South",primary,public
+KD-KGK-0011,"Kudiri Health Clinic",Kagarko,"Kagarko South",primary,public
+KD-KGK-0012,"Kuse Health Centre",Kagarko,"Kagarko South",primary,public
+KD-KGK-0013,"Dogon Daji Health Centre",Kagarko,"Kagarko South",primary,public
+KD-KGK-0014,"Iddah Primary Health Centre",Kagarko,Iddah,primary,public
+KD-KGK-0015,"Npape Health Centre",Kagarko,Iddah,primary,public
+KD-KGK-0016,"Chakwama Health Clinic",Kagarko,Iddah,primary,public
+KD-KGK-0017,"Taffa Health Clinic",Kagarko,Iddah,primary,public
+KD-KGK-0018,"Kpechi Health Clinic",Kagarko,Iddah,primary,public
+KD-KGK-0019,"Jere Primary Health Centre",Kagarko,"Jere North",primary,public
+KD-KGK-0020,"Gujeni Health Clinic",Kagarko,"Jere North",primary,public
+KD-KGK-0021,"Chinka Health Clinic",Kagarko,"Jere North",primary,public
+KD-KGK-0022,"Kwasare Primary Health Centre",Kagarko,"Jere South",primary,public
+KD-KGK-0023,"Latiko Health Clinic",Kagarko,"Jere South",primary,public
+KD-KGK-0024,"Dumale Health Clinic",Kagarko,"Jere South",primary,public
+KD-KGK-0025,"Kubacha Primary Health Centre",Kagarko,Katugal,primary,public
+KD-KGK-0026,"Nkojo Health Clinic",Kagarko,Katugal,primary,public
+KD-KGK-0027,"Katugal Health Centre",Kagarko,Katugal,primary,public
+KD-KGK-0028,"Katugal Cikin Gari Health Clinic",Kagarko,Katugal,primary,public
+KD-KGK-0029,"Kushamfa Health Clinic",Kagarko,Katugal,primary,public
+KD-KGK-0030,"Kurmin Jibrin Primary Health Centre",Kagarko,"Kurmin Jibrin",primary,public
+KD-KGK-0031,"Memdor Sabon Gida Health Centre",Kagarko,"Kurmin Jibrin",primary,public
+KD-KGK-0032,"Chigwa Health Clinic",Kagarko,"Kurmin Jibrin",primary,public
+KD-KGK-0033,"Shada Lafiya Health Clinic",Kagarko,"Kurmin Jibrin",primary,public
+KD-KGK-0034,"Chilla Health Clinic",Kagarko,Kushe,primary,public
+KD-KGK-0035,"Kafarma Health Clinic",Kagarko,Kushe,primary,public
+KD-KGK-0036,"Kasabere Health Clinic",Kagarko,Kushe,primary,public
+KD-KGK-0037,"Kushe Fada Health Clinic",Kagarko,Kushe,primary,public
+KD-KGK-0038,"Kushe Makaranta Health Clinic",Kagarko,Kushe,primary,public
+KD-KGK-0039,"Pan Kore Health Clinic",Kagarko,Kushe,primary,public
+KD-KGK-0040,"Rafin Kimba Health Clinic",Kagarko,Kushe,primary,public
+KD-KGK-0041,"Dogon Kurmi Primary Health Centre",Kagarko,Kushe,primary,public
+KD-KGK-0042,"Aribi Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0043,"Bediye Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0044,"Dogon Daji 2 Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0045,"Kabara Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0046,"Kahir Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0047,"Kasaru Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0048,"Kuratam Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0049,"Kurmin Dangana Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0050,"Kutaho Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0051,"Ruzai Health Clinic",Kagarko,Aribi,primary,public
+KD-KGK-0052,"Primary health center kenyi",Kagarko,Aribi,primary,public
+KD-KJR-0001,"Afogo Health Clinic",Kajuru,Afogo,primary,public
+KD-KJR-0002,"Sabon Gari Afogo Health Clinic",Kajuru,Afogo,primary,public
+KD-KJR-0003,"Kurmin Idon Health Centre",Kajuru,Afogo,primary,public
+KD-KJR-0004,"Ibirah Health Clinic",Kajuru,Afogo,primary,public
+KD-KJR-0005,"Iburu Primary Health Centre",Kajuru,Afogo,primary,public
+KD-KJR-0006,"Danbagudu Health Clinic",Kajuru,Afogo,primary,public
+KD-KJR-0007,"Buda Primary Health Centre",Kajuru,Buda,primary,public
+KD-KJR-0008,"Janwuriya Health Centre",Kajuru,Buda,primary,public
+KD-KJR-0009,"Idon Hanya Health Clinic",Kajuru,Idon,primary,public
+KD-KJR-0010,"Makyalli Primary Health Care Clinic",Kajuru,Idon,primary,public
+KD-KJR-0011,"Idon Gida Health Clinic",Kajuru,Idon,primary,public
+KD-KJR-0012,"Doka (Kajuru) Health Clinic",Kajuru,Idon,primary,public
+KD-KJR-0013,"Iri Gari Primary Health Centre",Kajuru,Idon,primary,public
+KD-KJR-0014,"Angwan Pada Health Centre",Kajuru,Idon,primary,public
+KD-KJR-0015,"Iri Station Health Clinic",Kajuru,Idon,primary,public
+KD-KJR-0016,"Kajuru Primary Health Centre",Kajuru,Kajuru,primary,public
+KD-KJR-0017,"Kyamara Health Clinic",Kajuru,Kajuru,primary,public
+KD-KJR-0018,"Gyengere Health Clinic",Kajuru,Kajuru,primary,public
+KD-KJR-0019,"Iduh Health Clinic",Kajuru,Kallah,primary,public
+KD-KJR-0020,"Kallah Primary Health Centre",Kajuru,Kallah,primary,public
+KD-KJR-0021,"Libere Health Clinic",Kajuru,Kallah,primary,public
+KD-KJR-0022,"Gefe Health Clinic",Kajuru,Kallah,primary,public
+KD-KJR-0023,"Kasuwan Magani Primary Health Centre",Kajuru,"Kasuwan Magani",primary,public
+KD-KJR-0024,"Dutsen Gaiya Health Clinic",Kajuru,"Kasuwan Magani",primary,public
+KD-KJR-0025,"Kufana Primary Health Centre",Kajuru,Kufana,primary,public
+KD-KJR-0026,"Rubu Health Clinic",Kajuru,Kufana,primary,public
+KD-KJR-0027,"Anguwan Day Rotary Iyaye Health Clinic",Kajuru,Kufana,primary,public
+KD-KJR-0028,"Rafin Kunu Health Clinic",Kajuru,Kufana,primary,public
+KD-KJR-0029,"Sabon Gari Kufana Health Clinic",Kajuru,Kufana,primary,public
+KD-KJR-0030,"Angwa Aku Health Clinic",Kajuru,Kufana,primary,public
+KD-KJR-0031,"Mararaban Kajuru Maternity and Child Health Clinic",Kajuru,Kufana,primary,public
+KD-KJR-0032,"Maro Primary Health Centre",Kajuru,Maro,primary,public
+KD-KJR-0033,"Chibiya Health Clinic",Kajuru,Maro,primary,public
+KD-KJR-0034,"Bakira Health Clinic",Kajuru,Maro,primary,public
+KD-KJR-0035,"Dogon Noma Health Clinic",Kajuru,Maro,primary,public
+KD-KJR-0036,"Unguwan Gambo Health Clinic",Kajuru,Maro,primary,public
+KD-KJR-0037,"Health Clinic Ogakallah",Kajuru,Maro,primary,public
+KD-KJR-0038,"Bauda Health Clinic",Kajuru,Maro,primary,public
+KD-KJR-0039,"Angwar Barde Health Clinic",Kajuru,Maro,primary,public
+KD-KJR-0040,"Karamai Health Clinic",Kajuru,Maro,primary,public
+KD-KJR-0041,"Gidan Gajere Primary Health Clinic",Kajuru,Maro,primary,public
+KD-KJR-0042,"Rimau Primary Health Centre",Kajuru,Rimau,primary,public
+KD-KJR-0043,"Ekuzeh Health Clinic",Kajuru,Rimau,primary,public
+KD-KJR-0044,"Issabe Health Clinic",Kajuru,Rimau,primary,public
+KD-KJR-0045,"Akusha Primary Health Care Clinic",Kajuru,Rimau,primary,public
+KD-KJR-0046,"Kutura Station Health Clinic",Kajuru,Tantatu,primary,public
+KD-KJR-0047,"Tantatu Primary Health Centre",Kajuru,Tantatu,primary,public
+KD-KRA-0001,"Maraban Agban Primary Health Centre",Kaura,Agban,primary,public
+KD-KRA-0002,"Garaje Model Primary Health Centre",Kaura,Agban,primary,public
+KD-KRA-0003,"Tsonje Health Clinic",Kaura,Agban,primary,public
+KD-KRA-0004,"Agban Health Clinic",Kaura,Agban,primary,public
+KD-KRA-0005,"Bondong Maternity and Child Health Clinic",Kaura,Bondong,primary,public
+KD-KRA-0006,"Biniki Health Centre",Kaura,Bondong,primary,public
+KD-KRA-0007,"Matuak Primary Health Centre",Kaura,Bondong,primary,public
+KD-KRA-0008,"Unguwar Kaya Health Clinic",Kaura,Bondong,primary,public
+KD-KRA-0009,"Unguwar Gata Health Clinic",Kaura,Bondong,primary,public
+KD-KRA-0010,"Fada Maternity and Child Health Clinic",Kaura,Fada,primary,public
+KD-KRA-0011,"Fada Daji Health Clinic",Kaura,Fada,primary,public
+KD-KRA-0012,"Dutsen Kagoro Health Clinic",Kaura,Fada,primary,public
+KD-KRA-0013,"Tachira Maternity and Child Health Clinic",Kaura,Kadarko,primary,public
+KD-KRA-0014,"Kadarko Primary Health Centre",Kaura,Kadarko,primary,public
+KD-KRA-0015,"Dusai Health Centre",Kaura,Kadarko,primary,public
+KD-KRA-0016,"Kaura Maternity and Child Health Clinic",Kaura,Kaura,primary,public
+KD-KRA-0017,"Anturung Health Clinic",Kaura,Kaura,primary,public
+KD-KRA-0018,"Gizagwai Community Health Clinic",Kaura,Kaura,primary,public
+KD-KRA-0019,"Turaki Buga Memorial Hospital",Kaura,Kpak,primary,public
+KD-KRA-0020,"Madamai Health Clinic",Kaura,Kpak,primary,public
+KD-KRA-0021,"Kukum Gida Health Clinic",Kaura,Kukum,primary,public
+KD-KRA-0022,"Kukum Daji Health Clinic",Kaura,Kukum,primary,public
+KD-KRA-0023,"Zakwa Health Clinic",Kaura,Kukum,primary,public
+KD-KRA-0024,"Kukum Dutse Maternity and Child Health Clinic",Kaura,Kukum,primary,public
+KD-KRA-0025,"Tum Model Health Centre",Kaura,Mallagum,primary,public
+KD-KRA-0026,"Mallagum 1 Health Clinic",Kaura,Mallagum,primary,public
+KD-KRA-0027,"Mallagum 2 Maternity and Child Health Clinic",Kaura,Mallagum,primary,public
+KD-KRA-0028,"Manchok Primary Health Clinic",Kaura,Manchok,primary,public
+KD-KRA-0029,"Mahuta Manchok Health Clinic",Kaura,Manchok,primary,public
+KD-KRA-0030,"Sabon Gari Maternity and Child Health Clinic",Kaura,Zankan,primary,public
+KD-KRA-0031,"Zangang Health Clinic",Kaura,Zankan,primary,public
+KD-KRA-0032,"Fada Attakar Health Clinic",Kaura,Zankan,primary,public
+KD-KRA-0033,"Zankan Health Clinic",Kaura,Zankan,primary,public
+KD-KRU-0001,"Bakin Kogi Primary Health Centre",Kauru,Badurum,primary,public
+KD-KRU-0002,"Badurum Kasa Health Clinic",Kauru,Badurum,primary,public
+KD-KRU-0003,"Kurmin Rizga Health Clinic",Kauru,Badurum,primary,public
+KD-KRU-0004,"Kurmin Ruwa Health Clinic",Kauru,Badurum,primary,public
+KD-KRU-0005,"Kidugu Model Primary Health Clinic",Kauru,Bital,primary,public
+KD-KRU-0006,"Kusheka Health Clinic",Kauru,Bital,primary,public
+KD-KRU-0007,"Kaibi Health Clinic",Kauru,Bital,primary,public
+KD-KRU-0008,"Kinugun Gida Health Clinic",Kauru,Bital,primary,public
+KD-KRU-0009,"Kiwollo Health Clinic",Kauru,Bital,primary,public
+KD-KRU-0010,"Damakasuwa Primary Health Centre",Kauru,Damakasuwa,primary,public
+KD-KRU-0011,"Fadan Chawai Health Clinic",Kauru,Damakasuwa,primary,public
+KD-KRU-0012,"Ribang Health Clinic",Kauru,Damakasuwa,primary,public
+KD-KRU-0013,"Dokan Karji Primary Health Centre",Kauru,Dawaki,primary,public
+KD-KRU-0014,"Kadage Health Clinic",Kauru,Dawaki,primary,public
+KD-KRU-0015,"Dokan Yahaya Health Clinic",Kauru,Dawaki,primary,public
+KD-KRU-0016,"Majidadi Health Clinic",Kauru,Dawaki,primary,public
+KD-KRU-0017,"Geshere Primary Health Clinic",Kauru,Geshere,primary,public
+KD-KRU-0018,"Kono Primary Health Centre",Kauru,Geshere,primary,public
+KD-KRU-0019,"Binawa Fuloti Health Clinic",Kauru,Geshere,primary,public
+KD-KRU-0020,"Binawa Babban Fadama",Kauru,Geshere,primary,public
+KD-KRU-0021,"Dingi Health Clinic",Kauru,Geshere,primary,public
+KD-KRU-0022,"Kabene Health Clinic",Kauru,Geshere,primary,public
+KD-KRU-0023,"Kamaru Primary Health Centre",Kauru,Kamaru,primary,public
+KD-KRU-0024,"Kikirin Health Clinic",Kauru,Kamaru,primary,public
+KD-KRU-0025,"Kagadama Primary Health Centre",Kauru,"Kauru East",primary,public
+KD-KRU-0026,"Yadi Basic Health Clinic",Kauru,"Kauru East",primary,public
+KD-KRU-0027,"Kahuta Health Clinic",Kauru,"Kauru East",primary,public
+KD-KRU-0028,"Ibada Health Clinic",Kauru,"Kauru East",primary,public
+KD-KRU-0029,"Kauru Primary Health Centre",Kauru,"Kauru West",primary,public
+KD-KRU-0030,"Kwassam Primary Health Centre",Kauru,Kwassam,primary,public
+KD-KRU-0031,"Kuyan Bana Primary Health Centre",Kauru,Kwassam,primary,public
+KD-KRU-0032,"Galadimawa Primary Health Centre",Kauru,Kwassam,primary,public
+KD-KRU-0033,"Garmadi Primary Health Centre",Kauru,Kwassam,primary,public
+KD-KRU-0034,"Fagen Rawa Primary Health Centre",Kauru,Kwassam,primary,public
+KD-KRU-0035,"Dandaura Primary Health Centre",Kauru,Makami,primary,public
+KD-KRU-0036,"Unguwan Noma Health Clinic",Kauru,Makami,primary,public
+KD-KRU-0037,"Makami Health Clinic",Kauru,Makami,primary,public
+KD-KRU-0038,"Barwa Health Clinic",Kauru,Makami,primary,public
+KD-KRU-0039,"Rahama Primary Health Centre",Kauru,Pari,primary,public
+KD-KRU-0040,"Kiffin Health Clinic",Kauru,Pari,primary,public
+KD-KRU-0041,"Kizachi Health Clinic",Kauru,Pari,primary,public
+KD-KRU-0042,"Chori Health Clinic",Kauru,Pari,primary,public
+KD-LRE-0001,"Abadawa Primary Health Centre",Lere,Abadawa,primary,public
+KD-LRE-0002,"Federe Health Clinic",Lere,Abadawa,primary,public
+KD-LRE-0003,"Sheni Health Clinic",Lere,Abadawa,primary,public
+KD-LRE-0004,"Domawa a Health Clinic",Lere,Abadawa,primary,public
+KD-LRE-0005,"Domawa b Health Clinic",Lere,Abadawa,primary,public
+KD-LRE-0006,"Dan Alhaji Primary Health Centre",Lere,Dan-Alhaji,primary,public
+KD-LRE-0007,"Agaji Health Clinic",Lere,Dan-Alhaji,primary,public
+KD-LRE-0008,"Tabo Tabo Health Clinic",Lere,Dan-Alhaji,primary,public
+KD-LRE-0009,"Dokan Dan Bala Health Clinic",Lere,Dan-Alhaji,primary,public
+KD-LRE-0010,"Mahanga Health Clinic",Lere,Dan-Alhaji,primary,public
+KD-LRE-0011,"Wawan Rafi Health Clinic",Lere,Dan-Alhaji,primary,public
+KD-LRE-0012,"Juran Kurama Health Clinic",Lere,Dan-Alhaji,primary,public
+KD-LRE-0013,"Maskawa Health Clinic",Lere,Dan-Alhaji,primary,public
+KD-LRE-0014,"Bijimai Health Clinic",Lere,Dan-Alhaji,primary,public
+KD-LRE-0015,"Makura Primary Health Care Clinic",Lere,Dan-Alhaji,primary,public
+KD-LRE-0016,"Garun Kurama Primary Health Centre",Lere,Garu/Mariri,primary,public
+KD-LRE-0017,"Mariri Health Clinic",Lere,Garu/Mariri,primary,public
+KD-LRE-0018,"Jamaariya Health Clinic",Lere,Garu/Mariri,primary,public
+KD-LRE-0019,"Piti Warsa Health Clinic",Lere,Garu/Mariri,primary,public
+KD-LRE-0020,"Kurmin Dodo Health Clinic",Lere,Garu/Mariri,primary,public
+KD-LRE-0021,"Karan Bana Health Clinic",Lere,Garu/Mariri,primary,public
+KD-LRE-0022,"Kaki Dare Primary Health Centre",Lere,Gure/Kahugu,primary,public
+KD-LRE-0023,"Gure Health Clinic",Lere,Gure/Kahugu,primary,public
+KD-LRE-0024,"Karimbu Health Clinic",Lere,Gure/Kahugu,primary,public
+KD-LRE-0025,"Kawere Health Clinic",Lere,Gure/Kahugu,primary,public
+KD-LRE-0026,"Udammi Health Clinic",Lere,Gure/Kahugu,primary,public
+KD-LRE-0027,"Fadan Kahugu Health Clinic",Lere,Gure/Kahugu,primary,public
+KD-LRE-0028,"Budun Kahugu Health Clinic",Lere,Gure/Kahugu,primary,public
+KD-LRE-0029,"Kitimi Health Clinic",Lere,Gure/Kahugu,primary,public
+KD-LRE-0030,"Jonah Nuhu Clinic Kuduru",Lere,Gure/Kahugu,primary,public
+KD-LRE-0031,"Kayarda Primary Health Centre",Lere,Kayarda,primary,public
+KD-LRE-0032,"Wuroko Health Clinic",Lere,Kayarda,primary,public
+KD-LRE-0033,"Goron Dutse Health Clinic",Lere,Kayarda,primary,public
+KD-LRE-0034,"Kaku Kurama Health Clinic",Lere,Kayarda,primary,public
+KD-LRE-0035,"Kaku Sama Health Clinic",Lere,Kayarda,primary,public
+KD-LRE-0036,"Manunfashi Health Clinic",Lere,Kayarda,primary,public
+KD-LRE-0037,"Anguwar Kimba Health Clinic",Lere,Kayarda,primary,public
+KD-LRE-0038,"Galma Primary Health Care Clinic",Lere,Kayarda,primary,public
+KD-LRE-0039,"Anguwar Hayatu Modern Primary Health Centre",Lere,Kudaru,primary,public
+KD-LRE-0040,"Maigamo Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0041,"Jankasa Primary Health Care Clinic",Lere,Kudaru,primary,public
+KD-LRE-0042,"Yarkasuwa Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0043,"Ashema Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0044,"Ashema a Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0045,"Ukissa Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0046,"Tsurutawa Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0047,"Anguwar Sarki Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0048,"Rumaiya Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0049,"Alwalu Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0050,"Kudaru Health Clinic",Lere,Kudaru,primary,public
+KD-LRE-0051,"Lazuru Primary Health Centre",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0052,"Dokan Lere Health Clinic",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0053,"Isheme Health Clinic",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0054,"Tudai Primary Health Centre",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0055,"Kafin Lazuru Health Clinic",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0056,"Kafin Tudai Health Clinic",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0057,"Durmi Health Clinic",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0058,"Gida Dutse Health Clinic",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0059,"Krosha Health Clinic",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0060,"Babban Fadama Health Clinic",Lere,Lazuru/Tudai,primary,public
+KD-LRE-0061,"Lere Primary Health Centre",Lere,Lere,primary,public
+KD-LRE-0062,"Sigau Primary Health Centre",Lere,Lere,primary,public
+KD-LRE-0063,"Gamagira Health Clinic",Lere,Lere,primary,public
+KD-LRE-0064,"Unguwan Jika Primary Health Centre",Lere,Lere,primary,public
+KD-LRE-0065,"Dan Alhaji 2 Health Clinic",Lere,Lere,primary,public
+KD-LRE-0066,"Jurawa Health Clinic",Lere,Lere,primary,public
+KD-LRE-0067,"Ramin Kura Model Primary Health Centre",Lere,"Ramin Kura",primary,public
+KD-LRE-0068,"Dogon Daji Health Clinic",Lere,"Ramin Kura",primary,public
+KD-LRE-0069,"Nazangi Health Clinic",Lere,"Ramin Kura",primary,public
+KD-LRE-0070,"Luwuna Health Clinic",Lere,"Ramin Kura",primary,public
+KD-LRE-0071,"Kargi Primary Health Centre",Lere,"Ramin Kura",primary,public
+KD-LRE-0072,"Jingir Health Clinic",Lere,"Ramin Kura",primary,public
+KD-LRE-0073,"Gasagora Health Clinic",Lere,"Ramin Kura",primary,public
+KD-LRE-0074,"unguwan bawa Primary Health Centre",Lere,"Sabon Birni",primary,public
+KD-LRE-0075,"Juran Kari Health Clinic",Lere,"Sabon Birni",primary,public
+KD-LRE-0076,"Anguwar Kura Health Clinic",Lere,"Sabon Birni",primary,public
+KD-LRE-0077,"Sabo Birnin Health Clinic",Lere,"Sabon Birni",primary,public
+KD-LRE-0078,"Danjaba Health Clinic",Lere,"Sabon Birni",primary,public
+KD-LRE-0079,"Saminaka Comprehensive Health Centre",Lere,Saminaka,primary,public
+KD-LRE-0080,"Saminaka Government Health Office",Lere,Saminaka,primary,public
+KD-MKF-0001,"Dandamisa Primary Health Centre",Makarfi,Dandamisa,primary,public
+KD-MKF-0002,"Marke Health Clinic",Makarfi,Dandamisa,primary,public
+KD-MKF-0003,"Anguwar Makera Health Clinic",Makarfi,Dandamisa,primary,public
+KD-MKF-0004,"Sabon Garin Daji Health Clinic",Makarfi,Dandamisa,primary,public
+KD-MKF-0005,"Danguzuri Primary Health Centre",Makarfi,Danguzuri,primary,public
+KD-MKF-0006,"Bargi Health Clinic",Makarfi,Danguzuri,primary,public
+KD-MKF-0007,"Dan Ayamaka Health Clinic",Makarfi,Danguzuri,primary,public
+KD-MKF-0008,"Ruma Health Clinic",Makarfi,Danguzuri,primary,public
+KD-MKF-0009,"Tashan Tsamiya Health Clinic",Makarfi,Danguzuri,primary,public
+KD-MKF-0010,"Tashan Yari Primary Health Clinic",Makarfi,Danguzuri,primary,public
+KD-MKF-0011,"Gazara Primary Health Centre",Makarfi,Gazara,primary,public
+KD-MKF-0012,"Makaurata Health Clinic",Makarfi,Gazara,primary,public
+KD-MKF-0013,"Sabon Garin Gazara Health Clinic",Makarfi,Gazara,primary,public
+KD-MKF-0014,"Giwaye Health Clinic",Makarfi,Gazara,primary,public
+KD-MKF-0015,"Gangara Health Clinic",Makarfi,Gazara,primary,public
+KD-MKF-0016,"Mahangi Health Clinic",Makarfi,Gazara,primary,public
+KD-MKF-0017,"Gimi Gari Primary Health Centre",Makarfi,Gimi,primary,public
+KD-MKF-0018,"Gimi Tasha Health Clinic",Makarfi,Gimi,primary,public
+KD-MKF-0019,"Rahama (Makarfi) Health Clinic",Makarfi,Gimi,primary,public
+KD-MKF-0020,"Soko Health Clinic",Makarfi,Gimi,primary,public
+KD-MKF-0021,"Gubuchi Primary Health Centre",Makarfi,Gubuchi,primary,public
+KD-MKF-0022,"Tudun Wada Gubuchi Health Clinic",Makarfi,Gubuchi,primary,public
+KD-MKF-0023,"Gwanki Primary Health Centre",Makarfi,Gwanki,primary,public
+KD-MKF-0024,"Kunkumi Health Clinic",Makarfi,Gwanki,primary,public
+KD-MKF-0025,"Dorayi Health Clinic",Makarfi,Gwanki,primary,public
+KD-MKF-0026,"Bakutaje Health Clinic",Makarfi,Gwanki,primary,public
+KD-MKF-0027,"Tafida Health Clinic",Makarfi,Gwanki,primary,public
+KD-MKF-0028,"Unguwar Jaji Health Clinic",Makarfi,Gwanki,primary,public
+KD-MKF-0029,"Makarfi Primary Health Centre",Makarfi,Makarfi,primary,public
+KD-MKF-0030,"Anguwan Geri Health Clinic",Makarfi,Makarfi,primary,public
+KD-MKF-0031,"Durum Health Clinic",Makarfi,Mayere,primary,public
+KD-MKF-0032,"Kuruntumawa Health Clinic",Makarfi,Mayere,primary,public
+KD-MKF-0033,"Anguwan Kolo Health Clinic",Makarfi,Mayere,primary,public
+KD-MKF-0034,"Mayere Primary Health Centre",Makarfi,Mayere,primary,public
+KD-MKF-0035,"Dankwaire Health Clinic",Makarfi,Mayere,primary,public
+KD-MKF-0036,"Nasarawan Doya Primary Health Centre",Makarfi,"Nasarawan Doya",primary,public
+KD-MKF-0037,"Kwatakware Health Clinic",Makarfi,"Nasarawan Doya",primary,public
+KD-MKF-0038,"Unguwar Liman",Makarfi,"Nasarawan Doya",primary,public
+KD-MKF-0039,"Kasuwan Mata Primary Health Centre",Makarfi,"Tudun Wada",primary,public
+KD-MKF-0040,"Dadin Kowa Health Clinic",Makarfi,"Tudun Wada",primary,public
+KD-SBA-0001,"Dan Wata Health Clinic",Soba,Danwata,primary,public
+KD-SBA-0002,"Maizare Health Clinic",Soba,Danwata,primary,public
+KD-SBA-0003,"Sobawa Health Clinic",Soba,Danwata,primary,public
+KD-SBA-0004,"Lungun Dankande Health Clinic",Soba,Danwata,primary,public
+KD-SBA-0005,"Sabon Gida Health Clinic",Soba,Danwata,primary,public
+KD-SBA-0006,"Takalafiya Health Clinic",Soba,Danwata,primary,public
+KD-SBA-0007,"Gamagira Primary Health Centre",Soba,Gamagira,primary,public
+KD-SBA-0008,"Danjaba Health Clinic",Soba,Gamagira,primary,public
+KD-SBA-0009,"Tama Health Clinic",Soba,Gamagira,primary,public
+KD-SBA-0010,"Gurbabiya Health Clinic",Soba,Gamagira,primary,public
+KD-SBA-0011,"Liman Ibada Health Clinic",Soba,Gamagira,primary,public
+KD-SBA-0012,"Sharifai Health Clinic",Soba,Garu,primary,public
+KD-SBA-0013,"Bakura Health Clinic",Soba,Garu,primary,public
+KD-SBA-0014,"Unguwan Galadima Health Clinic",Soba,Garu,primary,public
+KD-SBA-0015,"Garu 1 Health Clinic",Soba,Garu,primary,public
+KD-SBA-0016,"Kwaliya Primary Health Care Clinic",Soba,Garu,primary,public
+KD-SBA-0017,"Bele Health Clinic",Soba,Garu,primary,public
+KD-SBA-0018,"Garu 2 Health Clinic",Soba,Garu,primary,public
+KD-SBA-0019,"Awai Primary Health Centre",Soba,Gimba,primary,public
+KD-SBA-0020,"Gimba Health Clinic",Soba,Gimba,primary,public
+KD-SBA-0021,"Wanka Health Clinic",Soba,Gimba,primary,public
+KD-SBA-0022,"Bagaldi Health Clinic",Soba,Gimba,primary,public
+KD-SBA-0023,"Magada Health Clinic",Soba,Gimba,primary,public
+KD-SBA-0024,"Ungwan Fulani Health Clinic",Soba,Gimba,primary,public
+KD-SBA-0025,"Unguwawan Nahayi Health Clinic",Soba,Gimba,primary,public
+KD-SBA-0026,"Yakasai Primary Health Centre",Soba,Maigana,primary,public
+KD-SBA-0027,"Ang Rimi Primary Health Centre",Soba,Maigana,primary,public
+KD-SBA-0028,"Kwadaro Health Clinic",Soba,Maigana,primary,public
+KD-SBA-0029,"Tudun Saibu Health Clinic",Soba,Maigana,primary,public
+KD-SBA-0030,"Matari Health Clinic",Soba,Maigana,primary,public
+KD-SBA-0031,"Gora Health Clinic",Soba,Maigana,primary,public
+KD-SBA-0032,"Tofa Health Clinic",Soba,Maigana,primary,public
+KD-SBA-0033,"Kinkba Primary Health Centre",Soba,Kinkiba,primary,public
+KD-SBA-0034,"Tamba Health Clinic",Soba,Kinkiba,primary,public
+KD-SBA-0035,"Marwa Health Clinic",Soba,Kinkiba,primary,public
+KD-SBA-0036,"Fagaci Health Clinic",Soba,Kinkiba,primary,public
+KD-SBA-0037,"Damari Health Clinic",Soba,Kinkiba,primary,public
+KD-SBA-0038,"Sanbirni Health Clinic",Soba,Kwasallo,primary,public
+KD-SBA-0039,"Dinya Health Clinic",Soba,Kwasallo,primary,public
+KD-SBA-0040,"Suddu Health Clinic",Soba,Kwasallo,primary,public
+KD-SBA-0041,"Taba (Soba) Health Clinic",Soba,Kwasallo,primary,public
+KD-SBA-0042,"Kurungufi 2 Health Clinic",Soba,Kwasallo,primary,public
+KD-SBA-0043,"Kwasallo Primary Health Centre",Soba,Kwasallo,primary,public
+KD-SBA-0044,"Marmara Health Clinic",Soba,Rahama,primary,public
+KD-SBA-0045,"Sabon Kudi Health Clinic",Soba,Rahama,primary,public
+KD-SBA-0046,"Rahama Primary Health Centre",Soba,Rahama,primary,public
+KD-SBA-0047,"Unguwan Madaki Health Clinic",Soba,Rahama,primary,public
+KD-SBA-0048,"Richifa Primary Health Centre",Soba,Richifa,primary,public
+KD-SBA-0049,"Farin Kasa Health Clinic",Soba,Richifa,primary,public
+KD-SBA-0050,"Magadda Health Clinic",Soba,Richifa,primary,public
+KD-SBA-0051,"Soba Primary Health Centre",Soba,Soba,primary,public
+KD-SBA-0052,"Dan Isah Health Clinic",Soba,Soba,primary,public
+KD-SBA-0053,"Yelwa Makaranta Health Clinic",Soba,Soba,primary,public
+KD-SBA-0054,"Kaware Health Clinic",Soba,Soba,primary,public
+KD-SBA-0055,"Kuyamutsa Health Clinic",Soba,Soba,primary,public
+KD-SBA-0056,"Shalabari Health Clinic",Soba,Soba,primary,public
+KD-SBA-0057,"Yelwa Bene Health Clinic",Soba,Soba,primary,public
+KD-SBA-0058,"Unguwan Dogo Health Clinic",Soba,Soba,primary,public
+KD-SBA-0059,"Turawa Primary Health Centre",Soba,Turawa,primary,public
+KD-SBA-0060,"Makoron Lemu Health Clinic",Soba,Turawa,primary,public
+KD-SBA-0061,"Kurungufi 1 Health Clinic",Soba,Turawa,primary,public
+KD-SBA-0062,"Madarzai Health Clinic",Soba,Turawa,primary,public
+KD-SBG-0001,"Basawa Primary Health Centre","Sabon Gari",Basawa,primary,public
+KD-SBG-0002,"Anguwar Rimi Health Clinic","Sabon Gari",Basawa,primary,public
+KD-SBG-0003,"Layin Zomo Primary Health Care Clinic","Sabon Gari",Basawa,primary,public
+KD-SBG-0004,"Palladan Health Clinic","Sabon Gari",Basawa,primary,public
+KD-SBG-0005,"PHC Hayin Dogo","Sabon Gari",Bomo,primary,public
+KD-SBG-0006,"Bomo Primary Health Care","Sabon Gari",Bomo,primary,public
+KD-SBG-0007,"Health Post Kwakwaren Mano","Sabon Gari",Bomo,primary,public
+KD-SBG-0008,"Kurmin Bomo Health Clinic","Sabon Gari",Bomo,primary,public
+KD-SBG-0009,"Primary Health Center Chikaji","Sabon Gari",Chikaji,primary,public
+KD-SBG-0010,"Dogarawa Health Clinic","Sabon Gari",Dogarawa,primary,public
+KD-SBG-0011,"Zango Danborno Health Post","Sabon Gari",Dogarawa,primary,public
+KD-SBG-0012,"Sakadadi Model Primary Health Centre","Sabon Gari",Dogarawa,primary,public
+KD-SBG-0013,"Gwanda Health Post","Sabon Gari",Dogarawa,primary,public
+KD-SBG-0014,"Government Health Office, Sabon Gari, Zaria","Sabon Gari",Hanwa,primary,public
+KD-SBG-0015,"Hanwa Primary Health Centre","Sabon Gari",Hanwa,primary,public
+KD-SBG-0016,"PHC Kwangila","Sabon Gari",Hanwa,primary,public
+KD-SBG-0017,"Hayin Liman Clinic","Sabon Gari",Jama'a,primary,public
+KD-SBG-0018,"Jama'a Primary Health Centre","Sabon Gari",Jama'a,primary,public
+KD-SBG-0019,"Anguwan Malam Sule","Sabon Gari",Jushi,primary,public
+KD-SBG-0020,"Abdukwari Primary Health Centre","Sabon Gari",Jushi,primary,public
+KD-SBG-0021,"Angwar Kudu Health Clinic","Sabon Gari",Jushi,primary,public
+KD-SBG-0022,"Primary Health Center Kwata","Sabon Gari",Muchia,primary,public
+KD-SBG-0023,"Bawa Maitakalmi Primary Health Care Clinic","Sabon Gari",Muchia,primary,public
+KD-SBG-0024,"Muchia Family Health Unit","Sabon Gari",Muchia,primary,public
+KD-SBG-0025,"Samaru Primary Health Centre","Sabon Gari",Samaru,primary,public
+KD-SBG-0026,"Anguwar Jaba Primary Health Centre","Sabon Gari","Unguwan Gabas",primary,public
+KD-SBG-0027,"Hayin Ojo Health Clinic","Sabon Gari",Zabi,primary,public
+KD-SBG-0028,"Tohu Primary Health Care Clinic","Sabon Gari",Zabi,primary,public
+KD-SBG-0029,"Shika Dam Primary Health Clinic","Sabon Gari",Zabi,primary,public
+KD-SBG-0030,"Zabi (Sabon Gari) Primary Health Centre","Sabon Gari",Zabi,primary,public
+KD-SNG-0001,"Aboro Health Clinic",Sanga,Aboro,primary,public
+KD-SNG-0002,"Kutal Health Clinic",Sanga,Aboro,primary,public
+KD-SNG-0003,"Kubal Health Clinic",Sanga,Aboro,primary,public
+KD-SNG-0004,"Ajangwai Health Clinic",Sanga,Aboro,primary,public
+KD-SNG-0005,"Antor Health Clinic",Sanga,Aboro,primary,public
+KD-SNG-0006,"Langa Health Clinic",Sanga,Arak,primary,public
+KD-SNG-0007,"Ambe Sarki Health Clinic",Sanga,Arak,primary,public
+KD-SNG-0008,"Janda Health Clinic",Sanga,Arak,primary,public
+KD-SNG-0009,"Aban Health Clinic",Sanga,Arak,primary,public
+KD-SNG-0010,"Sanga Health Clinic",Sanga,Arak,primary,public
+KD-SNG-0011,"Unguwar Galadima Health Clinic",Sanga,Arak,primary,public
+KD-SNG-0012,"Ankwa Arak Health Clinic",Sanga,Arak,primary,public
+KD-SNG-0013,"Unguwar Yaro Nimbe Health Clinic",Sanga,Arak,primary,public
+KD-SNG-0014,"Mayir Health Clinic",Sanga,Ayu,primary,public
+KD-SNG-0015,"Tari Health Clinic",Sanga,Ayu,primary,public
+KD-SNG-0016,"Agamati Health Clinic",Sanga,Ayu,primary,public
+KD-SNG-0017,"Angwar Nungu Health Clinic",Sanga,Bokana,primary,public
+KD-SNG-0018,"Fadan Ayu Health Clinic",Sanga,Bokana,primary,public
+KD-SNG-0019,"Masamari Health Clinic",Sanga,Bokana,primary,public
+KD-SNG-0020,"Gwantu Primary Health Centre",Sanga,Gwantu,primary,public
+KD-SNG-0021,"Gwantu Kurmi Health Clinic",Sanga,Gwantu,primary,public
+KD-SNG-0022,"Fadan Karshi Health Clinic",Sanga,Karshi,primary,public
+KD-SNG-0023,"Sabon Gida Health Clinic",Sanga,Karshi,primary,public
+KD-SNG-0024,"Kurmi Goro Titi Health Clinic",Sanga,Karshi,primary,public
+KD-SNG-0025,"Karshi Daji Health Clinic",Sanga,Karshi,primary,public
+KD-SNG-0026,"Dogon Daji (Sanga) Health Clinic",Sanga,Karshi,primary,public
+KD-SNG-0027,"Bom Clinic",Sanga,Karshi,primary,public
+KD-SNG-0028,"Numbu Bashayi Health Clinic",Sanga,Nandu,primary,public
+KD-SNG-0029,"Ankara Health Clinic",Sanga,Nandu,primary,public
+KD-SNG-0030,"Akwankwan Health Clinic",Sanga,Nandu,primary,public
+KD-SNG-0031,"Ankpon Health Clinic",Sanga,Nandu,primary,public
+KD-SNG-0032,"Agom Health Clinic",Sanga,Nandu,primary,public
+KD-SNG-0033,"Gani Sarki Health Clinic",Sanga,Nandu,primary,public
+KD-SNG-0034,"Fadan Nimzo Health Centre",Sanga,"Ninzo North",primary,public
+KD-SNG-0035,"Sambe Health Clinic",Sanga,"Ninzo North",primary,public
+KD-SNG-0036,"Kwassu Health Clinic",Sanga,"Ninzo North",primary,public
+KD-SNG-0037,"Dorowa Health Clinic",Sanga,"Ninzo North",primary,public
+KD-SNG-0038,"Kontagora Health Clinic",Sanga,"Ninzo South",primary,public
+KD-SNG-0039,"Abu Health Clinic",Sanga,"Ninzo South",primary,public
+KD-SNG-0040,"Ancha Makaranta Primary Health Centre",Sanga,"Ninzo West",primary,public
+KD-SNG-0041,"Randa Primary Health Centre",Sanga,"Ninzo West",primary,public
+KD-SNG-0042,"Landa Health Clinic",Sanga,"Ninzo West",primary,public
+KD-SNG-0043,"Zambur Health Clinic",Sanga,"Ninzo West",primary,public
+KD-SNG-0044,Tattaura,Sanga,"Ninzo West",primary,public
+KD-SNG-0045,"Anzere Health Clinic",Sanga,"Ninzo West",primary,public
+KD-SNG-0046,"Gbuila Health Centre",Sanga,"Ninzo West",primary,public
+KD-SNG-0047,"Wasa Primary Health Centre",Sanga,Wasa,primary,public
+KD-SNG-0048,"Unguwar Musulmi Health Clinic",Sanga,Wasa,primary,public
+KD-SNG-0049,"Abuju Mada Health Clinic",Sanga,Wasa,primary,public
+KD-SNG-0050,"Mudi Health Clinic",Sanga,Wasa,primary,public
+KD-ZAR-0001,"Dakace Health Clinic",Zaria,Dambo,primary,public
+KD-ZAR-0002,"Dambo Primary Health Care",Zaria,Dambo,primary,public
+KD-ZAR-0003,"Kakeyi Health Clinic",Zaria,Dambo,primary,public
+KD-ZAR-0004,"Pammadina Health Clinic",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0005,"Unguwan Malamai Health Clinic",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0006,"Majeru Health Clinic",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0007,"Kako Health Clinic",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0008,"Dorayi Health Clinic",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0009,"Sayen Tunkara Health Clinic",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0010,"Tankarau Health Clinic",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0011,"Kasuwan Dutse Modern Primary Health Centre",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0012,"Dutsen Abba Primary Health Centre",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0013,"Kwaba Health Clinic",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0014,"Kafin Mardanni Health Clinic",Zaria,"Dutsen Abba",primary,public
+KD-ZAR-0015,"Gyallesu Primary Health Centre",Zaria,Gyallesu,primary,public
+KD-ZAR-0016,"Nagoyi Health Clinic",Zaria,Gyallesu,primary,public
+KD-ZAR-0017,"Kaku Primary Health Centre",Zaria,Gyallesu,primary,public
+KD-ZAR-0018,"Rimin Doko Primary Health Centre",Zaria,Kaura,primary,public
+KD-ZAR-0019,"Anguwan Bishar Model Primary Health Centre",Zaria,Kaura,primary,public
+KD-ZAR-0020,"Anguwan Dankali Primary Health Centre",Zaria,Kufena,primary,public
+KD-ZAR-0021,"Kauran Juli Health Clinic",Zaria,Kufena,primary,public
+KD-ZAR-0022,"Kake Health Clinic",Zaria,Kufena,primary,public
+KD-ZAR-0023,"Gabari Health Clinic",Zaria,Kufena,primary,public
+KD-ZAR-0024,"Rafin Magaji Health Clinic",Zaria,Kufena,primary,public
+KD-ZAR-0025,"Iyal Kwarbai Primary Health Centre",Zaria,"Kwarbai A",primary,public
+KD-ZAR-0026,"Amaru Health Clinic",Zaria,"Kwarbai A",primary,public
+KD-ZAR-0027,"Magajiya Health Clinic",Zaria,"Kwarbai A",primary,public
+KD-ZAR-0028,"Kofar Galadima Health Clinic",Zaria,"Kwarbai A",primary,public
+KD-ZAR-0029,"Jushi Primary Health Care Clinic",Zaria,"Kwarbai A",primary,public
+KD-ZAR-0030,"Anguwan Liman Health Clinic",Zaria,"Kwarbai B",primary,public
+KD-ZAR-0031,"Anguwan Alkali Primary Health Centre",Zaria,"Kwarbai B",primary,public
+KD-ZAR-0032,"Kakaki Health Clinic",Zaria,"Kwarbai B",primary,public
+KD-ZAR-0033,"Usman Yero Primary Health Care Clinic",Zaria,"Kwarbai B",primary,public
+KD-ZAR-0034,"Babban Dodo Primary Health Centre",Zaria,"Limancin Kona",primary,public
+KD-ZAR-0035,"Jakara Health Clinic",Zaria,"Limancin Kona",primary,public
+KD-ZAR-0036,"Salmanduna Health Clinic",Zaria,"Limancin Kona",primary,public
+KD-ZAR-0037,"Tuktr Tukur Primary Health Centre",Zaria,"Tukur Tukur",primary,public
+KD-ZAR-0038,"Tudun Jukun Health Clinic",Zaria,"Tukur Tukur",primary,public
+KD-ZAR-0039,"Tudun Wada Zaria Primary Health Centre",Zaria,"Tudun Wada",primary,public
+KD-ZAR-0040,"Dan Dutse Health Clinic",Zaria,"Tudun Wada",primary,public
+KD-ZAR-0041,"Unguwan Fatika Primary Health Centre",Zaria,"Unguwan Fatika",primary,public
+KD-ZAR-0042,"Kofar Kibo Health Clinic",Zaria,"Unguwan Fatika",primary,public
+KD-ZAR-0043,"Kofar Kuyambana Health Clinic",Zaria,"Unguwan Juma",primary,public
+KD-ZAR-0044,"Alfadarai Health Clinic",Zaria,"Unguwan Juma",primary,public
+KD-ZAR-0045,"Durumi Primary Health Clinic",Zaria,"Unguwan Juma",primary,public
+KD-ZAR-0046,"Danjinjiri Primary Health Centre",Zaria,"Unguwan Juma",primary,public
+KD-ZAR-0047,"Rubuci Health Clinic",Zaria,Wucciciri,primary,public
+KD-ZAR-0048,"Aba Health Clinic",Zaria,Wucciciri,primary,public
+KD-ZAR-0049,"Wuciciri Primary Health Centre",Zaria,Wucciciri,primary,public
+KD-ZKF-0001,"Farman Primary Health Centre","Zangon Kataf","Gidan Jatau",primary,public
+KD-ZKF-0002,"Abet Health Clinic","Zangon Kataf","Gidan Jatau",primary,public
+KD-ZKF-0003,"Zuturung Kariyi Health Clinic","Zangon Kataf","Gidan Jatau",primary,public
+KD-ZKF-0004,"Zuturung Kangurara Health Clinic","Zangon Kataf","Gidan Jatau",primary,public
+KD-ZKF-0005,"Kamurum Bajju Health Clinic","Zangon Kataf","Gidan Jatau",primary,public
+KD-ZKF-0006,"Ziyachat Community Health Clinic Zakwak","Zangon Kataf","Gidan Jatau",primary,public
+KD-ZKF-0007,"Kurdan Health Clinic","Zangon Kataf","Gidan Jatau",primary,public
+KD-ZKF-0008,"Gora Bafai Primary Health Centre","Zangon Kataf",Gora,primary,public
+KD-ZKF-0009,"Gora Gan Health Clinic","Zangon Kataf",Gora,primary,public
+KD-ZKF-0010,"Goran Gida Health Clinic","Zangon Kataf",Gora,primary,public
+KD-ZKF-0011,"Kwaku Health Centre","Zangon Kataf",Gora,primary,public
+KD-ZKF-0012,"Sagwaza Health Centre","Zangon Kataf",Gora,primary,public
+KD-ZKF-0013,"Takanai Health Clinic","Zangon Kataf",Gora,primary,public
+KD-ZKF-0014,"Warkan Health Clinic","Zangon Kataf",Gora,primary,public
+KD-ZKF-0015,"Anchuna Health Clinic","Zangon Kataf",Ikulu,primary,public
+KD-ZKF-0016,"Dutsen Bako Health Clinic","Zangon Kataf",Ikulu,primary,public
+KD-ZKF-0017,"Fansil Health Clinic","Zangon Kataf",Ikulu,primary,public
+KD-ZKF-0018,"Gidan Ali Health Clinic","Zangon Kataf",Ikulu,primary,public
+KD-ZKF-0019,"Gidan Bako Health Clinic","Zangon Kataf",Ikulu,primary,public
+KD-ZKF-0020,"Kamuru Dutse Health Clinic","Zangon Kataf",Ikulu,primary,public
+KD-ZKF-0021,"Kamuru Primary Health Centre","Zangon Kataf",Ikulu,primary,public
+KD-ZKF-0022,"Lisuru Health Centre","Zangon Kataf",Ikulu,primary,public
+KD-ZKF-0023,"Rafin Juma Health Clinic","Zangon Kataf",Ikulu,primary,public
+KD-ZKF-0024,"Fadan Kamantan Primary Health Centre","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0025,"Kangun Health Centre","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0026,"Fadia Tudun Wada Health Centre","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0027,"Kagal Health Clinic","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0028,"Zuturung Mago (Zangon) Health Clinic","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0029,"Yangal Health Clinic","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0030,"Kabam Health Clinic","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0031,"Kanzir Health Clinic","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0032,"Balle Health Clinic","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0033,"Zutrung Sarki Health Clinic","Zangon Kataf",Kamantan,primary,public
+KD-ZKF-0034,"Madakiya Primary Health Centre","Zangon Kataf",Madakiya,primary,public
+KD-ZKF-0035,"Maniya Health Clinic","Zangon Kataf",Madakiya,primary,public
+KD-ZKF-0036,"Matsirga Health Centre","Zangon Kataf",Madakiya,primary,public
+KD-ZKF-0037,"Farman Dutse Health Clinic","Zangon Kataf",Madakiya,primary,public
+KD-ZKF-0038,"Bvonkpan Health Clinic","Zangon Kataf",Madakiya,primary,public
+KD-ZKF-0039,"Tsoriyang Health Clinic","Zangon Kataf",Madakiya,primary,public
+KD-ZKF-0040,"Aduwan Gida Health Clinic","Zangon Kataf",Madakiya,primary,public
+KD-ZKF-0041,"Zitti Health Clinic","Zangon Kataf",Madakiya,primary,public
+KD-ZKF-0042,"Mabushi Primary Health Centre","Zangon Kataf","Ungwan Gaiya",primary,public
+KD-ZKF-0043,"Jankasa Health Clinic","Zangon Kataf","Ungwan Gaiya",primary,public
+KD-ZKF-0044,"Anguwar Jaba Health Clinic","Zangon Kataf","Ungwan Gaiya",primary,public
+KD-ZKF-0045,"Anguwar Juju Health Clinic","Zangon Kataf","Ungwan Gaiya",primary,public
+KD-ZKF-0046,"Nockashui Health Centre","Zangon Kataf","Ungwan Gaiya",primary,public
+KD-ZKF-0047,"Aguwan Rimi Primary Health Centre","Zangon Kataf","Ungwan Rimi",primary,public
+KD-ZKF-0048,"Afana Health Clinic","Zangon Kataf","Ungwan Rimi",primary,public
+KD-ZKF-0049,"Chenchuk Primary Health Care Clinic","Zangon Kataf","Ungwan Rimi",primary,public
+KD-ZKF-0050,"Katsit Kafanchan Health Centre","Zangon Kataf","Ungwan Rimi",primary,public
+KD-ZKF-0051,"Katsit Daji Health Clinic","Zangon Kataf","Ungwan Rimi",primary,public
+KD-ZKF-0052,"Marsa Health Clinic","Zangon Kataf","Ungwan Rimi",primary,public
+KD-ZKF-0053,"Rikawan Health Clinic","Zangon Kataf","Ungwan Rimi",primary,public
+KD-ZKF-0054,"Kurmin Masara Primary Health Centre","Zangon Kataf","Zaman Dabo",primary,public
+KD-ZKF-0055,"Zama Awon Health Clinic","Zangon Kataf","Zaman Dabo",primary,public
+KD-ZKF-0056,"Zango Urban Primary Health Centre","Zangon Kataf","Zango Urban",primary,public
+KD-ZKF-0057,"Zonkwa Primary Health Centre","Zangon Kataf",Zonkwa,primary,public
+KD-ZKF-0058,"Kurmin Bi Health Clinic","Zangon Kataf",Zonkwa,primary,public
+KD-ZKF-0059,"Madauchi Health Clinic","Zangon Kataf",Zonkwa,primary,public
+KD-ZKF-0060,"Mdg Health Clinic Fadan Kaje","Zangon Kataf",Zonkwa,primary,public
+KD-ZKF-0061,"Fadia Mugu Health Clinic","Zangon Kataf",Zonkwa,primary,public
+KD-ZKF-0062,"Fadan Kaje Health Clinic","Zangon Kataf",Zonkwa,primary,public
+KD-ZKF-0063,"Yarbuna Health Clinic","Zangon Kataf",Zonkwa,primary,public
+KD-ZKF-0064,"Zuturung Pama Health Clinic","Zangon Kataf",Zonkwa,primary,public
+KD-ZKF-0065,"Fadia Gida Health Clinic","Zangon Kataf",Zonkwa,primary,public
+KD-ZKF-0066,"Magamia Primary Health Centre","Zangon Kataf",Zonzon,primary,public
+KD-ZKF-0067,"Sako Health Clinic","Zangon Kataf",Zonzon,primary,public
+KD-ZKF-0068,"Mabuhu Health Clinic","Zangon Kataf",Zonzon,primary,public
+KD-ZKF-0069,"Kigudu Health Clinic","Zangon Kataf",Zonzon,primary,public
+KD-ZKF-0070,"Mazaki Health Centre","Zangon Kataf",Zonzon,primary,public
+KD-ZKF-0071,"Anguwar Ruhogu Health Clinic","Zangon Kataf",Zonzon,primary,public

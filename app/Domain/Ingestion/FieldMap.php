@@ -22,7 +22,8 @@ use App\Domain\Scoring\Enums\Dimension;
  * config/edqa_item_rules.php, each rule saying which question(s) make one item and how they score
  * (D-66–D-68). Such a map can also say where the visit's mode is ('visit_mode': monthly or
  * quarterly, D-70), when a submission is not a facility assessment ('out_of_scope', D-74), and that
- * the quarter is written q1–q4 ('round_quarter_format' => 'q', D-71).
+ * the quarter is written q1–q4 ('round_quarter_format' => 'q', D-71), and which numbers in a
+ * count mean "cannot be verified" ('unverifiable_values', D-103: the ODK form's .99).
  */
 final readonly class FieldMap
 {
@@ -34,7 +35,7 @@ final readonly class FieldMap
     ];
 
     /** Keys that configure the map rather than name a field's path. */
-    private const OPTIONS = ['scored_prefix_pattern', 'extends', 'renames', 'item_rules', 'visit_mode', 'out_of_scope', 'round_quarter_format'];
+    private const OPTIONS = ['scored_prefix_pattern', 'extends', 'renames', 'item_rules', 'visit_mode', 'out_of_scope', 'round_quarter_format', 'unverifiable_values'];
 
     /** How deep "extends" may go: a cycle or a long chain is a config error, not a map. */
     private const MAX_DEPTH = 8;
@@ -198,6 +199,19 @@ final readonly class FieldMap
     }
 
     /** How the form writes the quarter: 'q' for q1–q4, null for a number. */
+    /**
+     * The numbers a form's counts use for "the data cannot be verified" (D-103: the ODK form's .99):
+     * a validity item with any of them fails. None for a map that does not say.
+     *
+     * @return list<float>
+     */
+    public function unverifiableValues(): array
+    {
+        $values = $this->options['unverifiable_values'] ?? [];
+
+        return is_array($values) ? array_values(array_map(fn (mixed $v): float => (float) $v, array_filter($values, 'is_numeric'))) : [];
+    }
+
     public function quarterFormat(): ?string
     {
         $format = $this->options['round_quarter_format'] ?? null;
