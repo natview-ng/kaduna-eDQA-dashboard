@@ -262,6 +262,68 @@ Containers are stateless: persistent files live under `storage/app`, logs go to 
 migrations run only in the `migrate` role. After a deploy, check PDF rendering with
 `php artisan edqa:pdf-smoke` in the exports worker.
 
+### Production commands
+
+On the server, from the stack folder (`cd /opt/edqa`). Commands that ask questions need a real
+terminal: never add `-T`, and don't run them from a script. Every account change is in the audit log.
+
+**Administrator accounts** (keep three or fewer, one per person, never shared):
+
+```bash
+# Create an account and show a one-time link for the person to set their own password.
+# No email needed: send the link privately (not in a group chat, not with the email address).
+# It works once and expires after 60 minutes.
+docker compose run --rm artisan edqa:admin:create --link
+
+# The same, but email the link (needs MAIL_* set on the server).
+docker compose run --rm artisan edqa:admin:create --invite
+
+# A fresh link for an existing account: an expired link, or a forgotten password with no email.
+# Earlier links stop working; the current password works until the new link is used.
+docker compose run --rm artisan edqa:admin:link someone@example.org
+
+# Unlock an account locked by failed sign-ins (needed after 20 failures).
+docker compose run --rm artisan edqa:admin:unlock someone@example.org
+
+# Switch off the account of someone who has left (ends their sessions).
+docker compose run --rm artisan edqa:admin:disable someone@example.org
+```
+
+`edqa:admin:create` on its own asks for the password instead; avoid it, so nobody but the person
+knows their password.
+
+**Sources and submissions** (pulls run by themselves every 10 minutes; these are for checking):
+
+```bash
+docker compose exec app php artisan edqa:source:check --all     # can each source be reached? form versions mapped?
+docker compose exec app php artisan edqa:source:check odk       # one source
+docker compose exec app php artisan edqa:pull odk               # pull now instead of waiting (odk or kobo, or --all)
+docker compose exec app php artisan edqa:pull kobo --dry-run    # fetch and check, write nothing
+docker compose exec app php artisan edqa:reconcile odk          # pick up edits and deletions now (runs nightly anyway)
+docker compose exec app php artisan edqa:backfill odk --survey  # count historical submissions per quarter; writes nothing
+docker compose exec app php artisan edqa:backfill odk           # load the history (resumable)
+```
+
+**Figures and reference data:**
+
+```bash
+docker compose exec app php artisan edqa:report:summary --round=2026Q3   # a round's figures in the terminal
+docker compose exec app php artisan edqa:rescore --all-open --reason="…" # rescore open rounds after a rule change
+docker compose run --rm artisan edqa:reference:sync                       # reload LGAs, facilities, facility refs
+                                                                          # (runs on every deploy anyway)
+```
+
+**Health and troubleshooting:**
+
+```bash
+docker compose ps                                     # every container up?
+docker compose logs -f --tail=100 app                 # follow a service's logs (app, scheduler, worker-default, …)
+docker compose exec app php artisan schedule:list     # what runs when
+docker compose exec app php artisan queue:failed      # jobs that failed
+docker compose exec app php artisan queue:retry all   # run them again
+docker compose exec worker-exports php artisan edqa:pdf-smoke   # PDF rendering works?
+```
+
 ---
 
 ## Project layout
