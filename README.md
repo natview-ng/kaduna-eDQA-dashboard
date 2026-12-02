@@ -179,18 +179,22 @@ submissions are scored as they arrive, and only the ones with problems wait in D
 
 ### The facility list
 
-The real list (1,070 primary, public facilities: LGA, ward, name) is
-`docs/List of All HFs PHCs and HCs.xlsx`. Codes (`KD-BGW-0001`, …) are assigned on import and
-kept on every later import. The Kobo form's facility choices map to those codes through
-`docs/kobo_facility_refs.csv` (the number in each Kobo slug is the list's "No.").
+The facility master list lives in the repo: `database/data/facilities.csv` (1,070 primary,
+public facilities: `code,name,lga,ward,level,ownership`), and the Kobo form's facility choices
+map to those codes through `database/data/kobo_facility_refs.csv` (the number in each Kobo slug
+is the client list's "No."). Both came from the client's `List of All HFs PHCs and HCs.xlsx`.
+
+**Nobody loads them by hand.** On every deploy the `migrate` role runs `edqa:reference:sync`,
+which adds new facilities and wards, updates changed ones by code, and reloads the Kobo
+references when that file changed. It is idempotent and audited. Locally, run it yourself:
 
 ```bash
-make artisan c='edqa:facilities:import-list "docs/List of All HFs PHCs and HCs.xlsx" --dry-run'
-make artisan c='edqa:facilities:import-list "docs/List of All HFs PHCs and HCs.xlsx"'   # --force outside local
-make artisan c="edqa:facilities:source-refs kobo docs/kobo_facility_refs.csv"
+make artisan c="edqa:reference:sync"
 ```
 
-Import the list before the Kobo mapping: the mapping names facility codes.
+To change the list, edit `database/data/facilities.csv` and deploy. Keep every existing code; a
+new facility takes the next free number in its LGA (`KD-ZAR-0050` after `KD-ZAR-0049`). A
+facility the Kobo form offers also needs its line in `kobo_facility_refs.csv`.
 
 ### Everyday commands
 

@@ -53,6 +53,18 @@ return [
         'listed_twice' => 'listed twice in :lga (also line :other)',
         'list_bad_option' => 'The :option ":value" is not one of: :allowed.',
         'list_reason' => 'facility list import :file',
+        // edqa:reference:sync: database/data/facilities.csv and the Kobo references, on every deploy.
+        'csv_header' => ':file must start with the header :header.',
+        'code_twice' => 'the code :code is also on line :other',
+        'sync_reason' => 'reference sync :file',
+        'sync_seeded' => 'LGAs, scoring rule version 1 and sources: in place.',
+        'sync_facilities' => 'Facilities from :file: :added added, :changed changed, :deactivated synthetic deactivated, :wards ward(s) created.',
+        'sync_facilities_same' => 'Facilities from :file: up to date (:count).',
+        'sync_synthetic' => 'Facilities from :file: skipped. The synthetic demo list is loaded in :env; run with --force to replace it.',
+        'sync_refs' => 'Kobo facility references from :file: :count loaded.',
+        'sync_refs_same' => 'Kobo facility references from :file: up to date (:count).',
+        'sync_refs_off' => 'Kobo facility references: skipped (--refs=none).',
+        'sync_failed' => 'Reference sync stopped: nothing more was changed. Fix the file and deploy again.',
     ],
 
 ];

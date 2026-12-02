@@ -22,6 +22,7 @@ case "$role" in
   scheduler) prepare; exec php artisan schedule:work ;;
   migrate)   php artisan migrate --force --no-interaction
              php artisan edqa:db:apply-grants --no-interaction   # runs database/sql/post-migrate-grants.sql
+             php artisan edqa:reference:sync --no-interaction    # LGAs, sources, database/data/facilities.csv, Kobo refs; idempotent
              ;;
   artisan)   prepare; exec php artisan "$@" ;;
   *)         exec "$role" "$@" ;;

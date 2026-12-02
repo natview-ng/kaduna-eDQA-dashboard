@@ -103,10 +103,26 @@ it('leaves the synthetic demo list alone outside local and production unless for
         ->and(Facility::query()->where('code', 'like', 'KD-%')->count())->toBe(2);
 });
 
-it('skips the Kobo references when Kobo is not set up, without failing', function (): void {
-    $this->artisan('edqa:reference:sync', ['--facilities' => smallList()])
-        ->expectsOutputToContain('Kobo')
-        ->assertSuccessful();
+it('refuses Kobo references that name a facility not on the list, loading none of them', function (): void {
+    $refs = referenceCsv("ref,facility_code\nbirnin_gwari_damari_1,KD-BGW-0001\nzaria_nowhere_9,KD-ZAR-0999\n");
+
+    $this->artisan('edqa:reference:sync', ['--facilities' => smallList(), '--refs' => $refs])
+        ->expectsOutputToContain('KD-ZAR-0999')
+        ->assertFailed();
 
     expect(DB::table('facility_source_refs')->count())->toBe(0);
+});
+
+it('replaces the Kobo references only when the file differs from what is loaded', function (): void {
+    $refs = referenceCsv("ref,facility_code\nbirnin_gwari_damari_1,KD-BGW-0001\n");
+    $this->artisan('edqa:reference:sync', ['--facilities' => smallList(), '--refs' => $refs])->assertSuccessful();
+    $this->artisan('edqa:reference:sync', ['--facilities' => smallList(), '--refs' => $refs])->assertSuccessful();
+
+    expect(DB::table('activity_log')->where('event', 'facility_source_refs_loaded')->count())->toBe(1);
+
+    $more = referenceCsv("ref,facility_code\nbirnin_gwari_damari_1,KD-BGW-0001\nzaria_tudun_wada_2,KD-ZAR-0001\n");
+    $this->artisan('edqa:reference:sync', ['--facilities' => smallList(), '--refs' => $more])->assertSuccessful();
+
+    expect(DB::table('facility_source_refs')->count())->toBe(2)
+        ->and(DB::table('activity_log')->where('event', 'facility_source_refs_loaded')->count())->toBe(2);
 });
