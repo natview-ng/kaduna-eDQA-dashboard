@@ -12,6 +12,7 @@ return [
     'errors' => [
         'round_exists' => ':round already exists.',
         'window_order' => 'The window must end on or after the day it starts.',
+        'window_outside_extended' => 'The window for :round must start between :start and :end, and end by :latest (a one-off extension for the late visits of this round).',
         'window_outside_quarter' => 'The window for :round must start between :start and :end, and end by :latest (:grace days after the quarter, for late visits).',
         'window_outside_month' => 'The window for :round must start between :start and :end, and end by :latest (:grace days after the month, for late visits).',
         'window_overlap' => 'The window overlaps :round. Windows of two rounds may not share a day.',

@@ -39,8 +39,8 @@ type Corrections = Partial<Record<CorrectableField, string | number | null>>;
 /**
  * The Data issues page (ARCHITECTURE.md §6, §9.3, D-57): what validation held back, and the
  * three ways out. Hard tab (QuarantineTable): quarantined records, corrected and reprocessed, or
- * rejected, one at a time or in bulk (IssueBulkBar) when every selected record fails the same
- * single rule. Soft tab (FlaggedTable): accepted assessments whose flags can be overridden. A
+ * rejected, one at a time or in bulk (IssueBulkBar: several fields at once) when every selected
+ * record fails the same rules. Soft tab (FlaggedTable): accepted assessments whose flags can be overridden. A
  * third tab (DeletedAtSourceTable) lists the assessments deleted at source, to keep, withdraw or
  * restore (D-62). Every resolution asks for a reason (ConfirmWithReasonDialog), says what
  * happened, reloads only the rows, the rule counts and the badge, and links to the round's
@@ -123,7 +123,7 @@ export default function AdminDataIssues({ issueFilters: filters, rules, records,
     // The Hard tab in bulk (D-57).
     const hardRows = filters.tab === 'hard' ? (records as Paginated<DataIssueRow>).data : [];
     const chosen = hardRows.filter((row) => selected.includes(row.id));
-    const bulk = (action: 'reject' | 'correct', field: CorrectableField | null = null, corrections: Corrections = {}) => {
+    const bulk = (action: 'reject' | 'correct', corrections: Corrections = {}) => {
         const count = formatCount(chosen.length);
         const describe = (data: Resolution | Resolution[]): Outcome => {
             const list = data as Resolution[];
@@ -131,7 +131,8 @@ export default function AdminDataIssues({ issueFilters: filters, rules, records,
             return { text: t('admin.issues.outcomes.bulk', { count: formatCount(list.filter((r) => r.record_status === 'resolved').length) }), rescore: list[0]?.rescore_round ?? null };
         };
         const body = { ids: chosen.map((row) => row.id), action, ...(action === 'correct' ? { corrections } : {}) };
-        const replacements = action === 'correct' && field !== null ? { count, field: t(`admin.issues.correct.fields.${field}`) } : { count };
+        const fields = (Object.keys(corrections) as CorrectableField[]).map((field) => t(`admin.issues.correct.fields.${field}`)).join(', ');
+        const replacements = action === 'correct' ? { count, field: fields } : { count };
         ask(`bulk_${action}`, replacements, action === 'reject', '/admin/api/quarantine/bulk-resolve', body, describe, action);
     };
 
@@ -191,8 +192,9 @@ export default function AdminDataIssues({ issueFilters: filters, rules, records,
                     <IssueBulkBar
                         count={selected.length}
                         allowed={bulkRule(chosen) !== null}
+                        lgas={lgas}
                         onReject={() => bulk('reject')}
-                        onCorrect={(field, corrections) => bulk('correct', field, corrections)}
+                        onCorrect={(corrections) => bulk('correct', corrections)}
                         onClear={() => setSelected([])}
                     />
                 )}

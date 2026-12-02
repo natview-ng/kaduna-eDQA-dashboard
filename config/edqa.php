@@ -75,6 +75,12 @@ return [
         // ARCHITECTURE.md §3: a round's window lies inside its quarter, but may end up to this many
         // days after the quarter for late visits (allowed with a warning). Windows never overlap.
         'window_grace_days' => 45,
+
+        // D-104: one-off extensions of that limit, quarterly round 'YYYY-Qn' => the last day its
+        // window may end. Only for a round the owner names; every other round keeps the rule.
+        'window_exceptions' => [
+            '2026-Q3' => '2026-12-20', // the Q3 2026 exercise ran late (visits into December)
+        ],
     ],
 
     'rescore' => [

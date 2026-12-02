@@ -202,6 +202,23 @@ it('offers active facilities of the chosen LGA, searched by code or name, with w
         ->and($codes('q=narayi'))->toEqualCanonicalizing(['CHK-0100', 'CHK-0101', 'ZAR-0100']);
 });
 
+it('lists every active facility of a chosen LGA, ward by ward, however many; at most 50 without one', function (): void {
+    $kujama = Ward::factory()->create(['lga_id' => $this->chikun->id, 'name' => 'Kujama']);
+    $narayi = Ward::factory()->create(['lga_id' => $this->chikun->id, 'name' => 'Barnawa']);
+    foreach (range(1, 40) as $n) {
+        Facility::factory()->inWard($kujama)->create(['code' => sprintf('CHK-K%03d', $n), 'name' => sprintf('Kujama Clinic %02d', $n)]);
+        Facility::factory()->inWard($narayi)->create(['code' => sprintf('CHK-B%03d', $n), 'name' => sprintf('Barnawa Clinic %02d', $n)]);
+    }
+
+    $all = $this->actingAs($this->admin)->getJson('/admin/api/facility-options?lga=CHK')->assertOk()->json('data');
+    $chikun = array_values(array_filter($all, fn (array $f): bool => in_array($f['ward'], ['Kujama', 'Barnawa'], true)));
+
+    expect($chikun)->toHaveCount(80)
+        ->and($chikun[0])->toBe(['code' => 'CHK-B001', 'name' => 'Barnawa Clinic 01', 'ward' => 'Barnawa'])
+        ->and($chikun[40]['ward'])->toBe('Kujama')
+        ->and($this->actingAs($this->admin)->getJson('/admin/api/facility-options')->assertOk()->json('data'))->toHaveCount(50);
+});
+
 // ---- What the page sends, refused by the API
 
 it('refuses to correct a field outside the whitelist and leaves the record untouched', function (string $field, mixed $value): void {

@@ -37,6 +37,12 @@ final class RoundActionRefused extends RuntimeException
         return new self('window_outside_quarter', ['round' => $round, 'start' => $start, 'end' => $end, 'latest' => $latest, 'grace' => $grace]);
     }
 
+    /** D-104: a round with a one-off extension of its late-visit limit. */
+    public static function windowOutsideExtended(string $round, string $start, string $end, string $latest): self
+    {
+        return new self('window_outside_extended', ['round' => $round, 'start' => $start, 'end' => $end, 'latest' => $latest]);
+    }
+
     public static function windowOutsideMonth(string $round, string $start, string $end, string $latest, int $grace): self
     {
         return new self('window_outside_month', ['round' => $round, 'start' => $start, 'end' => $end, 'latest' => $latest, 'grace' => $grace]);

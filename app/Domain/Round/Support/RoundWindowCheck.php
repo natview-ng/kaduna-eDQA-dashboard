@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\DB;
  * - it ends on or after the day it starts;
  * - it starts inside its period (the quarter, or the month of a monthly round, D-102) and ends by
  *   the period's last day plus edqa.rounds.window_grace_days (late visits): ending after the
- *   period is allowed, with a warning;
+ *   period is allowed, with a warning. A quarterly round named in edqa.rounds.window_exceptions
+ *   may end by its own later date instead (D-104: one-off, Q3 2026 to 20 December 2026);
  * - it shares no day with another window of the same cadence (ROUND_WINDOW would refuse to pick
  *   one). A monthly window may share days with a quarterly one: they are independent exercises,
  *   and a visit only ever binds to a round of its own cadence.
@@ -47,7 +48,16 @@ final class RoundWindowCheck
         $periodStart = $month === null ? CarbonImmutable::create($year, ($quarter - 1) * 3 + 1, 1) : CarbonImmutable::create($year, $month, 1);
         $periodEnd = $periodStart->addMonths($month === null ? 3 : 1)->subDay();
         $latest = $periodEnd->addDays($this->graceDays);
+        $extended = $month === null ? $this->extension($year, $quarter) : null;
+        if ($extended !== null && $extended->gt($latest)) {
+            $latest = $extended;
+        } else {
+            $extended = null;
+        }
         if ($start->lt($periodStart) || $start->gt($periodEnd) || $end->gt($latest)) {
+            if ($extended !== null) {
+                throw RoundActionRefused::windowOutsideExtended($label, $periodStart->toDateString(), $periodEnd->toDateString(), $latest->toDateString());
+            }
             throw $month === null
                 ? RoundActionRefused::windowOutsideQuarter($label, $periodStart->toDateString(), $periodEnd->toDateString(), $latest->toDateString(), $this->graceDays)
                 : RoundActionRefused::windowOutsideMonth($label, $periodStart->toDateString(), $periodEnd->toDateString(), $latest->toDateString(), $this->graceDays);
@@ -74,5 +84,14 @@ final class RoundWindowCheck
         }
 
         return [];
+    }
+
+    /** D-104: the one-off last day a quarterly round's window may end, or null (the rule applies). */
+    private function extension(int $year, int $quarter): ?CarbonImmutable
+    {
+        $exceptions = config('edqa.rounds.window_exceptions', []);
+        $date = is_array($exceptions) ? ($exceptions["{$year}-Q{$quarter}"] ?? null) : null;
+
+        return is_string($date) ? CarbonImmutable::parse($date)->startOfDay() : null;
     }
 }
