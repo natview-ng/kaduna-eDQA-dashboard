@@ -17,8 +17,8 @@ use RuntimeException;
  *
  * All or nothing: any row that is wrong (an unknown code, a ref twice, a blank) refuses the whole
  * file and changes nothing. A good file replaces every ref the source had, in one transaction,
- * audited with the counts. --dry-run checks the file and loads nothing. The Kobo references the
- * app ships (database/data/kobo_facility_refs.csv) are loaded by edqa:reference:sync instead.
+ * audited with the counts. --dry-run checks the file and loads nothing. The form references the
+ * app ships (database/data/{kobo,odk}_facility_refs.csv) are loaded by edqa:reference:sync instead.
  */
 final class LoadFacilitySourceRefs extends Command
 {

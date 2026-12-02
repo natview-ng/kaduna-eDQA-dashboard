@@ -21,20 +21,24 @@ use RuntimeException;
  *   1. the 23 LGAs, scoring rule version 1 and the sources (the idempotent production seeders);
  *   2. the facility master list, database/data/facilities.csv (FacilityCsv): new facilities and
  *      wards created, changed ones updated, by code, every change audited "reference sync {file}";
- *   3. the Kobo form's facility references, database/data/kobo_facility_refs.csv, replaced only
- *      when the file differs from what is loaded (audited).
+ *   3. each source's form facility references, database/data/{kobo,odk}_facility_refs.csv: the
+ *      form's own facility choices matched to codes (D-72, D-103), replaced per source only when
+ *      the file differs from what is loaded (audited).
  * Reference data only, never assessment data (hard rule 1, D-19). Idempotent: a second run writes
  * nothing. A broken file stops the sync with every problem listed and fails, so the deploy shows
  * it. Outside local and production the synthetic demo list is kept unless --force.
  */
 final class SyncReferenceData extends Command
 {
+    /** The sources whose form names facilities by its own slugs. */
+    private const FORM_REF_SOURCES = ['kobo', 'odk'];
+
     protected $signature = 'edqa:reference:sync
         {--facilities= : The facility list CSV (default database/data/facilities.csv)}
-        {--refs= : The Kobo references CSV (default database/data/kobo_facility_refs.csv; "none" to skip)}
+        {--refs-dir= : Where each source\'s {source}_facility_refs.csv is (default database/data; "none" to skip)}
         {--force : Replace the synthetic demo facility list outside local and production}';
 
-    protected $description = 'Load the shipped reference data: LGAs, sources, the facility list and the Kobo facility references';
+    protected $description = 'Load the shipped reference data: LGAs, sources, the facility list and the form\'s facility references';
 
     public function handle(FacilityCsv $csv, MasterListImport $import, SourceRefsFile $refs): int
     {
@@ -49,14 +53,14 @@ final class SyncReferenceData extends Command
             return self::FAILURE;
         }
 
-        $refsPath = (string) ($this->option('refs') ?: database_path('data/kobo_facility_refs.csv'));
-        if ($refsPath === 'none' || $facilities === 'skipped') {
+        $refsDir = (string) ($this->option('refs-dir') ?: database_path('data'));
+        if ($refsDir === 'none' || $facilities === 'skipped') {
             $this->line((string) __('facilities.import.sync_refs_off'));
 
             return self::SUCCESS;
         }
 
-        return $this->koboRefs($refs, $refsPath);
+        return $this->formRefs($refs, $refsDir);
     }
 
     /** @return int|'done'|'skipped' FAILURE when the file is broken */
@@ -94,31 +98,46 @@ final class SyncReferenceData extends Command
         return 'done';
     }
 
-    private function koboRefs(SourceRefsFile $refs, string $path): int
+    /**
+     * Each source's own form facility references, {dir}/{source}_facility_refs.csv (D-103: the Kobo
+     * form's slugs, the ODK form's official-ID choices). Every file is checked before any is
+     * loaded; a source without a file is left as it is.
+     */
+    private function formRefs(SourceRefsFile $refs, string $dir): int
     {
-        $file = basename($path);
-        $source = SubmissionSource::query()->where('key', 'kobo')->first();
-        if ($source === null) {
-            $this->line((string) __('facilities.import.sync_refs_off'));
+        $reads = [];
+        $problems = [];
+        foreach (SubmissionSource::query()->whereIn('key', self::FORM_REF_SOURCES)->orderBy('key')->get() as $source) {
+            $path = rtrim($dir, '/')."/{$source->key}_facility_refs.csv";
+            if (! is_file($path)) {
+                $this->line((string) __('facilities.import.sync_refs_none', ['source' => $source->key, 'file' => basename($path)]));
 
-            return self::SUCCESS;
+                continue;
+            }
+            try {
+                $read = $refs->read($path);
+            } catch (RuntimeException $e) {
+                $problems[] = $e->getMessage();
+
+                continue;
+            }
+            array_push($problems, ...array_map(fn (string $p): string => basename($path).": {$p}", $read['problems']));
+            $reads[] = [$source, basename($path), $read];
         }
-        try {
-            $read = $refs->read($path);
-        } catch (RuntimeException $e) {
-            return $this->refuse([$e->getMessage()]);
-        }
-        if ($read['problems'] !== []) {
-            return $this->refuse($read['problems']);
+        if ($problems !== []) {
+            return $this->refuse($problems);
         }
 
-        if ($refs->isLoaded($source, $read['rows'], $read['ids'])) {
-            $this->line((string) __('facilities.import.sync_refs_same', ['file' => $file, 'count' => count($read['rows'])]));
+        foreach ($reads as [$source, $file, $read]) {
+            $replace = ['file' => $file, 'source' => $source->key, 'count' => count($read['rows'])];
+            if ($refs->isLoaded($source, $read['rows'], $read['ids'])) {
+                $this->line((string) __('facilities.import.sync_refs_same', $replace));
 
-            return self::SUCCESS;
+                continue;
+            }
+            $refs->replace($source, $read['rows'], $read['ids']);
+            $this->info((string) __('facilities.import.sync_refs', $replace));
         }
-        $refs->replace($source, $read['rows'], $read['ids']);
-        $this->info((string) __('facilities.import.sync_refs', ['file' => $file, 'count' => count($read['rows'])]));
 
         return self::SUCCESS;
     }
