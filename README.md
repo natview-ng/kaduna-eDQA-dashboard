@@ -11,7 +11,7 @@ checks on **ODK Central** or **KoboToolbox**. The portal:
    quarantined for an administrator to correct or reject, never guessed at;
 3. **computes every score on the server** from the item responses. A score is never taken from
    the form;
-4. **publishes** the results on a public, read-only dashboard, closed rounds only, with no login;
+4. **publishes** the results on a public, read-only dashboard, every accepted submission as soon as it is pulled, with no login;
 5. gives administrators a separate area to run each round: data sources, data issues, rounds,
    the facility list, scoring rules, the implementation plan, exports and the audit log.
 
@@ -23,7 +23,8 @@ checks on **ODK Central** or **KoboToolbox**. The portal:
 
 ### Public dashboard (no login)
 
-Six pages, showing **closed rounds only**:
+Six pages, showing every accepted submission as soon as it is pulled, open rounds marked
+"Round in progress" (D-107; `EDQA_PUBLIC_SHOW_OPEN_ROUND=false` shows closed rounds only):
 
 | Page | Shows |
 |---|---|
@@ -35,7 +36,7 @@ Six pages, showing **closed rounds only**:
 | **Implementation plan** | Recommended action, owner role, review date and status for each LGA below the threshold |
 
 Every chart has a table with the same figures. Status is never shown by colour alone.
-Assessor names, contacts, source IDs, quarantine and open-round figures never reach a public page.
+Assessor names, contacts, source IDs and quarantined submissions never reach a public page.
 
 ### Admin area (`/login`, administrators only)
 

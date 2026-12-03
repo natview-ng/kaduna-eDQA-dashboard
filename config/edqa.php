@@ -45,9 +45,11 @@ return [
         // (ARCHITECTURE.md §10). The figures change only at a round close or rescore.
         'max_age' => 60,
 
-        // D-77: the public sees closed rounds only (PublicScope). true also shows the open round
-        // publicly, figures that may still move while data issues are resolved. Default false.
-        'show_open_round' => false,
+        // D-107 (replaces D-77's default): the public sees every round, open ones included, so an
+        // accepted submission reaches the public dashboard as soon as it is pulled, exactly as on
+        // the admin view. Quarantined submissions never do. An open round's figures are marked
+        // provisional. false holds the public to closed rounds only (PublicScope).
+        'show_open_round' => (bool) env('EDQA_PUBLIC_SHOW_OPEN_ROUND', true),
     ],
 
     'aggregation' => [
