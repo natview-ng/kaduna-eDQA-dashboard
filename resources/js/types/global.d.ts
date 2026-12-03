@@ -16,8 +16,10 @@ declare module '@inertiajs/core' {
             filters?: Filters;
             filterOptions?: FilterOptions;
             summary?: Summary;
-            /** A visitor's dashboard page while no round is closed yet (D-77). */
+            /** A visitor's dashboard page while no round is in view yet. */
             unpublished?: boolean;
+            /** A round in view is still open: its figures move as submissions arrive (D-107). */
+            provisional?: boolean;
             /** The public footer's "Figures last updated" (D-81); null while nothing is published. */
             figuresUpdatedAt?: string | null;
             [key: string]: unknown;

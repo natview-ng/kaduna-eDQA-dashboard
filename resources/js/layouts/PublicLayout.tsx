@@ -71,7 +71,15 @@ function PublicShell({ children }: PublicLayoutProps) {
                         <EmptyState title={t('dashboard.unpublished.title')} description={t('dashboard.unpublished.description')} />
                     </section>
                 ) : (
-                    children
+                    <>
+                        {page !== null && props.provisional === true && (
+                            // D-107: an open round is public; say its figures can still change.
+                            <p role="note" className="mb-4 rounded-md border border-rule bg-panel px-4 py-2 text-sm text-ink-2">
+                                <strong className="font-semibold">{t('dashboard.provisional.label')}</strong> {t('dashboard.provisional.description')}
+                            </p>
+                        )}
+                        {children}
+                    </>
                 )}
             </main>
             <PublicFooter updatedAt={props.figuresUpdatedAt ?? null} />

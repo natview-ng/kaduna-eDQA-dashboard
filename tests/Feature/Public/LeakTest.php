@@ -165,7 +165,7 @@ function leakKeys(mixed $value, string $path = ''): array
 }
 
 /** A redirect only echoes the visitor's own query (the open year they typed), never data: $redirect skips that check. */
-function assertNothingLeaks(string $label, string $body, mixed $data, string $adminEmail, bool $redirect = false): void
+function assertNothingLeaks(string $label, string $body, mixed $data, string $adminEmail, bool $redirect = false, bool $openPublic = false): void
 {
     foreach (MARKERS as $marker) {
         expect(str_contains($body, $marker))->toBeFalse("{$label} contains the marker {$marker}");
@@ -173,8 +173,9 @@ function assertNothingLeaks(string $label, string $body, mixed $data, string $ad
     expect(preg_match('/uuid:[A-Za-z0-9-]{4,}/', $body))->toBe(0, "{$label} contains an instance ID")
         ->and(str_contains($body, $adminEmail))->toBeFalse("{$label} contains an admin email")
         ->and(preg_match('/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/', $body))->toBe(0, "{$label} contains an email address")
-        ->and(! $redirect && str_contains($body, OPEN_YEAR))->toBeFalse("{$label} names the open round");
-    foreach (OPEN_FIGURES as $figure) {
+        ->and(! $openPublic && ! $redirect && str_contains($body, OPEN_YEAR))->toBeFalse("{$label} names the open round");
+    // D-107: with open rounds public (the default), their figures may show; nothing else may.
+    foreach ($openPublic ? [] : OPEN_FIGURES as $figure) {
         expect(str_contains($body, $figure))->toBeFalse("{$label} contains the open-round figure {$figure}");
     }
     $found = array_values(array_intersect(array_unique(leakKeys($data)), FORBIDDEN_KEYS));
@@ -249,6 +250,34 @@ it('leaks nothing private to an anonymous visitor, on any public route, filter, 
     }
 
     expect($checked)->toBeGreaterThan(200);
+});
+
+it('leaks nothing private with open rounds public (D-107, the default), and does show the open round', function (): void {
+    config(['edqa.public.show_open_round' => true]);
+
+    $checked = 0;
+    foreach (publicUrls() as $url) {
+        foreach (leakFilters($this->lgaCodes, $this->open) as $filters) {
+            $full = $url.($filters === [] ? '' : '?'.http_build_query($filters));
+            $response = $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.($checked % 200 + 1)])->get($full);
+            expect($response->getStatusCode())->toBeIn([200, 301, 302], "{$full} answered {$response->getStatusCode()}");
+            $this->assertGuest();
+            // The open-round-only facility's name is master-list data: public once its round is.
+            assertNothingLeaks($full, str_replace('MARKER-OPENONLY Clinic', '', (string) $response->getContent()), leakData($response), $this->adminEmail, $response->isRedirect(), openPublic: true);
+            $checked++;
+        }
+    }
+    foreach (array_merge(array_slice($this->facilities, 0, 10), [end($this->facilities)]) as $facility) {
+        $response = $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.($checked % 200 + 1)])->getJson("/api/public/facilities/{$facility}?round={$this->open}")->assertOk();
+        assertNothingLeaks("drawer {$facility} (open)", str_replace('MARKER-OPENONLY Clinic', '', (string) $response->getContent()), $response->json(), $this->adminEmail, openPublic: true);
+        $checked++;
+    }
+    expect($checked)->toBeGreaterThan(50);
+
+    // Not vacuous: the open round is what a visitor sees by default now, marked provisional.
+    $home = $this->get('/')->assertOk();
+    expect((string) $home->getContent())->toContain(OPEN_YEAR)
+        ->and($home->viewData('page')['props']['provisional'])->toBeTrue();
 });
 
 it('does show the published figures, so the checks above are not vacuous', function (): void {

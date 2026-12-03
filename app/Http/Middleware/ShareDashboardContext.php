@@ -9,6 +9,9 @@ use App\Domain\Reporting\DTOs\ReportFilter;
 use App\Domain\Reporting\Enums\ReportAudience;
 use App\Domain\Reporting\Queries\FiguresUpdatedQuery;
 use App\Domain\Reporting\Queries\FilterOptionsQuery;
+use App\Domain\Reporting\Support\RoundSelection;
+use App\Domain\Round\Enums\RoundStatus;
+use App\Domain\Round\Models\Round;
 use App\Http\Resources\Public\ScoreValueResource;
 use Closure;
 use Illuminate\Http\Request;
@@ -22,8 +25,10 @@ use Symfony\Component\HttpFoundation\Response;
  * bar's options, and the summary the shell shows (facilities in view, LGA count, average).
  *
  * Who the page is for (ReportAudience, D-77) is decided here, once per request, and carried by the
- * filter into every aggregator: a visitor sees closed rounds only, a signed-in administrator every
- * round (the admin preview). `unpublished` tells a visitor's page that no round is closed yet.
+ * filter into every aggregator. D-107: a visitor sees every round, open ones too, unless
+ * edqa.public.show_open_round is off (closed rounds only, D-77). `unpublished` tells a visitor's page
+ * that no round is in view yet; `provisional` that a round in view is still open, so its figures move
+ * as submissions arrive.
  */
 final class ShareDashboardContext
 {
@@ -31,6 +36,7 @@ final class ShareDashboardContext
         private readonly FilterOptionsQuery $options,
         private readonly StateSummaryAggregator $summary,
         private readonly FiguresUpdatedQuery $figures,
+        private readonly RoundSelection $rounds,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -59,6 +65,7 @@ final class ShareDashboardContext
             'filters' => $filter->toProps(),
             'filterOptions' => $options,
             'unpublished' => $audience === ReportAudience::Public && $options['rounds'] === [],
+            'provisional' => fn (): bool => collect($this->rounds->current($filter))->contains(fn (Round $round): bool => $round->status === RoundStatus::Open),
             // The public footer's "Figures last updated" (D-81).
             'figuresUpdatedAt' => fn (): ?string => $this->figures->at($audience)?->toIso8601String(),
             'summary' => function () use ($filter): array {

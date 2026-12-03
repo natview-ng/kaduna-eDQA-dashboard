@@ -22,14 +22,14 @@ function shared(Assert $page): array
 {
     $props = $page->toArray()['props'];
 
-    return array_intersect_key($props, array_flip(['errors', 'name', 'auth', 'shell', 'admin', 'translations', 'filters', 'filterOptions', 'summary', 'unpublished', 'figuresUpdatedAt']));
+    return array_intersect_key($props, array_flip(['errors', 'name', 'auth', 'shell', 'admin', 'translations', 'filters', 'filterOptions', 'summary', 'unpublished', 'provisional', 'figuresUpdatedAt']));
 }
 
 it('gives an anonymous visitor only what the public layout needs', function (string $path): void {
     $this->get($path)->assertOk()->assertInertia(function (Assert $page): void {
         $props = shared($page);
 
-        expect(array_keys($props))->toEqualCanonicalizing(['errors', 'name', 'auth', 'translations', 'filters', 'filterOptions', 'summary', 'unpublished', 'figuresUpdatedAt'])
+        expect(array_keys($props))->toEqualCanonicalizing(['errors', 'name', 'auth', 'translations', 'filters', 'filterOptions', 'summary', 'unpublished', 'provisional', 'figuresUpdatedAt'])
             ->and($props['auth'])->toBe(['user' => null])
             ->and(array_keys($props['translations']))->toEqualCanonicalizing(['common', 'dashboard', 'enums'])
             ->and(array_keys($props['summary']))->toBe(['facilities', 'lgas', 'overall']);
