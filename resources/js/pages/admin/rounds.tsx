@@ -12,14 +12,13 @@ import RoundsTable, { type RoundAction } from '@/components/RoundsTable';
 import RoundWindowPanel from '@/components/RoundWindowPanel';
 import { formatCount, formatDate } from '@/lib/format';
 import { useTranslate, useTranslationList } from '@/lib/i18n';
-import { monthDates, nextMonth, nextQuarter, quarterDates, windowErrorField } from '@/lib/rounds';
+import { nextMonth, nextQuarter, windowErrorField } from '@/lib/rounds';
 import { useApiAction } from '@/lib/useApiAction';
 import type { ReconcilableSource, RescoreRunData, RoundRow } from '@/types/admin';
 
 export type AdminRoundsProps = {
     rounds: RoundRow[];
     sources: ReconcilableSource[];
-    graceDays: number;
 };
 
 type Pending = {
@@ -42,7 +41,7 @@ type WindowErrors = Partial<Record<'window_start' | 'window_end', string>>;
  * Every action reloads only `rounds` (and the shell) and says what happened. The PDF round report
  * is asked for from its own panel.
  */
-export default function AdminRounds({ rounds, sources, graceDays }: AdminRoundsProps) {
+export default function AdminRounds({ rounds, sources }: AdminRoundsProps) {
     const t = useTranslate();
     const announce = useAnnounce();
     const months = useTranslationList('common.months_short');
@@ -125,7 +124,7 @@ export default function AdminRounds({ rounds, sources, graceDays }: AdminRoundsP
                         ...(result.fieldErrors.window_end === undefined ? {} : { window_end: result.fieldErrors.window_end }),
                     };
                     if (result.code !== null) {
-                        const field = windowErrorField(result.code, start, round.month === null ? quarterDates(round.year, round.quarter) : monthDates(round.year, round.month));
+                        const field = windowErrorField(result.code);
                         fields[field === 'period' ? 'window_start' : field] = result.message;
                     }
                     setWindowErrors(fields);
@@ -242,7 +241,6 @@ export default function AdminRounds({ rounds, sources, graceDays }: AdminRoundsP
             <RoundReportPanel rounds={rounds} />
 
             <CreateRoundForm
-                graceDays={graceDays}
                 initial={nextQuarter(rounds, new Date())}
                 initialMonth={nextMonth(rounds, new Date())}
                 onCreated={(round, warnings) => done([t('admin.rounds.create.created', { round: round.label }), ...warnings].join(' '))}

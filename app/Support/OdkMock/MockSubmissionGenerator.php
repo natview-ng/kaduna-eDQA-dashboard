@@ -234,7 +234,8 @@ final class MockSubmissionGenerator
     {
         $start = $slot['start'];
         if ($kind === 'outside_round') {
-            // Three years before the window: outside every round even when the data spans quarters.
+            // Three years before the window, and the form names that quarter (D-105): no round has it,
+            // even when the data spans quarters.
             $start = CarbonImmutable::parse($round->window_start->toDateString(), (string) config('app.timezone'))->subYears(3)->setTime(10, 0);
         }
         $minutes = match ($kind) {
@@ -278,7 +279,7 @@ final class MockSubmissionGenerator
         $set('started_at', $kind === 'shifted_columns' ? 'FEBRUARY' : $start->format('Y-m-d\TH:i:s.vP'));
         $set('ended_at', $end->format('Y-m-d\TH:i:s.vP'));
         $set('assessor', $slot['assessor']);
-        $set('round_year', $round->year);
+        $set('round_year', $kind === 'outside_round' ? $round->year - 3 : $round->year);
         $set('round_quarter', $round->quarter);
         $set('lga_code', $lga);
         $set('ward_code', $kind === 'shifted_columns' ? 'Quarterly' : $facility['ward']);

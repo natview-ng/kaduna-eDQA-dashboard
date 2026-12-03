@@ -109,16 +109,38 @@ final class ValidationContext
     }
 
     /**
-     * The round of the visit's own cadence, open or closed, whose window holds the visit date
-     * (D-28, D-102): a monthly visit only ever binds to a monthly round, a quarterly visit to a
-     * quarterly one. Null when no window holds it, or when more than one does: an ambiguous
-     * round is never guessed (hard rule 12).
+     * The round a visit counts in, open or closed, of its own cadence (D-102: a monthly visit only
+     * ever binds to a monthly round, a quarterly visit to a quarterly one):
+     *
+     * - the round of the period its form names (D-105), whatever the visit date; null when that
+     *   period has no round;
+     * - for a form that does not name its period, the one round whose window holds the visit date
+     *   (D-28); null when none does or more than one does: never guessed (hard rule 12).
      */
     public function roundFor(ParsedSubmission $submission): ?RoundSnapshot
     {
+        if ($submission->namesPeriod()) {
+            return $this->roundNamed($submission);
+        }
         $matches = $this->roundsContaining($submission->visitDate(), $submission->cadence());
 
         return count($matches) === 1 ? $matches[0] : null;
+    }
+
+    /** The round of the period the form names, of the visit's cadence (D-105); null when none. */
+    public function roundNamed(ParsedSubmission $submission): ?RoundSnapshot
+    {
+        $monthly = $submission->cadence() === RoundCadence::Monthly;
+        foreach ($this->rounds as $round) {
+            if ($round->cadence !== $submission->cadence() || $round->year !== $submission->roundYear) {
+                continue;
+            }
+            if ($monthly ? $round->month === $submission->roundMonth : $round->quarter === $submission->roundQuarter) {
+                return $round;
+            }
+        }
+
+        return null;
     }
 
     /** The highest published scoring rule version's config; null when none is published. */
