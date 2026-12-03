@@ -3,17 +3,18 @@ import { useTranslate } from '@/lib/i18n';
 import type { DataIssueRow, Paginated, RoundRef } from '@/types/admin';
 
 /**
- * The rule a bulk action would resolve, or null when bulk is not allowed (D-57): every selected
- * record must be open and fail exactly one rule, the same one. The server refuses mixed rule sets
- * (BulkResolveQuarantine); the page asks for a single rule, as §9.3 says.
+ * The rules a bulk action would resolve ("LGA_UNKNOWN,SCORE_JUMP"), or null when bulk is not
+ * allowed (D-57): every selected record must be open and fail the same set of rules, as the
+ * server requires (BulkResolveQuarantine refuses mixed rule sets).
  */
 export function bulkRule(rows: Pick<DataIssueRow, 'status' | 'failures'>[]): string | null {
-    const first = rows[0]?.failures[0]?.code;
-    if (first === undefined) {
+    const rules = (row: Pick<DataIssueRow, 'failures'>) => [...new Set(row.failures.map((failure) => failure.code))].sort().join(',');
+    const first = rows[0] === undefined ? '' : rules(rows[0]);
+    if (first === '') {
         return null;
     }
 
-    return rows.every((row) => row.status === 'open' && row.failures.length === 1 && row.failures[0]?.code === first) ? first : null;
+    return rows.every((row) => row.status === 'open' && rules(row) === first) ? first : null;
 }
 
 /** A page of records as AdminTable's pager reads it. */

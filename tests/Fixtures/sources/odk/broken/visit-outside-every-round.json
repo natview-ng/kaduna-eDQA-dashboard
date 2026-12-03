@@ -20,7 +20,7 @@
     "end": "2026-07-30T09:45:00.000+01:00",
     "assessor_name": "Hauwa Ibrahim",
     "round_year": 2026,
-    "round_quarter": 2,
+    "round_quarter": null,
     "facility": {
         "lga": "CHK",
         "ward": "CHK-KUJ",

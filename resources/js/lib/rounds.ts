@@ -46,17 +46,14 @@ export function nextQuarter(rounds: readonly { year: number; quarter: number; mo
 /**
  * Which window field a refusal belongs to (the API answers 409 { code, message }): the round
  * already existing is the period's (the quarter, or the month of a monthly round); an end before the start is the end's; a start outside the
- * quarter or a clash with another round is the start's; past the late-visit grace is the end's.
+ * period is the start's (a window may end any time after, D-105).
  */
-export function windowErrorField(code: string, start: string, quarter: { start: string; end: string }): 'period' | 'window_start' | 'window_end' {
+export function windowErrorField(code: string): 'period' | 'window_start' | 'window_end' {
     switch (code) {
         case 'round_exists':
             return 'period';
         case 'window_order':
             return 'window_end';
-        case 'window_outside_quarter':
-        case 'window_outside_month':
-            return start < quarter.start || start > quarter.end ? 'window_start' : 'window_end';
         default:
             return 'window_start';
     }

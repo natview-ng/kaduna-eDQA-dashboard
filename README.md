@@ -124,10 +124,10 @@ generates the app key, starts the stack and runs the migrations.
 | Mail (Mailpit) | http://localhost:8025 |
 | Vite dev server | http://localhost:5173 |
 
-### Demo data and an administrator
+### Reference data and an administrator
 
 ```bash
-make fresh                                   # drop, migrate and seed: 23 LGAs, wards, facilities, a round
+make fresh                                   # drop, migrate and seed: 23 LGAs, the 1,070 master-list facilities
 docker compose -f compose.dev.yml exec app php artisan edqa:admin:create            # asks for name, email, password
 docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --invite   # emails a set-your-password link instead
 docker compose -f compose.dev.yml exec app php artisan edqa:admin:create --link     # shows that link here (no mail needed)
@@ -138,6 +138,11 @@ The command asks questions, so it needs a real terminal: `make artisan` runs wit
 here. Locally, invitation emails land in Mailpit at http://localhost:8025.
 
 Then sign in at http://localhost:8080/login. The public dashboard is at http://localhost:8080/.
+
+There is no demo data: no synthetic facilities, rounds or assessments are seeded anywhere. Create a
+round in Admin → Rounds, and the data comes from ODK Central and KoboToolbox. A database seeded
+before this change still holds the old demo data; remove it with
+`make artisan c="edqa:demo:purge --dry-run"`, then without `--dry-run`.
 
 ### Connecting ODK Central and KoboToolbox
 
@@ -269,6 +274,69 @@ the images and moves that environment's tag in the registry
 minutes, runs the migrations, starts the release, checks `/up` and rolls back if it fails. A manual
 run of the workflow with an older `sha-<commit>` tag rolls back. The VM itself is set up by
 natview-ng/ansible (`roles/app_compose`).
+### Production commands
+
+On the server, from the stack folder (`cd /opt/edqa`). Commands that ask questions need a real
+terminal: never add `-T`, and don't run them from a script. Every account change is in the audit log.
+
+**Administrator accounts** (keep three or fewer, one per person, never shared):
+
+```bash
+# Create an account and show a one-time link for the person to set their own password.
+# No email needed: send the link privately (not in a group chat, not with the email address).
+# It works once and expires after 60 minutes.
+docker compose run --rm artisan edqa:admin:create --link
+
+# The same, but email the link (needs MAIL_* set on the server).
+docker compose run --rm artisan edqa:admin:create --invite
+
+# A fresh link for an existing account: an expired link, or a forgotten password with no email.
+# Earlier links stop working; the current password works until the new link is used.
+docker compose run --rm artisan edqa:admin:link someone@example.org
+
+# Unlock an account locked by failed sign-ins (needed after 20 failures).
+docker compose run --rm artisan edqa:admin:unlock someone@example.org
+
+# Switch off the account of someone who has left (ends their sessions).
+docker compose run --rm artisan edqa:admin:disable someone@example.org
+```
+
+`edqa:admin:create` on its own asks for the password instead; avoid it, so nobody but the person
+knows their password.
+
+**Sources and submissions** (pulls run by themselves every 10 minutes; these are for checking):
+
+```bash
+docker compose exec app php artisan edqa:source:check --all     # can each source be reached? form versions mapped?
+docker compose exec app php artisan edqa:source:check odk       # one source
+docker compose exec app php artisan edqa:pull odk               # pull now instead of waiting (odk or kobo, or --all)
+docker compose exec app php artisan edqa:pull kobo --dry-run    # fetch and check, write nothing
+docker compose exec app php artisan edqa:reconcile odk          # pick up edits and deletions now (runs nightly anyway)
+docker compose exec app php artisan edqa:backfill odk --survey  # count historical submissions per quarter; writes nothing
+docker compose exec app php artisan edqa:backfill odk           # load the history (resumable)
+```
+
+**Figures and reference data:**
+
+```bash
+docker compose exec app php artisan edqa:report:summary --round=2026Q3   # a round's figures in the terminal
+docker compose exec app php artisan edqa:rescore --all-open --reason="…" # rescore open rounds after a rule change
+docker compose run --rm artisan edqa:reference:sync                       # reload LGAs, facilities, facility refs
+                                                                          # (runs on every deploy anyway)
+docker compose run --rm artisan edqa:demo:purge --dry-run                 # any demo data left (synthetic facilities,
+docker compose run --rm artisan edqa:demo:purge                           # mock submissions)? remove it; real data stays
+```
+
+**Health and troubleshooting:**
+
+```bash
+docker compose ps                                     # every container up?
+docker compose logs -f --tail=100 app                 # follow a service's logs (app, scheduler, worker-default, …)
+docker compose exec app php artisan schedule:list     # what runs when
+docker compose exec app php artisan queue:failed      # jobs that failed
+docker compose exec app php artisan queue:retry all   # run them again
+docker compose exec worker-exports php artisan edqa:pdf-smoke   # PDF rendering works?
+```
 
 ---
 

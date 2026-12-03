@@ -12,9 +12,12 @@ use App\Domain\Scoring\CurrentRuleVersion;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoAssessmentSeeder;
 use Database\Seeders\DemoScoringSeeder;
+use Database\Seeders\FacilitySeeder;
 use Database\Seeders\LgaSeeder;
+use Database\Seeders\RoundSeeder;
 use Database\Seeders\ScoringRuleVersionSeeder;
 use Database\Seeders\Synthetic\SyntheticFacilityList;
+use Database\Seeders\WardSeeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -44,19 +47,21 @@ it('seeds exactly the 23 LGAs, even when run twice', function (): void {
         ->and(DB::table('lgas')->distinct()->count('code'))->toBe(23);
 });
 
-// ---- Production seeds only the reference data (no synthetic or demo data)
+// ---- Every environment seeds the reference data and the master list, never demo data (D-106)
 
-it('seeds only the LGAs and rule version 1 in production', function (): void {
-    runSeedersAs('production', DatabaseSeeder::class);
+it('seeds the LGAs, rule version 1 and the facility master list, and no demo data, in every environment', function (string $environment): void {
+    runSeedersAs($environment, DatabaseSeeder::class);
 
     expect(DB::table('lgas')->count())->toBe(23)
         ->and(DB::table('scoring_rule_versions')->count())->toBe(1)
-        ->and(DB::table('wards')->count())->toBe(0)
-        ->and(DB::table('facilities')->count())->toBe(0)
+        ->and(DB::table('wards')->count())->toBe(257)
+        ->and(DB::table('facilities')->count())->toBe(1070)
+        ->and(DB::table('facilities')->where('code', 'like', 'SYN-%')->exists())->toBeFalse()
+        ->and(DB::table('facilities')->where('code', 'KD-BGW-0001')->value('name'))->toBe('Damari Primary Health Care Center')
         ->and(DB::table('rounds')->count())->toBe(0)
         ->and(DB::table('assessments')->count())->toBe(0)
         ->and(DB::table('users')->count())->toBe(0);
-});
+})->with(['production', 'staging', 'local']);
 
 it('refuses to run the demo seeder in production', function (): void {
     expect(fn () => runSeedersAs('production', DemoAssessmentSeeder::class))
@@ -96,10 +101,10 @@ it('builds about 2,000 public and exactly 219 private synthetic facilities', fun
     expect(collect($list->wards())->groupBy('lga')->map->count()->unique()->values()->all())->toBe([10]);
 });
 
-// ---- A full local seed
+// ---- The demo seeders: kept for tests and performance runs, called by name, never by default
 
 it('seeds a demo dataset whose item responses approximate the published means', function (): void {
-    runSeedersAs('local', DatabaseSeeder::class);
+    runSeedersAs('local', LgaSeeder::class, ScoringRuleVersionSeeder::class, WardSeeder::class, FacilitySeeder::class, RoundSeeder::class, DemoAssessmentSeeder::class, DemoScoringSeeder::class);
     // Thousands of rows inside the test's transaction: give the planner their real size. Without
     // it, statistics autovacuum took from earlier rolled-back tests can say "empty", and the
     // aggregate queries below pick a nested-loop plan that does not finish under parallel load.

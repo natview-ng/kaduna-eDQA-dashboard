@@ -68,6 +68,15 @@ final readonly class ParsedSubmission
     }
 
     /**
+     * Whether the form names its period in full (D-105): the year and quarter of a quarterly visit,
+     * the year and month of a monthly one. Such a visit counts in that period's round.
+     */
+    public function namesPeriod(): bool
+    {
+        return $this->roundYear !== null && ($this->cadence() === RoundCadence::Monthly ? $this->roundMonth !== null : $this->roundQuarter !== null);
+    }
+
+    /**
      * The month slots the visit must cover: its own, or all three.
      *
      * @return list<int>
