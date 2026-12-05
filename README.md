@@ -197,7 +197,7 @@ public facilities: `code,name,lga,ward,level,ownership`), from the client's
 
 **Nobody loads them by hand.** On every deploy the `migrate` role runs `edqa:reference:sync`,
 which adds new facilities and wards, updates changed ones by code, and reloads a source's
-references when its file changed. It is idempotent and audited. Locally, run it yourself:
+references when its file changed. It is audited. Locally, run it yourself:
 
 ```bash
 make artisan c="edqa:reference:sync"
