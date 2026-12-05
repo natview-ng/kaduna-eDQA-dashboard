@@ -202,7 +202,7 @@ it('retries a failed connection, then reports OdkUnreachable', function (): void
         ODK_URL.'/v1/projects/7/forms/dqa/versions' => Http::failedConnection(),
     ]);
 
-    expect(fn () => odkSource()->formVersions())->toThrow(OdkUnreachable::class, 'could not be reached after 3 attempts');
+    expect(fn () => odkSource()->formVersions())->toThrow(OdkUnreachable::class, 'could not be reached for /v1/projects/{project}/forms/{form}/versions after 3 attempts');
     Sleep::assertSequence([Sleep::for(1000)->milliseconds(), Sleep::for(2000)->milliseconds()]);
 });
 
@@ -461,14 +461,64 @@ it('redacts the password and the token should ODK echo them in its message', fun
     }
 });
 
-it('carries no ODK error when the body is not ODK\'s JSON error', function (): void {
-    Http::fake([ODK_URL.'/v1/sessions' => Http::response('<html>Bad gateway</html>', 502)]);
+it('carries no ODK error when a 4xx body is not ODK\'s JSON error', function (): void {
+    // A 5xx after every retry keeps the page's text instead (a proxy's error page, below).
+    Http::fake([
+        ODK_URL.'/v1/sessions' => Http::response(odkSession(ODK_TOKEN_A)),
+        ODK_URL.'/v1/projects/7/forms/dqa/versions' => Http::response('<html>Not here</html>', 404),
+    ]);
+
+    try {
+        odkSource()->formVersions();
+        $this->fail('expected OdkUnexpectedResponse');
+    } catch (OdkUnexpectedResponse $e) {
+        expect([$e->sourceCode(), $e->sourceMessage()])->toBe([null, null])
+            ->and(PullSubmissions::describe($e))->toBe('OdkUnexpectedResponse: '.$e->getMessage());
+    }
+});
+
+// ---- What the Data sources panel can show (via the pull run's error): which call failed, and
+// what answered, even when it is not ODK Central's JSON (a proxy page) or no answer at all.
+
+it('names the failing call in a 5xx failure and keeps ODK\'s own code', function (): void {
+    Http::fake([
+        ODK_URL.'/v1/sessions' => Http::response(odkSession(ODK_TOKEN_A)),
+        ODK_URL.'/v1/projects/7/forms/dqa.svc/Submissions*' => Http::response(['code' => 500.1, 'message' => 'Internal Server Error'], 500),
+    ]);
+
+    try {
+        odkSource()->submissionsPage(null, 10, 0);
+        $this->fail('expected OdkUnreachable');
+    } catch (OdkUnreachable $e) {
+        expect($e->getMessage())->toBe('ODK Central kept answering HTTP 500 for /v1/projects/{project}/forms/{form}.svc/Submissions after 3 attempts.')
+            ->and($e->sourceCode())->toBe('500.1')
+            ->and($e->sourceMessage())->toBe('Internal Server Error')
+            ->and(PullSubmissions::describe($e))->toContain('HTTP 500 for /v1/projects/{project}/forms/{form}.svc/Submissions')->toEndWith('[source error 500.1: Internal Server Error]');
+    }
+});
+
+it('keeps the text of a page that is not ODK\'s JSON, such as a proxy\'s error page, without secrets', function (): void {
+    $page = '<html><head><title>502 Bad Gateway</title><style>body{color:red}</style></head><body><center><h1>502 Bad Gateway</h1></center><hr><center>nginx</center> '.ODK_TEST_PASSWORD.'</body></html>';
+    Http::fake([ODK_URL.'/v1/sessions' => Http::response($page, 502)]);
 
     try {
         odkSource()->formVersions();
         $this->fail('expected OdkUnreachable');
     } catch (OdkUnreachable $e) {
-        expect([$e->sourceCode(), $e->sourceMessage()])->toBe([null, null])
-            ->and(PullSubmissions::describe($e))->toBe('OdkUnreachable: '.$e->getMessage());
+        expect($e->getMessage())->toBe('ODK Central kept answering HTTP 502 for /v1/sessions after 3 attempts.')
+            ->and($e->sourceCode())->toBeNull()
+            ->and($e->sourceMessage())->toBe('a page instead of its JSON error, probably from a proxy in front of it: "502 Bad Gateway 502 Bad Gateway nginx [redacted]"')
+            ->and(PullSubmissions::describe($e))->not->toContain(ODK_TEST_PASSWORD)->not->toContain('color:red');
+    }
+});
+
+it('names the call and the network error when ODK Central cannot be reached', function (): void {
+    Http::fake([ODK_URL.'/v1/sessions' => Http::failedConnection('cURL error 6: Could not resolve host: central.example.org (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for '.ODK_URL.'/v1/sessions')]);
+
+    try {
+        odkSource()->formVersions();
+        $this->fail('expected OdkUnreachable');
+    } catch (OdkUnreachable $e) {
+        expect($e->getMessage())->toBe('ODK Central could not be reached for /v1/sessions after 3 attempts (network, DNS or TLS): cURL error 6: Could not resolve host: central.example.org');
     }
 });
