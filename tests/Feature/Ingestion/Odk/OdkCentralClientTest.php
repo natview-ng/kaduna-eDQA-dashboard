@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Domain\Ingestion\Actions\PullSubmissions;
 use App\Domain\Ingestion\Contracts\SubmissionSource;
 use App\Domain\Ingestion\Exceptions\OdkAuthFailed;
 use App\Domain\Ingestion\Exceptions\OdkNotConfigured;
 use App\Domain\Ingestion\Exceptions\OdkUnexpectedResponse;
 use App\Domain\Ingestion\Exceptions\OdkUnreachable;
+use App\Domain\Ingestion\Exceptions\SourceException;
 use App\Domain\Ingestion\Odk\SessionTokenCache;
 use App\Domain\Ingestion\SourceRegistry;
 use Carbon\CarbonImmutable;
@@ -311,4 +313,162 @@ it('pings: the account, the project and the form with its current version', func
     $ping = odkSource()->ping();
 
     expect([$ping->account, $ping->project, $ping->form, $ping->currentVersion])->toBe(['eDQA portal (read-only)', 'Kaduna DQA', 'Data Quality Assessment', '2026.1']);
+});
+
+// ---- Failure logging: what a live failure needs for debugging, never a secret
+
+/** @return list<MessageLogged> every log entry written while $run runs */
+function odkLogsOf(Closure $run): array
+{
+    $logged = [];
+    Event::listen(MessageLogged::class, function (MessageLogged $event) use (&$logged): void {
+        $logged[] = $event;
+    });
+    try {
+        $run();
+    } catch (Throwable) {
+        // The failure itself is asserted elsewhere; here only what was logged.
+    }
+
+    return $logged;
+}
+
+/** @param list<MessageLogged> $logged */
+function odkLogText(array $logged): string
+{
+    return (string) json_encode(array_map(fn (MessageLogged $e): array => [$e->level, $e->message, $e->context], $logged));
+}
+
+/** @param list<MessageLogged> $logged @return list<array<string, mixed>> */
+function odkFailures(array $logged, string $message = 'odk.failure'): array
+{
+    return array_values(array_map(fn (MessageLogged $e): array => $e->context, array_filter($logged, fn (MessageLogged $e): bool => $e->message === $message)));
+}
+
+it('logs a failed login with its status and ODK code, and never the password', function (): void {
+    Http::fake([ODK_URL.'/v1/sessions' => Http::response(['code' => 401.2, 'message' => 'Could not authenticate with the provided credentials.'], 401)]);
+
+    $logged = odkLogsOf(fn () => odkSource()->formVersions());
+
+    $failure = odkFailures($logged)[0] ?? null;
+    expect($failure)->toMatchArray([
+        'source' => 'odk', 'method' => 'POST', 'path' => '/v1/sessions', 'query' => [], 'status' => 401,
+        'odk_code' => 401.2, 'odk_message' => 'Could not authenticate with the provided credentials.', 'retry_after' => null,
+    ])
+        ->and($failure)->not->toHaveKey('body')
+        ->and(odkLogText($logged))->not->toContain(ODK_TEST_PASSWORD)->not->toContain('svc-edqa@kaduna.example');
+});
+
+it('logs a failed data call with its path and query, and never the Authorization header or the token', function (): void {
+    Http::fake([
+        ODK_URL.'/v1/sessions' => Http::response(odkSession(ODK_TOKEN_A)),
+        ODK_URL.'/v1/projects/7/forms/dqa.svc/Submissions*' => Http::response(['code' => 404.1, 'message' => 'Could not find the resource you were looking for.'], 404),
+    ]);
+
+    $logged = odkLogsOf(fn () => odkSource()->submissionsPage(null, 10, 0));
+
+    $failure = odkFailures($logged)[0] ?? null;
+    expect($failure)->toMatchArray(['source' => 'odk', 'method' => 'GET', 'path' => '/v1/projects/7/forms/dqa.svc/Submissions', 'status' => 404, 'odk_code' => 404.1])
+        ->and($failure['query'])->toBeArray()->not->toBeEmpty()
+        ->and(odkLogText($logged))->not->toContain('Authorization')->not->toContain('Bearer')->not->toContain(ODK_TOKEN_A)->not->toContain(ODK_TEST_PASSWORD);
+});
+
+it('logs nothing containing the token on a successful session call, and no failure', function (): void {
+    Http::fake([
+        ODK_URL.'/v1/sessions' => Http::response(odkSession(ODK_TOKEN_A)),
+        ODK_URL.'/v1/projects/7/forms/dqa/versions' => Http::response([['version' => '2026.1', 'publishedAt' => '2026-01-05T09:00:00.000Z']]),
+    ]);
+
+    $logged = odkLogsOf(fn () => odkSource()->formVersions());
+
+    expect($logged)->not->toBeEmpty()
+        ->and(odkFailures($logged))->toBe([])
+        ->and(odkLogText($logged))->not->toContain(ODK_TOKEN_A)->not->toContain(ODK_TEST_PASSWORD);
+});
+
+it('logs the body truncated to 500 characters when ODK sends no JSON code, with the Retry-After', function (): void {
+    $html = '<html><body>'.str_repeat('Bad gateway. ', 100).'</body></html>';
+    Http::fake([ODK_URL.'/v1/sessions' => Http::response($html, 502, ['Retry-After' => '7'])]);
+
+    $logged = odkLogsOf(fn () => odkSource()->formVersions());
+
+    $failures = odkFailures($logged);
+    expect($failures)->toHaveCount(3) // every attempt
+        ->and($failures[0])->toMatchArray(['status' => 502, 'odk_code' => null, 'odk_message' => null, 'retry_after' => '7'])
+        ->and(mb_strlen($failures[0]['body']))->toBe(500)
+        ->and($failures[0]['body'])->toStartWith('<html><body>Bad gateway.');
+});
+
+it('logs a connection failure with its source, path and message', function (): void {
+    Http::fake([
+        ODK_URL.'/v1/sessions' => Http::response(odkSession(ODK_TOKEN_A)),
+        ODK_URL.'/v1/projects/7/forms/dqa/versions' => Http::failedConnection('cURL error 28: Operation timed out'),
+    ]);
+
+    $logged = odkLogsOf(fn () => odkSource()->formVersions());
+
+    $failures = odkFailures($logged, 'odk.connection_failed');
+    expect($failures)->toHaveCount(3)
+        ->and($failures[0])->toBe(['source' => 'odk', 'path' => '/v1/projects/7/forms/dqa/versions', 'message' => 'cURL error 28: Operation timed out'])
+        ->and(odkLogText($logged))->not->toContain(ODK_TOKEN_A);
+});
+
+// ---- ODK's own error on the exception: for the Data sources panel
+
+it('puts ODK\'s own code and message on a refused sign-in, and into the pull run\'s error', function (): void {
+    Http::fake([ODK_URL.'/v1/sessions' => Http::response(['code' => 401.2, 'message' => 'Could not authenticate with the provided credentials.'], 401)]);
+
+    try {
+        odkSource()->formVersions();
+        $this->fail('expected OdkAuthFailed');
+    } catch (OdkAuthFailed $e) {
+        expect($e->sourceCode())->toBe('401.2')
+            ->and($e->sourceMessage())->toBe('Could not authenticate with the provided credentials.')
+            ->and(SourceException::splitStored(PullSubmissions::describe($e)))->toBe([
+                'error' => 'OdkAuthFailed: '.$e->getMessage(),
+                'code' => '401.2',
+                'message' => 'Could not authenticate with the provided credentials.',
+            ]);
+    }
+});
+
+it('keeps ODK\'s code as written (400.10, not 400.1) on a failed data call', function (): void {
+    Http::fake([
+        ODK_URL.'/v1/sessions' => Http::response(odkSession(ODK_TOKEN_A)),
+        ODK_URL.'/v1/projects/7/forms/dqa/versions' => Http::response('{"code":400.10,"message":"Some field is wrong."}', 400, ['Content-Type' => 'application/json']),
+    ]);
+
+    try {
+        odkSource()->formVersions();
+        $this->fail('expected OdkUnexpectedResponse');
+    } catch (OdkUnexpectedResponse $e) {
+        expect([$e->sourceCode(), $e->sourceMessage()])->toBe(['400.10', 'Some field is wrong.']);
+    }
+});
+
+it('redacts the password and the token should ODK echo them in its message', function (): void {
+    Http::fake([
+        ODK_URL.'/v1/sessions' => Http::response(odkSession(ODK_TOKEN_A)),
+        ODK_URL.'/v1/projects/7/forms/dqa/versions' => Http::response(['code' => 403.1, 'message' => 'No access for '.ODK_TOKEN_A.' / '.ODK_TEST_PASSWORD], 403),
+    ]);
+
+    try {
+        odkSource()->formVersions();
+        $this->fail('expected OdkAuthFailed');
+    } catch (OdkAuthFailed $e) {
+        expect($e->sourceMessage())->toBe('No access for [redacted] / [redacted]')
+            ->and(PullSubmissions::describe($e))->not->toContain(ODK_TOKEN_A)->not->toContain(ODK_TEST_PASSWORD);
+    }
+});
+
+it('carries no ODK error when the body is not ODK\'s JSON error', function (): void {
+    Http::fake([ODK_URL.'/v1/sessions' => Http::response('<html>Bad gateway</html>', 502)]);
+
+    try {
+        odkSource()->formVersions();
+        $this->fail('expected OdkUnreachable');
+    } catch (OdkUnreachable $e) {
+        expect([$e->sourceCode(), $e->sourceMessage()])->toBe([null, null])
+            ->and(PullSubmissions::describe($e))->toBe('OdkUnreachable: '.$e->getMessage());
+    }
 });

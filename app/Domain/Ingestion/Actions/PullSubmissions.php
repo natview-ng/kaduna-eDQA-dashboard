@@ -169,7 +169,8 @@ final class PullSubmissions
      * The error for the run's history and the status bar, which administrators see: a source
      * error's own message (written to be safe), a database error's SQLSTATE only (its message
      * carries the SQL and its bindings, i.e. payload values), otherwise the first line of the
-     * message.
+     * message. A source error the server explained ends with its code and message
+     * (SourceException::storedSuffix()), which the 500-character cap never cuts.
      */
     public static function describe(Throwable $e): string
     {
@@ -178,7 +179,8 @@ final class PullSubmissions
             $e instanceof QueryException => 'SQLSTATE '.(is_string($e->errorInfo[0] ?? null) ? $e->errorInfo[0] : (string) $e->getCode()),
             default => explode("\n", $e->getMessage())[0],
         };
+        $suffix = $e instanceof SourceException ? $e->storedSuffix() : '';
 
-        return mb_substr(class_basename($e).': '.$message, 0, 500);
+        return mb_substr(class_basename($e).': '.$message, 0, 500 - mb_strlen($suffix)).$suffix;
     }
 }

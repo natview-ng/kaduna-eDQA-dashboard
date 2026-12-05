@@ -54,6 +54,8 @@ const source = (overrides: Partial<SyncStatus> = {}): SyncStatus => ({
     lastError: null,
     lastErrorClass: null,
     lastErrorHttpStatus: null,
+    lastSourceErrorCode: null,
+    lastSourceErrorMessage: null,
     staleAfterMinutes: 30,
     ...overrides,
 });
