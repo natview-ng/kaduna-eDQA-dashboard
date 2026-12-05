@@ -353,6 +353,26 @@ it('gives the failure\'s time, HTTP status and the last success', function (): v
         ->and($status['lastErrorHttpStatus'])->toBe(503);
 });
 
+it('gives ODK\'s own code and message apart from the portal\'s error, and none without a failure', function (): void {
+    $error = 'OdkAuthFailed: ODK Central refused the service account (HTTP 401): check ODK_CENTRAL_EMAIL and ODK_CENTRAL_PASSWORD.';
+    Rows::pullRun(['source_id' => Rows::sourceId('odk'), 'outcome' => 'failed', 'started_at' => now()->subMinutes(3), 'finished_at' => now()->subMinutes(2),
+        'error' => $error.' [source error 401.2: Could not authenticate with the provided credentials.]']);
+
+    $status = app(SourceStatusAggregator::class)->source('odk');
+
+    expect($status['state'])->toBe('auth_failed')
+        ->and($status['lastError'])->toBe($error)
+        ->and($status['lastErrorClass'])->toBe('OdkAuthFailed')
+        ->and($status['lastErrorHttpStatus'])->toBe(401)
+        ->and($status['lastSourceErrorCode'])->toBe('401.2')
+        ->and($status['lastSourceErrorMessage'])->toBe('Could not authenticate with the provided credentials.');
+
+    Rows::pullRun(['source_id' => Rows::sourceId('odk'), 'outcome' => 'succeeded', 'started_at' => now()->subMinute(), 'finished_at' => now()]);
+    $status = app(SourceStatusAggregator::class)->source('odk');
+
+    expect([$status['lastSourceErrorCode'], $status['lastSourceErrorMessage']])->toBe([null, null]);
+});
+
 it('puts the worst state first for the status bar, every source named', function (): void {
     config(['edqa.sources.odk.enabled' => false]); // disabled
     Rows::pullRun(['source_id' => Rows::sourceId('kobo'), 'outcome' => 'failed', 'started_at' => now()->subMinutes(3), 'finished_at' => now()->subMinutes(2), 'error' => 'KoboAuthFailed: x']);

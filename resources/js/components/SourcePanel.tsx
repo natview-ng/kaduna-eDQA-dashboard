@@ -40,6 +40,7 @@ export default function SourcePanel({ source, runbookUrl, pull, reconcile, onPul
     const { status: sync, reachable, cursor, last_run: lastRun } = source;
     const titleId = `source-${source.key}-title`;
     const name = { source: source.name };
+    const sourceError = sourceErrorLine(t, source.name, sync);
 
     if (!source.configured) {
         return (
@@ -110,6 +111,7 @@ export default function SourcePanel({ source, runbookUrl, pull, reconcile, onPul
                         <p className="text-ink">
                             {errorSentence(t, source, sync, formatTime(sync.lastFailedAt), sync.lastSuccessAt === null ? t('admin.sources.panel.never_inline') : formatTime(sync.lastSuccessAt))}
                         </p>
+                        {sourceError !== null && <p className="mt-0.5 break-words text-ink">{sourceError}</p>}
                         {sync.lastError !== null && <p className="mt-0.5 text-xs break-words text-ink">{t('admin.sources.panel.error_detail', { error: sync.lastError })}</p>}
                     </div>
                 )}
@@ -256,6 +258,23 @@ function errorSentence(t: Translate, source: SourceEntry, sync: SyncStatus, time
     const kind = errorKind(sync.lastErrorClass);
 
     return t('admin.sources.panel.error_class', { what: t(`admin.sources.panel.errors.${kind}`, { source: source.name }), time, success });
+}
+
+/**
+ * The server's own words for the last failure, when it sent them: "ODK Central said: 401.2 — Could
+ * not authenticate with the provided credentials." Null when it sent neither a code nor a message.
+ */
+function sourceErrorLine(t: Translate, sourceName: string, sync: SyncStatus): string | null {
+    const code = sync.lastSourceErrorCode;
+    const message = sync.lastSourceErrorMessage;
+    if (code !== null && message !== null) {
+        return t('admin.sources.panel.source_error', { source: sourceName, code, message });
+    }
+    if (code !== null) {
+        return t('admin.sources.panel.source_error_code', { source: sourceName, code });
+    }
+
+    return message !== null ? t('admin.sources.panel.source_error_message', { source: sourceName, message }) : null;
 }
 
 function errorKind(errorClass: string | null): 'auth' | 'unreachable' | 'unexpected' | 'QueryException' | 'other' {

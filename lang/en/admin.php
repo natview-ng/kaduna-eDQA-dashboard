@@ -244,6 +244,10 @@ return [
                 'other' => 'The pull stopped with an error',
             ],
             'error_detail' => 'Detail: :error',
+            // The server's own words, as it sent them (ODK Central's JSON code and message).
+            'source_error' => ':source said: :code — :message',
+            'source_error_code' => ':source said: error :code',
+            'source_error_message' => ':source said: :message',
         ],
         'pull' => [
             'button' => 'Pull now',

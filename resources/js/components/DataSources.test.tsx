@@ -95,6 +95,9 @@ const translations = {
                 error_class: ':what at :time; last success :success.',
                 errors: { auth: ":source refused the portal's credentials", unreachable: ':source could not be reached', unexpected: ':source sent an odd answer', QueryException: 'The database refused a write', other: 'The pull stopped' },
                 error_detail: 'Detail: :error',
+                source_error: ':source said: :code — :message',
+                source_error_code: ':source said: error :code',
+                source_error_message: ':source said: :message',
             },
             pull: {
                 button: 'Pull now',
@@ -213,7 +216,7 @@ const translations = {
     },
 };
 
-const sync = { lastSuccessAt: null, minutesSinceSuccess: null, sinceSuccess: null, lastFailedAt: null, lastError: null, lastErrorClass: null, lastErrorHttpStatus: null, staleAfterMinutes: 30 };
+const sync = { lastSuccessAt: null, minutesSinceSuccess: null, sinceSuccess: null, lastFailedAt: null, lastError: null, lastErrorClass: null, lastErrorHttpStatus: null, lastSourceErrorCode: null, lastSourceErrorMessage: null, staleAfterMinutes: 30 };
 
 const source = (overrides: Partial<SourceEntry> = {}): SourceEntry => ({
     key: 'kobo',
@@ -322,6 +325,35 @@ describe('SourcePanel', () => {
 
         expect(screen.getByText('Last error').parentElement?.textContent).toContain(text);
         expect(screen.getByText('Last error').parentElement?.textContent).toMatch(/last success:? never/i);
+    });
+
+    it("shows the server's own error code and message on its own line", () => {
+        renderUi(
+            panel(
+                source({
+                    status: {
+                        key: 'kobo',
+                        name: 'KoboToolbox',
+                        state: 'auth_failed',
+                        ...sync,
+                        lastFailedAt: '2026-10-15T13:02:00Z',
+                        lastErrorClass: 'KoboAuthFailed',
+                        lastErrorHttpStatus: 401,
+                        lastSourceErrorCode: '401.2',
+                        lastSourceErrorMessage: 'Could not authenticate with the provided credentials.',
+                    },
+                }),
+            ),
+            translations,
+        );
+
+        expect(screen.getByText('KoboToolbox said: 401.2 — Could not authenticate with the provided credentials.')).toBeTruthy();
+    });
+
+    it('shows no server line when the server sent no error of its own', () => {
+        renderUi(panel(source({ status: { key: 'kobo', name: 'KoboToolbox', state: 'failed', ...sync, lastFailedAt: '2026-10-15T13:02:00Z', lastErrorClass: 'KoboUnreachable' } })), translations);
+
+        expect(screen.getByText('Last error').parentElement?.textContent).not.toContain('said:');
     });
 
     it('starts a pull on its own source and hands the run to the page', async () => {
