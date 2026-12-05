@@ -20,6 +20,9 @@ export type SyncStatus = {
     /** The failed pull's error class, e.g. KoboUnreachable: what the bar names. */
     lastErrorClass: string | null;
     lastErrorHttpStatus: number | null;
+    /** The server's own error code and message (ODK Central's JSON "code" and "message"), when it sent one. */
+    lastSourceErrorCode: string | null;
+    lastSourceErrorMessage: string | null;
     staleAfterMinutes: number;
 };
 

@@ -119,7 +119,9 @@ return [
             'handler_with' => [
                 'stream' => 'php://stderr',
             ],
-            'formatter' => env('LOG_STDERR_FORMATTER'),
+            // Empty means the default formatter: '' would make Laravel resolve a class named "",
+            // fail, and send every line to its emergency file logger instead of stderr.
+            'formatter' => env('LOG_STDERR_FORMATTER') ?: null,
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
