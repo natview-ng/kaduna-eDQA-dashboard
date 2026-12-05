@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ingestion\Aggregators;
 
+use App\Domain\Ingestion\Exceptions\SourceException;
 use App\Domain\Ingestion\SourceRegistry;
 use App\Domain\Round\Support\RoundLabel;
 use Carbon\CarbonImmutable;
@@ -77,7 +78,7 @@ final class SourceStatusAggregator
     /**
      * Every source in config, worst state first.
      *
-     * @return list<array{key: string, name: string, state: string, lastSuccessAt: ?string, minutesSinceSuccess: ?int, sinceSuccess: ?array{value: int, unit: string}, lastFailedAt: ?string, lastError: ?string, lastErrorClass: ?string, lastErrorHttpStatus: ?int, staleAfterMinutes: int}>
+     * @return list<array{key: string, name: string, state: string, lastSuccessAt: ?string, minutesSinceSuccess: ?int, sinceSuccess: ?array{value: int, unit: string}, lastFailedAt: ?string, lastError: ?string, lastErrorClass: ?string, lastErrorHttpStatus: ?int, lastSourceErrorCode: ?string, lastSourceErrorMessage: ?string, staleAfterMinutes: int}>
      */
     public function all(): array
     {
@@ -92,7 +93,7 @@ final class SourceStatusAggregator
 
     /**
      * @param  list<string>|null  $enabled  the enabled sources, when the caller already has them
-     * @return array{key: string, name: string, state: string, lastSuccessAt: ?string, minutesSinceSuccess: ?int, sinceSuccess: ?array{value: int, unit: string}, lastFailedAt: ?string, lastError: ?string, lastErrorClass: ?string, lastErrorHttpStatus: ?int, staleAfterMinutes: int}
+     * @return array{key: string, name: string, state: string, lastSuccessAt: ?string, minutesSinceSuccess: ?int, sinceSuccess: ?array{value: int, unit: string}, lastFailedAt: ?string, lastError: ?string, lastErrorClass: ?string, lastErrorHttpStatus: ?int, lastSourceErrorCode: ?string, lastSourceErrorMessage: ?string, staleAfterMinutes: int}
      */
     public function source(string $key, ?array $enabled = null): array
     {
@@ -106,7 +107,9 @@ final class SourceStatusAggregator
         $minutes = $lastSuccess === null ? null : (int) $lastSuccess->diffInMinutes(now());
 
         $failed = $latest !== null && $latest->outcome === 'failed';
-        $error = $failed && is_string($latest->error) ? $latest->error : null;
+        // The server's own code and message, when the failure carried them, apart from the portal's text.
+        $stored = $failed && is_string($latest->error) ? SourceException::splitStored($latest->error) : null;
+        $error = $stored['error'] ?? null;
         // PullSubmissions::describe() writes "Class: message"; the bar names the class.
         $errorClass = $error !== null && preg_match('/^([A-Za-z]+):/', $error, $m) === 1 ? $m[1] : null;
 
@@ -133,6 +136,9 @@ final class SourceStatusAggregator
             'lastErrorClass' => $showsFailure ? $errorClass : null,
             // The Unreachable and UnexpectedResponse errors name the status in their message ("HTTP 503").
             'lastErrorHttpStatus' => $showsFailure && $error !== null && preg_match('/\bHTTP (\d{3})\b/', $error, $h) === 1 ? (int) $h[1] : null,
+            // ODK Central's JSON code and message (e.g. 401.2, "Could not authenticate …"), redacted.
+            'lastSourceErrorCode' => $showsFailure ? ($stored['code'] ?? null) : null,
+            'lastSourceErrorMessage' => $showsFailure ? ($stored['message'] ?? null) : null,
             'staleAfterMinutes' => $this->staleAfter,
         ];
     }
