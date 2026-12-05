@@ -42,6 +42,9 @@ __pycache__/
 # OS / editor
 .DS_Store
 Thumbs.db
+desktop.ini
+ehthumbs.db
+*.lnk
 /.idea
 /.vscode
 /.fleet
