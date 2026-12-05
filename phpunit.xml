@@ -43,6 +43,9 @@
         <env name="PULSE_ENABLED" value="false" force="true"/>
         <env name="SESSION_LIFETIME" value="120" force="true"/>
         <env name="EDQA_ADMIN_ALLOWED_IPS" value="" force="true"/>
+        <!-- The suite pins the strict closed-rounds-only mode so the scope is proven to hold;
+             PublicScopeTest and PublicOpenRoundTest cover the default open mode (D-107). -->
+        <env name="EDQA_PUBLIC_SHOW_OPEN_ROUND" value="false" force="true"/>
         <!-- The developer's .env may hold real source credentials (Kobo credentials day): tests never
              see them, so no test can reach a real server. A test that needs a source sets config(). -->
         <env name="ODK_CENTRAL_URL" value="" force="true"/>

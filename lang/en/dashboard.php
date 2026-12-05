@@ -312,7 +312,12 @@ return [
     // A visitor's page while no round is closed yet (D-77: the public sees closed rounds only).
     'unpublished' => [
         'title' => 'No published results yet.',
-        'description' => 'Results appear here once the first assessment round is closed.',
+        'description' => 'Results appear here as soon as the first assessments are received.',
+    ],
+
+    'provisional' => [
+        'label' => 'Round in progress.',
+        'description' => 'These figures update as new assessments arrive and may change until the round closes.',
     ],
 
     'placeholder' => [

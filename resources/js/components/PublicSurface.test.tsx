@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import PublicLayout from '@/layouts/PublicLayout';
 import Login from '@/pages/auth/login';
@@ -32,6 +32,7 @@ const translations: Translations = {
         },
         footer: { updated: 'Figures last updated' },
         unpublished: { title: 'No published results yet.', description: 'Results appear once a round is closed.' },
+        provisional: { label: 'Round in progress.', description: 'These figures update as new assessments arrive.' },
     },
     admin: {
         preview: { label: 'Admin preview', text: 'Admin preview — includes the open round', back: 'Back to admin' },
@@ -53,6 +54,7 @@ const page = vi.hoisted(() => ({
         filterOptions: { rounds: [{ year: 2026, quarter: 1, month: null }], lgas: [{ code: 'ZAR', name: 'Zaria' }], levels: [], owners: [] },
         summary: { facilities: 7, lgas: 3, overall: { value: 78.7, display: '78.7', headline: '79', band: 'review', bandLabel: 'Review' } },
         unpublished: false,
+        provisional: false,
         figuresUpdatedAt: '2026-04-03T10:00:00+01:00' as string | null,
     },
 }));
@@ -71,6 +73,7 @@ function signIn(): void {
 afterEach(() => {
     page.props.auth.user = null;
     page.props.unpublished = false;
+    page.props.provisional = false;
     page.props.figuresUpdatedAt = '2026-04-03T10:00:00+01:00';
 });
 
@@ -112,6 +115,19 @@ describe('PublicLayout', () => {
         expect(screen.getByRole('main').textContent).toContain('No published results yet.');
         expect(screen.getByRole('main').textContent).not.toContain('Page body');
         expect(screen.getByRole('contentinfo').textContent).not.toContain('Figures last updated');
+    });
+
+    it('marks an open round in progress above the page, and says nothing for a closed one (D-107)', async () => {
+        renderPublic();
+        expect(screen.queryByRole('note')).toBeNull();
+        cleanup();
+
+        page.props.provisional = true;
+        renderPublic();
+        const note = screen.getByRole('note');
+        expect(note.textContent).toContain('Round in progress.');
+        expect(screen.getByRole('main').textContent).toContain('Page body');
+        expect(await axeCheck(document.body)).toHaveNoViolations();
     });
 
     it('shows a signed-in administrator the preview bar before <main>, with the way back to admin', () => {

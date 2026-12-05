@@ -29,7 +29,8 @@ use Tests\Support\ReportingFixture;
 
 // SECURITY.md §3, D-77: public data is closed rounds only. The fixture has 2026 Q1 closed (F1 alone,
 // 10 everywhere) and 2026 Q2 open (all seven facilities). A visitor sees Q1 only; an administrator
-// (the admin preview) sees both. config('edqa.public.show_open_round') widens the public view.
+// (the admin preview) sees both. config('edqa.public.show_open_round') widens the public view
+// (the default since D-107; the suite pins it off, phpunit.xml).
 
 beforeEach(function (): void {
     $this->f = ReportingFixture::build();
