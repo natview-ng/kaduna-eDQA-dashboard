@@ -117,7 +117,8 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,
             'handler_with' => [
-                'stream' => 'php://stderr',
+                // php://memory in the test suite only (phpunit.xml), to keep its output readable.
+                'stream' => env('LOG_STDERR_STREAM') ?: 'php://stderr',
             ],
             // Empty means the default formatter: '' would make Laravel resolve a class named "",
             // fail, and send every line to its emergency file logger instead of stderr.
