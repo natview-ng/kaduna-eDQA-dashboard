@@ -168,7 +168,7 @@ final class OdkCentralClient
                 Log::channel('edqa')->warning('odk.request', ['method' => $method, 'endpoint' => $endpoint, 'error' => 'connection', 'attempt' => $attempt]);
                 Log::channel('edqa')->warning('odk.connection_failed', ['source' => 'odk', 'path' => $path, 'message' => $this->redact($e->getMessage())]);
                 if ($attempt >= $attempts) {
-                    throw OdkUnreachable::connection($attempts);
+                    throw OdkUnreachable::connection($attempts, $endpoint, self::connectionDetail($this->redact($e->getMessage())));
                 }
                 $this->wait($attempt, null, $endpoint, 'connection');
 
@@ -187,7 +187,7 @@ final class OdkCentralClient
                 return $response;
             }
             if ($attempt >= $attempts) {
-                throw OdkUnreachable::server($status, $attempts)->withSourceError(...$this->sourceError($response));
+                throw OdkUnreachable::server($status, $attempts, $endpoint)->withSourceError(...$this->sourceError($response, describePage: true));
             }
             $this->wait($attempt, $response->header('Retry-After'), $endpoint, (string) $status);
         }
@@ -217,21 +217,45 @@ final class OdkCentralClient
     /**
      * ODK's own error from a failed response, for the exception and so the Data sources panel: the
      * JSON "code" as ODK wrote it (read from the body, so 400.10 stays 400.10, not the float 400.1)
-     * and the "message", redacted. [null, null] when the body is not ODK's JSON error.
+     * and the "message", redacted. When the body is not ODK's JSON error: [null, null], or with
+     * $describePage (a 5xx after every retry, where the answer is often a proxy's error page) the
+     * page's visible text, redacted and cut short, so the panel shows what answered instead.
      *
      * @return array{0: ?string, 1: ?string}
      */
-    private function sourceError(Response $response): array
+    private function sourceError(Response $response, bool $describePage = false): array
     {
         $body = $response->body();
         $json = json_decode($body, true);
         if (! is_array($json)) {
-            return [null, null];
+            $text = $describePage ? self::pageText($this->redact($body)) : '';
+
+            return [null, $text === '' ? null : (string) __('odk.errors.non_json_reply', ['text' => $text])];
         }
         $code = (is_int($json['code'] ?? null) || is_float($json['code'] ?? null) || is_string($json['code'] ?? null)) && preg_match('/"code"\s*:\s*"?([0-9]{3}(?:\.[0-9]+)?)"?/', $body, $m) === 1 ? $m[1] : null;
         $message = is_string($json['message'] ?? null) ? $this->redact($json['message']) : null;
 
         return [$code, $message];
+    }
+
+    /** A page's visible text: no scripts, styles or tags, whitespace collapsed, at most 120 characters. */
+    private static function pageText(string $body): string
+    {
+        $visible = (string) preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', ' ', $body);
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $visible)), ENT_QUOTES | ENT_HTML5)));
+
+        return mb_strlen($text) > 120 ? rtrim(mb_substr($text, 0, 119)).'…' : $text;
+    }
+
+    /**
+     * The network error, short: cURL's "(see https://curl.haxx.se/…)" pointer and the trailing
+     * "for <url>" (the URL and its query) dropped, at most 200 characters.
+     */
+    private static function connectionDetail(string $message): string
+    {
+        $short = (string) preg_replace(['# \(see https?://[^)]*\)#', '# for https?://\S+$#'], '', trim($message));
+
+        return mb_substr(trim($short), 0, 200);
     }
 
     /** Removes the password and the cached session token, should a server or library echo them. */

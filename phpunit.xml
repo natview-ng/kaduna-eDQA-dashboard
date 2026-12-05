@@ -43,6 +43,9 @@
         <env name="PULSE_ENABLED" value="false" force="true"/>
         <env name="SESSION_LIFETIME" value="120" force="true"/>
         <env name="EDQA_ADMIN_ALLOWED_IPS" value="" force="true"/>
+        <!-- Logs go to stderr; keep the test output readable. Not LOG_LEVEL: MessageLogged, which
+             the log assertions listen for, fires only for levels being handled. -->
+        <env name="LOG_STDERR_STREAM" value="php://memory" force="true"/>
         <!-- The suite pins the strict closed-rounds-only mode so the scope is proven to hold;
              PublicScopeTest and PublicOpenRoundTest cover the default open mode (D-107). -->
         <env name="EDQA_PUBLIC_SHOW_OPEN_ROUND" value="false" force="true"/>
