@@ -7,7 +7,6 @@ declare(strict_types=1);
 return [
 
     'refused' => [
-        'no_historical_rounds' => 'No historical round exists yet. Create the rounds the submissions span first (run edqa:backfill {source} --survey to see them): a visit outside every round is quarantined, never guessed into one.',
         'already_running' => 'A backfill is already running.',
         'other_source_running' => 'A backfill of :source is still running. Backfill one source at a time: let it finish first.',
     ],

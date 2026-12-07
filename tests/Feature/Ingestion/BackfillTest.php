@@ -11,7 +11,6 @@ use App\Domain\Ingestion\Enums\AttachmentStatus;
 use App\Domain\Ingestion\Enums\PullOutcome;
 use App\Domain\Ingestion\Enums\PullTrigger;
 use App\Domain\Ingestion\Enums\SubmissionStatus;
-use App\Domain\Ingestion\Exceptions\BackfillRefused;
 use App\Domain\Ingestion\Jobs\BackfillSubmissionsJob;
 use App\Domain\Ingestion\Jobs\FetchAttachmentsJob;
 use App\Domain\Ingestion\Models\PullRun;
@@ -176,20 +175,20 @@ it('stores nothing twice when it overlaps the incremental pull, either way round
         ->and(bfSync()->cursor_at?->equalTo(CarbonImmutable::parse('2026-04-20T10:07:00Z')))->toBeTrue();
 });
 
-it('quarantines a visit outside every round, or in a closed one, under ROUND_WINDOW: never guessed into a round', function (): void {
+it('creates the round a visit names when it has none, and quarantines only a visit for a closed round', function (): void {
     $this->source->add(
-        bfEntry(1, '2025-08-12'),                 // no round in 2025
-        bfEntry(2, '2026-02-10'),                 // 2026 Q1, closed
+        bfEntry(1, '2025-08-12'),                 // Q3 2025: no round yet, so one is created
+        bfEntry(2, '2026-02-10'),                 // 2026 Q1, closed: its figures are published
         bfEntry(3, '2026-04-14'),                 // 2026 Q2, open
     );
 
     bfRun();
 
-    $codes = fn (string $id): array => array_column(QuarantinedRecord::query()->where('instance_id', $id)->sole()->failures, 'code');
-    expect($codes('uuid:bf-1'))->toBe(['ROUND_WINDOW'])
-        ->and($codes('uuid:bf-2'))->toBe(['ROUND_WINDOW'])
-        ->and(QuarantinedRecord::query()->where('instance_id', 'uuid:bf-1')->sole()->round_id)->toBeNull()
-        ->and(Assessment::query()->whereIn('submission_id', bfStored()->select('id'))->count())->toBe(1);
+    $q3 = DB::table('rounds')->where(['cadence' => 'quarterly', 'year' => 2025, 'quarter' => 3])->sole();
+    expect(array_column(QuarantinedRecord::query()->where('instance_id', 'uuid:bf-2')->sole()->failures, 'code'))->toBe(['ROUND_WINDOW'])
+        ->and(QuarantinedRecord::query()->where('instance_id', 'uuid:bf-1')->exists())->toBeFalse()
+        ->and($q3->status)->toBe('open')
+        ->and(Assessment::query()->whereIn('submission_id', bfStored()->select('id'))->count())->toBe(2);
 });
 
 it('quarantines an unknown form version and never reads it through another map', function (): void {
@@ -219,17 +218,17 @@ it('records attachments without fetching them', function (): void {
     Queue::assertNothingPushed();
 });
 
-it('refuses to start before any historical round exists, and points at the survey', function (): void {
-    DB::table('assessment_scores')->delete();
-    DB::table('assessments')->delete();
-    DB::table('rounds')->update(['year' => 2027]);
-    $this->source->add(bfEntry(1));
+it('needs no round created first: it creates the round of each quarter its forms name', function (): void {
+    // The fixture world has 2026 Q1 and Q2 only; these forms name Q3 2026.
+    $this->source->add(bfEntry(1, '2026-08-14'), bfEntry(2, '2026-09-02'));
 
-    expect(fn () => bfRun())->toThrow(BackfillRefused::class);
-    $this->artisan('edqa:backfill', ['source' => 'odk'])->expectsOutputToContain('edqa:backfill {source} --survey')->assertFailed();
-    expect(PullRun::query()->count())->toBe(0)
-        ->and(bfStored()->count())->toBe(0)
-        ->and($this->source->calls)->toBe([]);
+    $run = bfRun();
+
+    $q3 = DB::table('rounds')->where(['cadence' => 'quarterly', 'year' => 2026, 'quarter' => 3])->sole();
+    expect($run->outcome)->toBe(PullOutcome::Succeeded)
+        ->and($run->only(['accepted', 'quarantined']))->toBe(['accepted' => 2, 'quarantined' => 0])
+        ->and([$q3->status, $q3->window_start, $q3->window_end])->toBe(['open', '2026-07-01', '2026-09-30'])
+        ->and(Assessment::query()->where('round_id', $q3->id)->count())->toBe(2);
 });
 
 it('refuses a second backfill while one runs', function (): void {
@@ -337,7 +336,8 @@ it('writes a backfill report whose numbers reconcile with the tables', function 
     $short = bfEntry(3);
     $short['end'] = '2026-04-14T09:12:00.000+01:00';
     $original = bfEntry(8);
-    $this->source->add(bfEntry(1), bfEntry(2), $short, bfEntry(4, '2025-08-12'), bfEntry(5, version: '2019.9'), bfEntry(6, '2026-02-10'),
+    // 2019 is before any round is created from the forms, so that visit still has no round.
+    $this->source->add(bfEntry(1), bfEntry(2), $short, bfEntry(4, '2019-08-12'), bfEntry(5, version: '2019.9'), bfEntry(6, '2026-02-10'),
         bfEntry(7, facility: 'FX-4001'), $original);
     bfRun();
     $edit = $original;
@@ -363,7 +363,7 @@ it('writes a backfill report whose numbers reconcile with the tables', function 
         ->and($roundRow['accepted'] + $roundRow['flagged'] + $roundRow['unprocessed'])->toBe(Assessment::query()->where('round_id', $q2)->count())
         ->and($roundRow['accepted'] + $roundRow['flagged'])->toBe(Assessment::query()->where('round_id', $q2)->whereHas('submission', fn ($q) => $q->whereIn('status', ['accepted', 'flagged']))->count())
         ->and($roundRow['quarantined'])->toBe(QuarantinedRecord::query()->where('round_id', $q2)->where('status', 'open')->count())
-        // Only the 2025 visit has no round; the unknown version is placed by its submission date (Q2).
+        // Only the 2019 visit has no round; the unknown version is placed by its submission date (Q2).
         ->and($noRound['quarantined'])->toBe(1);
     foreach ($report->byVersion as $row) {
         $records = QuarantinedRecord::query()->where('status', 'open')
@@ -371,7 +371,7 @@ it('writes a backfill report whose numbers reconcile with the tables', function 
             ->whereJsonContains('failures', [['code' => $row['code']]])->count();
         expect($row['records'])->toBe($records);
     }
-    expect(collect($report->byYear)->where('code', 'ROUND_WINDOW')->pluck('records', 'year')->all())->toBe([2025 => 1, 2026 => 1])
+    expect(collect($report->byYear)->where('code', 'ROUND_WINDOW')->pluck('records', 'year')->all())->toBe([2019 => 1, 2026 => 1])
         ->and(collect($report->byVersion)->firstWhere('code', 'UNKNOWN_FORM_VERSION'))->toMatchArray(['version' => '2019.9', 'records' => 1])
         ->and(collect($report->examples)->where('code', 'ROUND_WINDOW')->count())->toBeGreaterThanOrEqual(1);
 

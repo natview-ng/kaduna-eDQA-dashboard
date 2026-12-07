@@ -15,12 +15,6 @@ final class BackfillRefused extends RuntimeException
         parent::__construct((string) __("backfill.refused.{$reason}", $replace));
     }
 
-    /** Rounds come first: a visit with no round would quarantine under ROUND_WINDOW, never be guessed. */
-    public static function noHistoricalRounds(): self
-    {
-        return new self('no_historical_rounds');
-    }
-
     public static function alreadyRunning(): self
     {
         return new self('already_running');

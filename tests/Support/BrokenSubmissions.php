@@ -162,7 +162,8 @@ final class BrokenSubmissions
     {
         $round = Round::factory()->create(['year' => 2026, 'quarter' => 2]);
 
-        return ParsedSubmissionBuilder::new()->inRound($round)->withRoundRef(2026, 3)->build();
+        // A mistyped year: a quarter in range would now get its own round (EnsureRoundsForSubmissions).
+        return ParsedSubmissionBuilder::new()->inRound($round)->withRoundRef(2019, 2)->build();
     }
 
     private static function duplicate(): ParsedSubmission

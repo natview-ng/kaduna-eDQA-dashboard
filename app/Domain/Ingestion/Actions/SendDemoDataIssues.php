@@ -12,6 +12,7 @@ use App\Domain\Ingestion\Models\Submission;
 use App\Domain\Ingestion\Odk\OdkPayloadNormalizer;
 use App\Domain\Ingestion\SourceRegistry;
 use App\Domain\Ingestion\SubmissionParser;
+use App\Domain\Round\Actions\EnsureRoundsForSubmissions;
 use App\Domain\Round\Enums\RoundStatus;
 use App\Domain\Round\Models\Round;
 use App\Domain\Validation\Models\QuarantinedRecord;
@@ -24,8 +25,9 @@ use RuntimeException;
  * latest open round and facilities with no assessment in it yet:
  *
  * - one with no LGA (LGA_UNKNOWN only), which giving its LGA makes acceptable;
- * - two whose form names the previous quarter while the visit is in this round (ROUND_WINDOW
- *   only), so they can be resolved together.
+ * - two whose form names a mistyped year (2019, before any round is created from the forms:
+ *   EnsureRoundsForSubmissions::MIN_YEAR) for this quarter, so ROUND_WINDOW holds them only, and
+ *   they can be resolved together ("wrong_quarter", the key the Playwright run reads).
  *
  * Each run is a batch, named by a tag; a batch runs once (the instance IDs are fixed by the tag),
  * and a new tag picks facilities still free. Local and testing only.
@@ -61,7 +63,8 @@ final class SendDemoDataIssues
         if (! Submission::query()->whereIn('instance_id', $all)->exists()) {
             $facilities = $this->freeFacilities($round);
             $this->send($round, $facilities[0], $ids['null_lga'], withLga: false, quarter: $round->quarter, year: $round->year, offset: 0);
-            [$year, $quarter] = $round->quarter === 1 ? [$round->year - 1, 4] : [$round->year, $round->quarter - 1];
+            // A year no round is ever created for: a previous quarter would now get its own round.
+            [$year, $quarter] = [EnsureRoundsForSubmissions::MIN_YEAR - 1, $round->quarter];
             foreach ($ids['wrong_quarter'] as $i => $instanceId) {
                 $this->send($round, $facilities[$i + 1], $instanceId, withLga: true, quarter: $quarter, year: $year, offset: $i + 1);
             }

@@ -208,7 +208,10 @@ final class QuarantineQuery
 
     /**
      * The master list's name for each facility reference on a page, matched as FACILITY_UNKNOWN
-     * matches them (trimmed, any case). One query.
+     * matches them (trimmed, any case): by master-list code, else by a source's own reference
+     * (facility_source_refs, D-72: ODK's "918_gadan_gayan_primary_health_centre", Kobo's slugs).
+     * Without the second, every ODK facility read "not on the master list" though validation had
+     * found it. A code wins over a reference equal to it. Two queries.
      *
      * @param  list<?string>  $refs
      * @return array<string, string> lower-cased ref => facility name
@@ -223,6 +226,14 @@ final class QuarantineQuery
         $names = [];
         foreach (DB::table('facilities')->whereIn(DB::raw('lower(code)'), $keys)->get(['code', 'name']) as $row) {
             $names[mb_strtolower((string) $row->code)] = (string) $row->name;
+        }
+        $rest = array_values(array_diff($keys, array_keys($names)));
+        if ($rest !== []) {
+            $rows = DB::table('facility_source_refs as r')->join('facilities as f', 'f.id', '=', 'r.facility_id')
+                ->whereIn(DB::raw('lower(r.ref)'), $rest)->get(['r.ref', 'f.name']);
+            foreach ($rows as $row) {
+                $names[mb_strtolower((string) $row->ref)] ??= (string) $row->name;
+            }
         }
 
         return $names;
