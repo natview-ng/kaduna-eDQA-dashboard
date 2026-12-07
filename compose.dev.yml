@@ -79,12 +79,16 @@ services:
       BROWSERSHOT_CHROME_PATH: /usr/bin/chromium
       BROWSERSHOT_NODE_BINARY: /usr/bin/node
     depends_on: [app]
+    restart: unless-stopped          # a crashed worker would leave queued pulls unprocessed
 
   scheduler:
     <<: *php
     command: ["scheduler"]
     profiles: [scheduler]            # opt-in locally, so ODK isn't pulled every 10 minutes
     depends_on: [app]
+    # schedule:work exits when one schedule:run passes 60 s, as it does when the laptop sleeps
+    # mid-run; without this, pulls silently stop until someone notices.
+    restart: unless-stopped
 
   # A mock ODK Central for local development and e2e (docker/odk-mock/README.md), opt-in:
   # `make sources-mock-up`, then `make sources-mock-seed n=200`. PHP's built-in server on the app

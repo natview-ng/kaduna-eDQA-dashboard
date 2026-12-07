@@ -45,8 +45,10 @@ const CASES = [
     ['broken', 'typed-score-347-66', { typed: { avail_m1_score: 347.66 } }, 'quarantined', ['SCORE_RANGE']],
     ['broken', 'ends-before-start', { end: '08:30' }, 'quarantined', ['END_BEFORE_START']],
     ['broken', 'visit-in-closed-round', { date: '2026-01-14', roundQuarter: 1 }, 'quarantined', ['ROUND_WINDOW']],
-    ['broken', 'visit-outside-every-round', { date: '2026-07-30', roundQuarter: null }, 'quarantined', ['ROUND_WINDOW']],
-    ['broken', 'form-names-another-round', { roundQuarter: 3 }, 'quarantined', ['ROUND_WINDOW']],
+    // No period, dated before any round is created from the forms (EnsureRoundsForSubmissions::MIN_YEAR).
+    ['broken', 'visit-outside-every-round', { date: '2019-07-30', roundQuarter: null }, 'quarantined', ['ROUND_WINDOW']],
+    // A mistyped year: Q2 2019 gets no round (a quarter in range would get its own).
+    ['broken', 'form-names-another-round', { roundYear: 2019 }, 'quarantined', ['ROUND_WINDOW']],
     ['broken', 'second-visit-in-round', { facility: 'FX-0002' }, 'quarantined', ['DUPLICATE_ASSESSMENT']],
     ['broken', 'live-report-row', { lga: null, ward: 'Quarterly', facility: '2019.00', typed: { avail_m1_score: 347.66 } }, 'quarantined',
         ['COLUMN_DRIFT', 'LGA_UNKNOWN', 'FACILITY_UNKNOWN', 'SCORE_RANGE']],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\OdkMock;
 
 use App\Domain\Ingestion\FieldMap;
+use App\Domain\Round\Actions\EnsureRoundsForSubmissions;
 use App\Domain\Round\Models\Round;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -279,7 +280,8 @@ final class MockSubmissionGenerator
         $set('started_at', $kind === 'shifted_columns' ? 'FEBRUARY' : $start->format('Y-m-d\TH:i:s.vP'));
         $set('ended_at', $end->format('Y-m-d\TH:i:s.vP'));
         $set('assessor', $slot['assessor']);
-        $set('round_year', $kind === 'outside_round' ? $round->year - 3 : $round->year);
+        // A year no round is ever created for: any real past quarter would now get its own round.
+        $set('round_year', $kind === 'outside_round' ? EnsureRoundsForSubmissions::MIN_YEAR - 1 : $round->year);
         $set('round_quarter', $round->quarter);
         $set('lga_code', $lga);
         $set('ward_code', $kind === 'shifted_columns' ? 'Quarterly' : $facility['ward']);

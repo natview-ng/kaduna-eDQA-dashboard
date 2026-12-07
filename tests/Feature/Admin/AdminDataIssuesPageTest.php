@@ -36,10 +36,13 @@ function issuesNullLga(Facility $facility, Round $round): QuarantinedRecord
     return quarantineThrough(ParsedSubmissionBuilder::new()->forFacility($facility)->inRound($round)->withLga(null)->build());
 }
 
-/** The form names the previous quarter while the visit is in this round: ROUND_WINDOW only. */
+/**
+ * The form names this quarter of a mistyped year (2019) while the visit is in this round:
+ * ROUND_WINDOW only. A real previous quarter would now get its own round (EnsureRoundsForSubmissions).
+ */
 function issuesWrongQuarter(Facility $facility, Round $round): QuarantinedRecord
 {
-    return quarantineThrough(ParsedSubmissionBuilder::new()->forFacility($facility)->inRound($round)->withRoundRef($round->year, $round->quarter - 1)->build());
+    return quarantineThrough(ParsedSubmissionBuilder::new()->forFacility($facility)->inRound($round)->withRoundRef(2019, $round->quarter)->build());
 }
 
 /** @return list<int> the record ids on the page for this query */
@@ -253,7 +256,7 @@ it('refuses a bulk correction of a field outside the whitelist', function (): vo
 it('refuses bulk across different rules, and across one rule against two', function (): void {
     $window = issuesWrongQuarter($this->facility, $this->round)->id;
     $nullLga = issuesNullLga(Facility::factory()->create(), $this->round)->id;
-    $both = quarantineThrough(ParsedSubmissionBuilder::new()->forFacility(Facility::factory()->create())->inRound($this->round)->withLga(null)->withRoundRef($this->round->year, $this->round->quarter - 1)->build())->id;
+    $both = quarantineThrough(ParsedSubmissionBuilder::new()->forFacility(Facility::factory()->create())->inRound($this->round)->withLga(null)->withRoundRef(2019, $this->round->quarter)->build())->id;
 
     foreach ([[$window, $nullLga], [$nullLga, $both]] as $ids) {
         $this->actingAs($this->admin)->postJson('/admin/api/quarantine/bulk-resolve', ['ids' => $ids, 'action' => 'reject', 'reason' => 'Training submissions'])
@@ -269,7 +272,7 @@ it('bulk-corrects the same field on records failing the same rule, and they are 
     ];
 
     $this->actingAs($this->admin)->postJson('/admin/api/quarantine/bulk-resolve', [
-        'ids' => $ids, 'action' => 'correct', 'corrections' => ['round_quarter' => $this->round->quarter], 'reason' => 'Form defaulted to last quarter',
+        'ids' => $ids, 'action' => 'correct', 'corrections' => ['round_year' => $this->round->year], 'reason' => 'Form defaulted to a wrong year',
     ])->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('data.0.status', 'accepted')->assertJsonPath('data.1.record_status', 'resolved');
 
     expect(Assessment::query()->count())->toBe(2);
