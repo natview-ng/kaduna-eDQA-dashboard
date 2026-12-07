@@ -9,6 +9,7 @@ use App\Domain\Ingestion\DTOs\ParsedSubmission;
 use App\Domain\Ingestion\DTOs\ProcessOutcome;
 use App\Domain\Ingestion\Enums\SubmissionStatus;
 use App\Domain\Ingestion\ReadSubmission;
+use App\Domain\Round\Actions\EnsureRoundsForSubmissions;
 use App\Domain\Validation\Enums\QuarantineResolution;
 use App\Domain\Validation\Enums\QuarantineStatus;
 use App\Domain\Validation\Events\QuarantineResolved;
@@ -51,6 +52,7 @@ final class CorrectAndReprocess
         private readonly ValidationContextFactory $contexts,
         private readonly ProcessParsedSubmission $process,
         private readonly ReadSubmission $read,
+        private readonly EnsureRoundsForSubmissions $rounds,
     ) {}
 
     /** The record's submission as it stands for the pipeline: the stored snapshot with its corrections. */
@@ -74,6 +76,8 @@ final class CorrectAndReprocess
             $after = array_replace($before, $corrections);
             $parsed = self::rebuild($this->read->fromStored($record->submission)->toArray(), $after);
 
+            // A corrected year or quarter gets its round, as a pulled form does.
+            $this->rounds->execute([$parsed]);
             $context = $this->contexts->forBatch([$parsed]);
             $outcome = $this->process->execute($record->submission, $parsed, $context, reprocessing: $record);
             $resolved = $outcome->status !== SubmissionStatus::Quarantined;

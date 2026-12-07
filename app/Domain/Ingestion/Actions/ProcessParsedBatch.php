@@ -7,10 +7,12 @@ namespace App\Domain\Ingestion\Actions;
 use App\Domain\Ingestion\DTOs\ParsedSubmission;
 use App\Domain\Ingestion\DTOs\ProcessOutcome;
 use App\Domain\Ingestion\Models\Submission;
+use App\Domain\Round\Actions\EnsureRoundsForSubmissions;
 use App\Domain\Validation\ValidationContextFactory;
 
 /**
- * Processes one batch (one ODK page): a single ValidationContext for all of it, then each
+ * Processes one batch (one ODK page): first a round for every period the batch belongs to that has
+ * none (EnsureRoundsForSubmissions), then a single ValidationContext for all of it, then each
  * submission in order, each in its own transaction. Order matters: a duplicate or an assessor's
  * extra visit later in the batch is caught against the ones accepted before it.
  */
@@ -19,6 +21,7 @@ final class ProcessParsedBatch
     public function __construct(
         private readonly ValidationContextFactory $contexts,
         private readonly ProcessParsedSubmission $process,
+        private readonly EnsureRoundsForSubmissions $rounds,
     ) {}
 
     /**
@@ -27,7 +30,9 @@ final class ProcessParsedBatch
      */
     public function execute(array $batch): array
     {
-        $context = $this->contexts->forBatch(array_map(fn (array $pair): ParsedSubmission => $pair[1], $batch));
+        $parsed = array_map(fn (array $pair): ParsedSubmission => $pair[1], $batch);
+        $this->rounds->execute($parsed);
+        $context = $this->contexts->forBatch($parsed);
 
         $outcomes = [];
         foreach ($batch as [$submission, $parsed]) {

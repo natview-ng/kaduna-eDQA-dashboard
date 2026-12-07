@@ -12,9 +12,7 @@ use App\Domain\Ingestion\Models\PullRun;
 use App\Domain\Ingestion\Models\SourceSync;
 use App\Domain\Ingestion\PullLock;
 use App\Domain\Ingestion\SourceRegistry;
-use App\Domain\Round\Models\Round;
 use App\Support\Audit\AuditLog;
-use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Sleep;
 use Throwable;
@@ -38,8 +36,8 @@ use Throwable;
  * - Attachments are recorded, not fetched (edqa:attachments:fetch-pending catches up).
  * - cursor_at only moves forward (GREATEST), so the first pull after a backfill does not
  *   re-read history.
- * - It refuses to start until some historical round exists: a visit with no round quarantines
- *   under ROUND_WINDOW, never guessed into the nearest round (hard rule 12).
+ * - No rounds need exist first: each page creates the rounds its submissions name
+ *   (EnsureRoundsForSubmissions, through ProcessSubmissionsPage).
  *
  * Progress is one pull_runs row of the source, trigger backfill; a backfill run in chunks (the
  * job) keeps the same row until the end.
@@ -51,16 +49,6 @@ final class BackfillSubmissions
         private readonly PullLock $lock,
         private readonly SourceRegistry $sources,
     ) {}
-
-    /** Some round before the current quarter exists. */
-    public static function historicalRoundsExist(): bool
-    {
-        $now = CarbonImmutable::now((string) config('app.timezone'));
-
-        return Round::query()
-            ->where(fn ($q) => $q->where('year', '<', $now->year)->orWhere(fn ($q) => $q->where('year', $now->year)->where('quarter', '<', $now->quarter)))
-            ->exists();
-    }
 
     /**
      * @param  int|null  $fromPage  0-based page to start at instead of the checkpoint
@@ -74,9 +62,6 @@ final class BackfillSubmissions
     public function execute(string $source, ?int $fromPage = null, ?int $throttle = null, ?int $maxSeconds = null, ?int $runId = null, ?Closure $progress = null): BackfillProgress
     {
         $sourceId = $this->sources->id($source);
-        if (! self::historicalRoundsExist()) {
-            throw BackfillRefused::noHistoricalRounds();
-        }
         $other = $this->otherSourceRunning($sourceId);
         if ($other !== null) {
             throw BackfillRefused::otherSourceRunning($this->sources->name($other));

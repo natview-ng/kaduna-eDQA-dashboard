@@ -81,7 +81,7 @@ the last answered "no", so each slot scores 75.
 | `broken/unexpected-choice` | `avail_m1_tally_sheet: "maybe"`, parsed as `invalid` | ITEMS_INCOMPLETE |
 | `broken/typed-score-347-66` | A typed `avail_m1_score: 347.66` beside full items | SCORE_RANGE |
 | `broken/ends-before-start` | Ends 08:30 | END_BEFORE_START |
-| `broken/visit-in-closed-round`, `visit-outside-every-round`, `form-names-another-round` | declares Q1 (closed); no period and 30 July (no window); declares Q3 (no round) | ROUND_WINDOW |
+| `broken/visit-in-closed-round`, `visit-outside-every-round`, `form-names-another-round` | declares Q1 (closed); no period and 30 July 2019 (no window, and before any round is created from the forms); declares Q2 2019 (a mistyped year: no round is created for it) | ROUND_WINDOW |
 | `broken/second-visit-in-round` | FX-0002, already assessed in Q2 | DUPLICATE_ASSESSMENT |
 | `broken/live-report-row` | The old report's row: no LGA, ward "Quarterly", facility "2019.00", 347.66 | COLUMN_DRIFT, LGA_UNKNOWN, FACILITY_UNKNOWN, SCORE_RANGE |
 | `broken/score-jump` | FX-0003: 75 now, 40 in Q1 | flagged SCORE_JUMP |
