@@ -78,6 +78,8 @@ final class OdkCentralClient
             });
         };
 
+        logger()->info("GET URL: $url ---- PATH: $path ---- QUERY: ".json_encode($query));
+
         $response = $send($this->token());
         if ($response->status() === 401) {
             // The cached session ended early (a restart, a revoked token): one fresh session.
