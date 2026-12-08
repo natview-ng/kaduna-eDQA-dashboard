@@ -8,8 +8,9 @@
             <meta name="robots" content="noindex, nofollow">
         @endunless
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        {{-- The Kaduna State Primary Health Care Board emblem. --}}
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+        <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         {{-- Every script and style tag below carries the request's CSP nonce (SecurityHeaders). --}}

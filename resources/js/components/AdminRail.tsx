@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import BrandSeal from '@/components/BrandSeal';
 import { formatCount } from '@/lib/format';
 import { useTranslate } from '@/lib/i18n';
 import { ADMIN_PAGES, type AdminRailCurrent } from '@/lib/pageMeta';
@@ -18,7 +19,7 @@ export type AdminRailProps = {
 };
 
 /**
- * The admin layout's rail (ARCHITECTURE.md §9.1, §9.3): the KD seal and "eDQA e-tool / Kaduna
+ * The admin layout's rail (ARCHITECTURE.md §9.1, §9.3): the Board's logo and "eDQA e-tool / Kaduna
  * State", the six administration pages (Data issues with its open count as a badge, said in words:
  * "Data issues, 12 open"), then My account, "View public dashboard" and Log out, and a footer with
  * the assessment count and "Support: LAFIYA". Below 760px it becomes a bar across the top and the
@@ -31,9 +32,7 @@ export default function AdminRail({ current, openIssueCount, assessments }: Admi
     return (
         <aside className="flex items-center gap-4 overflow-x-auto bg-rail px-4 py-2.5 text-rail-ink rail:sticky rail:top-0 rail:h-svh rail:flex-col rail:items-stretch rail:gap-0 rail:overflow-visible rail:px-4 rail:py-0">
             <div className="flex shrink-0 items-center gap-3 rail:-mx-4 rail:border-b rail:border-rail-line rail:px-5 rail:py-5">
-                <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-rail-active font-display text-2xs font-bold tracking-[0.04em] text-panel ring-1 ring-rail-accent/70 ring-offset-2 ring-offset-rail">
-                    {t('common.shell.seal')}
-                </span>
+                <BrandSeal />
                 <p className="hidden leading-tight min-[420px]:block">
                     <span className="block font-display text-base font-semibold tracking-[-0.01em] text-panel">{t('common.shell.brand')}</span>
                     <span className="block text-2xs text-rail-muted">{t('common.shell.brand_place')}</span>
