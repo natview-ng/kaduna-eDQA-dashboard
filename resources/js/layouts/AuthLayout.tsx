@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import BrandSeal from '@/components/BrandSeal';
 import PageProviders from '@/layouts/PageProviders';
 import { useTranslate } from '@/lib/i18n';
 
@@ -24,9 +25,7 @@ function AuthFrame({ children }: AuthLayoutProps) {
         <div className="min-h-svh bg-paper min-[900px]:grid min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div className="flex items-center gap-3 bg-rail px-5 py-4 text-rail-ink min-[900px]:flex-col min-[900px]:items-start min-[900px]:justify-between min-[900px]:px-12 min-[900px]:py-12">
                 <p className="flex items-center gap-3">
-                    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-rail-active font-display text-xs font-bold tracking-[0.04em] text-panel ring-1 ring-rail-accent/70 ring-offset-2 ring-offset-rail">
-                        {t('common.shell.seal')}
-                    </span>
+                    <BrandSeal size="lg" />
                     <span className="leading-tight">
                         <span className="block font-display text-md font-semibold text-panel">{t('common.app_name')}</span>
                         <span className="block text-xs text-rail-muted">{t('common.shell.brand_place')}</span>
