@@ -1,6 +1,6 @@
 import { useTranslate } from '@/lib/i18n';
 
-const HEIGHT = { sm: 'h-8', md: 'h-11', lg: 'h-12' } as const;
+const HEIGHT = { sm: 'h-7', md: 'h-9', lg: 'h-10' } as const;
 
 /**
  * "Supported by LAFIYA" with the UK International Development and LAFIYA logos, on a transparent
