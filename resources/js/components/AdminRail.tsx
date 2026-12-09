@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import BrandSeal from '@/components/BrandSeal';
+import SupportedBy from '@/components/SupportedBy';
 import { formatCount } from '@/lib/format';
 import { useTranslate } from '@/lib/i18n';
 import { ADMIN_PAGES, type AdminRailCurrent } from '@/lib/pageMeta';
@@ -22,7 +23,7 @@ export type AdminRailProps = {
  * The admin layout's rail (ARCHITECTURE.md §9.1, §9.3): the Board's logo and "eDQA e-tool / Kaduna
  * State", the six administration pages (Data issues with its open count as a badge, said in words:
  * "Data issues, 12 open"), then My account, "View public dashboard" and Log out, and a footer with
- * the assessment count and "Support: LAFIYA". Below 760px it becomes a bar across the top and the
+ * the assessment count and "Supported by LAFIYA" with the partners' logos. Below 760px it becomes a bar across the top and the
  * footer is left out.
  */
 export default function AdminRail({ current, openIssueCount, assessments }: AdminRailProps) {
@@ -89,7 +90,7 @@ export default function AdminRail({ current, openIssueCount, assessments }: Admi
                         <span className="block font-display text-xl font-semibold tracking-[-0.02em] text-panel tabular-nums">{formatCount(assessments)}</span>
                         <span className="mt-1 block text-rail-ink">{t('common.shell.assessments_label')}</span>
                     </p>
-                    <p className="mt-3">{t('common.shell.support')}</p>
+                    <SupportedBy tone="rail" size="sm" className="mt-3" />
                 </div>
             )}
         </aside>
