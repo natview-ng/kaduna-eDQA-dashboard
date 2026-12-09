@@ -18,7 +18,7 @@ const translations: Translations = {
     common: {
         ...(testTranslations.common as Record<string, unknown>),
         skip_to_content: 'Skip to content',
-        shell: { seal: 'KD', brand: 'eDQA e-tool', brand_place: 'Kaduna State', assessments_label: 'assessments', support: 'Support: LAFIYA' },
+        shell: { seal: 'KD', brand: 'eDQA e-tool', brand_place: 'Kaduna State', assessments_label: 'assessments', support: 'Supported by LAFIYA' },
     },
     enums: { round_cadence: { quarterly: 'Quarterly', monthly: 'Monthly' } },
     dashboard: {
@@ -96,7 +96,7 @@ describe('PublicLayout', () => {
         expect(screen.getByRole('navigation', { name: 'Dashboard pages' })).toBeTruthy();
         expect(screen.getByRole('main').textContent).toContain('Page body');
         const footer = screen.getByRole('contentinfo');
-        expect(footer.textContent).toContain('Support: LAFIYA');
+        expect(footer.textContent).toContain('Supported by LAFIYA');
         expect(footer.textContent).toContain('Figures last updated 3 Apr 2026');
         expect(screen.queryByRole('region', { name: 'Admin preview' })).toBeNull();
         expect(hrefs().some((href) => href.startsWith('/admin') || href.startsWith('/login'))).toBe(false);
