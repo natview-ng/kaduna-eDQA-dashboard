@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import BrandSeal from '@/components/BrandSeal';
+import SupportedBy from '@/components/SupportedBy';
 import PageProviders from '@/layouts/PageProviders';
 import { useTranslate } from '@/lib/i18n';
 
@@ -34,7 +35,7 @@ function AuthFrame({ children }: AuthLayoutProps) {
                 <p className="hidden max-w-[14ch] font-display text-2xl leading-[1.05] font-semibold tracking-[-0.03em] text-panel min-[900px]:block">
                     {t('common.app_tagline')}
                 </p>
-                <p className="hidden text-xs text-rail-muted min-[900px]:block">{t('common.shell.support')}</p>
+                <SupportedBy tone="rail" size="lg" className="hidden text-xs text-rail-muted min-[900px]:flex" />
             </div>
             <div className="flex justify-center px-4 py-10 min-[900px]:items-center min-[900px]:py-16">
                 <main id="main" className="w-full max-w-[26rem]">
