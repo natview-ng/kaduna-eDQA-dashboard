@@ -178,6 +178,7 @@ final class SubmissionParser
     {
         $code = $rule['code'];
         $item = fn (string $value): ItemResponseData => new ItemResponseData($dimension, $slot, $code, $value, $value === 'pass' || $value === 'fail');
+        $invalid = fn (mixed $entered, ?string $allows): ItemResponseData => ItemResponseData::invalid($dimension, $slot, $code, $entered, $allows);
         $checks = $rule['kind'] === 'count3' ? 3 : 1;
         $notApplicable = array_fill(0, $checks, $item('na'));
 
@@ -193,14 +194,14 @@ final class SubmissionParser
                 }
                 $outcome = is_string($values[0]) && isset($choices[$values[0]]) ? $choices[$values[0]] : ItemResponseData::INVALID;
 
-                return [$item(in_array($outcome, ItemResponseData::VALUES, true) ? $outcome : ItemResponseData::INVALID)];
+                return [in_array($outcome, ['pass', 'fail', 'na'], true) ? $item($outcome) : $invalid($values[0], 'choice')];
             case 'count3':
                 if ($values[0] === null) {
                     return $notApplicable;
                 }
                 $k = is_int($values[0]) ? $values[0] : (is_string($values[0]) && preg_match('/^[0-3]$/D', $values[0]) === 1 ? (int) $values[0] : null);
                 if ($k === null || $k < 0 || $k > 3) {
-                    return [$item(ItemResponseData::INVALID)];
+                    return [$invalid($values[0], 'count3')];
                 }
 
                 return [...array_fill(0, $k, $item('pass')), ...array_fill(0, 3 - $k, $item('fail'))];
@@ -211,7 +212,7 @@ final class SubmissionParser
                 }
                 foreach ($entered as $v) {
                     if (! is_int($v) && ! is_float($v) && ! (is_string($v) && is_numeric($v))) {
-                        return [$item(ItemResponseData::INVALID)];
+                        return [$invalid($v, 'number')];
                     }
                 }
                 $numbers = array_map(fn (mixed $v): float => (float) $v, $entered);
@@ -226,7 +227,7 @@ final class SubmissionParser
 
                 return [$item(count($entered) === count($values) && $allEqual ? 'pass' : 'fail')];
             default:
-                return [$item(ItemResponseData::INVALID)];
+                return [$invalid($values[0] ?? null, null)];
         }
     }
 
@@ -287,7 +288,9 @@ final class SubmissionParser
                 if (! in_array($outcome, ItemResponseData::VALUES, true)) {
                     $outcome = ItemResponseData::INVALID;
                 }
-                $items[] = new ItemResponseData($dimension, $slot, $code, $outcome, $outcome === 'pass' || $outcome === 'fail');
+                $items[] = $outcome === ItemResponseData::INVALID
+                    ? ItemResponseData::invalid($dimension, $slot, $code, $value, 'choice')
+                    : new ItemResponseData($dimension, $slot, $code, $outcome, $outcome === 'pass' || $outcome === 'fail');
             }
         };
         $walk($data);

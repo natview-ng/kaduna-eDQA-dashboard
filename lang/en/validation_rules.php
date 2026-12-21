@@ -64,14 +64,26 @@ return [
     'ITEMS_INCOMPLETE' => [
         'name' => 'Missing items',
         'why' => 'Every dimension needs answers for all three months. A missing dimension or month cannot be averaged fairly.',
-        'detail' => 'missing :slots',
-        'detail_all_na' => ':dimension has no applicable item in any month',
+        // Every part names the section and month: "Consistency, September 2026".
+        'detail' => 'No answers for :slots.',
+        'detail_all_na' => ':dimension has no applicable item in any month.',
         'detail_typed_scores' => 'no item responses: this form recorded typed scores, which the portal never accepts as scores',
         // An answer outside the scoring rule version's choice list (the parser's 'invalid').
-        'detail_invalid' => 'an answer the form does not allow: :items',
-        'item' => ':slot :code',
+        'detail_invalid' => ':place: :entries.',
+        'entry' => ':value entered for :questions',
+        'entry_unreadable' => 'an unreadable answer for :questions',
+        'question' => 'question :numbers',
+        'questions' => 'questions :numbers',
+        'allows_count3' => 'Allowed: 0 to 3.',
+        'allows_number' => 'Allowed: a number.',
+        'allows_choice' => 'Allowed: one of the form\'s options.',
+        'quote' => ':number: ":wording"',
+        'place' => ':section, :month',
+        'slot' => ':section in :month',
+        'month_slot' => 'month :slot',
+        'entry_separator' => '; ',
         'list_separator' => ', ',
-        'separator' => '; ',
+        'separator' => "\n",
     ],
 
     'SCORE_RANGE' => [

@@ -49,7 +49,7 @@ export default function DataIssueDrawer({ recordId, instanceId, onClose }: DataI
                                         <span className="font-medium">{failure.name}</span>
                                         <code className="text-2xs text-ink-2">{failure.code}</code>
                                     </span>
-                                    <code className="rounded bg-paper px-2 py-1 text-xs break-words whitespace-pre-wrap">{failure.detail}</code>
+                                    <p className="rounded bg-paper px-2 py-1 text-xs break-words whitespace-pre-line">{failure.detail}</p>
                                 </li>
                             ))}
                         </ul>

@@ -105,10 +105,10 @@ export default function QuarantineTable({ records, lgas, selected, onSelectedCha
                         <td className="px-3 py-2">{row.lga_ref ?? '–'}</td>
                         <td className="px-3 py-2 whitespace-nowrap">{roundLabel(row.round)}</td>
                         <td className="px-3 py-2">
-                            <ul className="flex max-w-80 flex-col gap-1">
+                            <ul className="flex max-w-80 min-w-64 flex-col gap-1">
                                 {row.failures.map((failure, i) => (
                                     <li key={`${failure.code}-${i}`}>
-                                        <code className="text-xs break-words">{failure.detail}</code>
+                                        <span className="block text-xs break-words whitespace-pre-line">{failure.detail}</span>
                                         {failure.code === 'DUPLICATE_ASSESSMENT' && <DuplicateSides row={row} />}
                                     </li>
                                 ))}

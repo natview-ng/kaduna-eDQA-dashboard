@@ -19,14 +19,14 @@ use App\Domain\Scoring\Enums\Dimension;
 final class ItemCoverage
 {
     /**
-     * Slots with no valid item, as "consistency_m2", in dimension then month order. Only the month
+     * Slots with no valid item, in dimension then month order. Only the month
      * slots the visit covers are required: all three, or a monthly visit's one (D-70).
      *
      * @param  list<ItemResponseData>  $items
      * @param  list<int>  $months  the month slots the visit covers
-     * @return list<string>
+     * @return list<array{0: Dimension, 1: int}>
      */
-    public static function missingSlots(array $items, array $months = [1, 2, 3]): array
+    public static function missing(array $items, array $months = [1, 2, 3]): array
     {
         $present = [];
         foreach (self::valid($items) as $item) {
@@ -37,7 +37,7 @@ final class ItemCoverage
         foreach (Dimension::cases() as $dimension) {
             foreach ($months as $month) {
                 if (! isset($present[self::slotName($dimension, $month)])) {
-                    $missing[] = self::slotName($dimension, $month);
+                    $missing[] = [$dimension, $month];
                 }
             }
         }
@@ -85,10 +85,10 @@ final class ItemCoverage
      */
     public static function isComplete(array $items, array $months = [1, 2, 3]): bool
     {
-        return self::missingSlots($items, $months) === [] && self::unscorableDimensions($items) === [] && self::invalidItems($items) === [];
+        return self::missing($items, $months) === [] && self::unscorableDimensions($items) === [] && self::invalidItems($items) === [];
     }
 
-    public static function slotName(Dimension $dimension, int $month): string
+    private static function slotName(Dimension $dimension, int $month): string
     {
         return "{$dimension->value}_m{$month}";
     }
