@@ -139,7 +139,9 @@ function parsed(c) {
     }
     const items = c.onlyTyped ? [] : questions(c).map(([, , dim, slot, code, value]) => {
         const outcome = OUTCOME[value] ?? 'invalid';
-        return { dimension: dim, month_slot: slot, item_code: code, value: outcome, is_applicable: outcome === 'pass' || outcome === 'fail' };
+        // An answer the choice map does not know keeps what was entered, for the ITEMS_INCOMPLETE message.
+        const refused = outcome === 'invalid' ? { entered: String(value), allows: 'choice' } : {};
+        return { dimension: dim, month_slot: slot, item_code: code, value: outcome, is_applicable: outcome === 'pass' || outcome === 'fail', ...refused };
     });
     const typed = { ...(c.typed ?? {}), ...(c.onlyTyped ?? {}) };
 

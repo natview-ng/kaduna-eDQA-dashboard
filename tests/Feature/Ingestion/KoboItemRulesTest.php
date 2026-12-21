@@ -116,7 +116,11 @@ it('makes an unanswered consistency item N/A, never the form\'s 1.5 of 1.5 (D-67
 });
 
 it('keeps a consistency answer that is not 0 to 3 as invalid, for ITEMS_INCOMPLETE', function (string $answer): void {
-    expect(koboValues(koboParse(koboRulesRow(['mon/m_c1' => $answer])))['m_c1'])->toBe(['invalid']);
+    $parsed = koboParse(koboRulesRow(['mon/m_c1' => $answer]));
+    $item = collect($parsed->items)->firstWhere('itemCode', 'm_c1');
+
+    expect(koboValues($parsed)['m_c1'])->toBe(['invalid'])
+        ->and([$item->entered, $item->allows])->toBe([$answer, 'count3']);
 })->with(['four' => ['4'], 'negative' => ['-1'], 'a fraction' => ['1.5'], 'a word' => ['two']]);
 
 it('passes a validity item only when every number is entered and equal (D-68)', function (array $answers, string $expected): void {
