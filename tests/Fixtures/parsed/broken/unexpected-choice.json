@@ -41,7 +41,9 @@
             "month_slot": 1,
             "item_code": "tally_sheet",
             "value": "invalid",
-            "is_applicable": false
+            "is_applicable": false,
+            "entered": "maybe",
+            "allows": "choice"
         },
         {
             "dimension": "availability",
